@@ -183,34 +183,50 @@ public partial class FileToolsViewModel(
             SuccessMessage = null;
             StatusMessage = $"Scanning directory: {pathCheck.Value}...";
 
-            var items = new List<FileItemDisplayModel>(capacity: 200);
-            long totalBytes = 0;
             var searchOption = IncludeSubfolders ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly;
-
-            await foreach (var file in _fileSystemService.EnumerateFilesAsync(pathCheck.Value, "*.*", searchOption, linkedToken))
+            string targetPath = pathCheck.Value;
+            IProgress<(int Count, string FileName)> progress = new Progress<(int Count, string FileName)>(p =>
             {
-                linkedToken.ThrowIfCancellationRequested();
+                ReportProgress(Math.Min(99.0, p.Count / 5.0), $"Scanning ({p.Count} files found): {p.FileName}");
+            });
 
-                var meta = FileMetadata.FromPath(file);
-                totalBytes += meta.SizeBytes;
-                items.Add(new FileItemDisplayModel(
-                    FileName: meta.FileName,
-                    Extension: string.IsNullOrEmpty(meta.Extension) ? "FILE" : meta.Extension.ToUpperInvariant(),
-                    SizeBytes: meta.SizeBytes,
-                    FormattedSize: ByteSizeFormatter.FormatBytes(meta.SizeBytes),
-                    ModifiedText: meta.ModifiedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture),
-                    FullPath: meta.FullPath));
+            var (sortedItems, totalBytes) = await Task.Run(async () =>
+            {
+                var scanned = new List<FileItemDisplayModel>(capacity: 200);
+                long bytesAcc = 0;
+                long lastReportTick = Stopwatch.GetTimestamp();
+                long reportInterval = Stopwatch.Frequency / 20; // ~50 ms
 
-                if (items.Count % 25 == 0)
+                await foreach (var file in _fileSystemService.EnumerateFilesAsync(targetPath, "*.*", searchOption, linkedToken).ConfigureAwait(false))
                 {
-                    ReportProgress(Math.Min(99.0, items.Count / 5.0), $"Scanning ({items.Count} files found): {meta.FileName}");
+                    linkedToken.ThrowIfCancellationRequested();
+
+                    var meta = FileMetadata.FromPath(file);
+                    bytesAcc += meta.SizeBytes;
+                    scanned.Add(new FileItemDisplayModel(
+                        FileName: meta.FileName,
+                        Extension: string.IsNullOrEmpty(meta.Extension) ? "FILE" : meta.Extension.ToUpperInvariant(),
+                        SizeBytes: meta.SizeBytes,
+                        FormattedSize: ByteSizeFormatter.FormatBytes(meta.SizeBytes),
+                        ModifiedText: meta.ModifiedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture),
+                        FullPath: meta.FullPath));
+
+                    long now = Stopwatch.GetTimestamp();
+                    if (now - lastReportTick >= reportInterval)
+                    {
+                        lastReportTick = now;
+                        progress.Report((scanned.Count, meta.FileName));
+                    }
+
+                    if (scanned.Count >= 500) break;
                 }
 
-                if (items.Count >= 500) break;
-            }
+                var ordered = scanned.OrderByDescending(i => i.SizeBytes).ToList();
+                return (ordered, bytesAcc);
+            }, linkedToken);
 
             _allScannedItems.Clear();
-            _allScannedItems.AddRange(items.OrderByDescending(i => i.SizeBytes));
+            _allScannedItems.AddRange(sortedItems);
             TotalScannedCount = _allScannedItems.Count;
             FormattedDirectorySize = ByteSizeFormatter.FormatBytes(totalBytes);
 

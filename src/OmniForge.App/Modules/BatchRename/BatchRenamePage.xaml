@@ -150,7 +150,7 @@
                 <RowDefinition x:Name="WorkspaceRow1" Height="Auto" />
             </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="RuleCol" Width="370" />
+                <ColumnDefinition x:Name="RuleCol" Width="385" />
                 <ColumnDefinition x:Name="PreviewCol" Width="*" />
             </Grid.ColumnDefinitions>
 
@@ -471,10 +471,11 @@
                             <ListView
                                 Grid.Row="1"
                                 ItemsSource="{x:Bind ViewModel.PreviewItems, Mode=OneWay}"
+                                ItemContainerStyle="{StaticResource TableRowItemContainerStyle}"
                                 SelectionMode="None">
                                 <ListView.ItemTemplate>
                                     <DataTemplate x:DataType="batchops:RenamePreviewItem">
-                                        <Grid Padding="0,6" ColumnSpacing="12" ToolTipService.ToolTip="{x:Bind SourceFullPath, Mode=OneTime}">
+                                        <Grid Padding="12,6" ColumnSpacing="12" ToolTipService.ToolTip="{x:Bind SourceFullPath, Mode=OneTime}">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="32" />
                                                 <ColumnDefinition Width="*" />

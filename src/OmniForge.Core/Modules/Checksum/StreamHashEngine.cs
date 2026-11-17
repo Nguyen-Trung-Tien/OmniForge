@@ -54,6 +54,8 @@ public static class StreamHashEngine
             }
 
             long totalRead = 0;
+            long lastReportTimestamp = Stopwatch.GetTimestamp();
+            long reportIntervalTicks = Stopwatch.Frequency / 20; // ~50 ms (20 FPS)
             using var hasher = IncrementalHash.CreateHash(hashAlgorithm);
             int bytesRead;
 
@@ -64,7 +66,12 @@ public static class StreamHashEngine
 
                 if (progress is not null && totalLength > 0)
                 {
-                    progress.Report((double)totalRead / totalLength * 100.0);
+                    long now = Stopwatch.GetTimestamp();
+                    if (now - lastReportTimestamp >= reportIntervalTicks || totalRead >= totalLength)
+                    {
+                        lastReportTimestamp = now;
+                        progress.Report((double)totalRead / totalLength * 100.0);
+                    }
                 }
             }
 

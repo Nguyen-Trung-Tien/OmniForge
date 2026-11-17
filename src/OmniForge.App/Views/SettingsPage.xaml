@@ -39,12 +39,15 @@
                         <Setter Target="UpdatePrefsCol1.Width" Value="0" />
                         <Setter Target="AutoCheckSwitch.(Grid.Row)" Value="1" />
                         <Setter Target="AutoCheckSwitch.(Grid.Column)" Value="0" />
+                        <Setter Target="PrefsCol1.Width" Value="0" />
+                        <Setter Target="AppearanceCard.(Grid.Row)" Value="1" />
+                        <Setter Target="AppearanceCard.(Grid.Column)" Value="0" />
                     </VisualState.Setters>
                 </VisualState>
             </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
 
-        <StackPanel Style="{StaticResource PageRootStackPanelStyle}">
+        <StackPanel Style="{StaticResource PageRootStackPanelStyle}" MaxWidth="1040" HorizontalAlignment="Stretch">
             <controls:ToolHeaderControl
                 Title="{x:Bind ViewModel.TitleText, Mode=OneWay}"
                 Subtitle="{x:Bind ViewModel.SubtitleText, Mode=OneWay}" />
@@ -284,41 +287,84 @@
                 </StackPanel>
             </controls:SectionCardControl>
 
-            <!-- Language & Regional Preferences Section Card -->
-            <controls:SectionCardControl
-                Title="{x:Bind ViewModel.LanguageTitle, Mode=OneWay}"
-                Subtitle="{x:Bind ViewModel.LanguageSubtitle, Mode=OneWay}"
-                IconGlyph="&#xE774;">
-                <StackPanel Spacing="12">
-                    <ComboBox Header="{x:Bind ViewModel.LanguageLabel, Mode=OneWay}"
-                              ItemsSource="{x:Bind ViewModel.SupportedLanguages, Mode=OneWay}"
-                              SelectedItem="{x:Bind ViewModel.SelectedLanguage, Mode=TwoWay}"
-                              DisplayMemberPath="NativeName"
-                              MinWidth="260" />
+            <!-- Language & Appearance 2-Column Responsive Grid -->
+            <Grid ColumnSpacing="16" RowSpacing="16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="PrefsCol0" Width="*" />
+                    <ColumnDefinition x:Name="PrefsCol1" Width="*" />
+                </Grid.ColumnDefinitions>
 
-                    <TextBlock Text="{x:Bind ViewModel.LanguageNote, Mode=OneWay}"
-                               Style="{ThemeResource CaptionTextBlockStyle}"
-                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                </StackPanel>
-            </controls:SectionCardControl>
+                <!-- Language & Regional Preferences Section Card -->
+                <controls:SectionCardControl
+                    Grid.Row="0"
+                    Grid.Column="0"
+                    Title="{x:Bind ViewModel.LanguageTitle, Mode=OneWay}"
+                    Subtitle="{x:Bind ViewModel.LanguageSubtitle, Mode=OneWay}"
+                    IconGlyph="&#xE774;">
+                    <StackPanel Spacing="12">
+                        <ComboBox Header="{x:Bind ViewModel.LanguageLabel, Mode=OneWay}"
+                                  ItemsSource="{x:Bind ViewModel.SupportedLanguages, Mode=OneWay}"
+                                  SelectedItem="{x:Bind ViewModel.SelectedLanguage, Mode=TwoWay}"
+                                  DisplayMemberPath="NativeName"
+                                  HorizontalAlignment="Stretch" />
 
-            <!-- Appearance & System Backdrop Section Card -->
-            <controls:SectionCardControl
-                Title="{x:Bind ViewModel.AppearanceTitle, Mode=OneWay}"
-                Subtitle="{x:Bind ViewModel.AppearanceSubtitle, Mode=OneWay}"
-                IconGlyph="&#xE790;">
-                <StackPanel Spacing="16">
-                    <ComboBox Header="{x:Bind ViewModel.ThemeLabel, Mode=OneWay}"
-                              ItemsSource="{x:Bind ViewModel.ThemeOptions, Mode=OneWay}"
-                              SelectedItem="{x:Bind ViewModel.SelectedTheme, Mode=TwoWay}"
-                              MinWidth="220" />
+                        <TextBlock Text="{x:Bind ViewModel.LanguageNote, Mode=OneWay}"
+                                   Style="{ThemeResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </controls:SectionCardControl>
 
-                    <ToggleSwitch Header="{x:Bind ViewModel.BackdropLabel, Mode=OneWay}"
-                                  IsOn="{x:Bind ViewModel.EnableMicaAlt, Mode=TwoWay}" />
+                <!-- Appearance & System Backdrop Section Card -->
+                <controls:SectionCardControl
+                    x:Name="AppearanceCard"
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    Title="{x:Bind ViewModel.AppearanceTitle, Mode=OneWay}"
+                    Subtitle="{x:Bind ViewModel.AppearanceSubtitle, Mode=OneWay}"
+                    IconGlyph="&#xE790;">
+                    <StackPanel Spacing="14">
+                        <ComboBox Header="{x:Bind ViewModel.ThemeLabel, Mode=OneWay}"
+                                  ItemsSource="{x:Bind ViewModel.ThemeOptions, Mode=OneWay}"
+                                  SelectedItem="{x:Bind ViewModel.SelectedTheme, Mode=TwoWay}"
+                                  HorizontalAlignment="Stretch" />
 
-                    <Button Content="{x:Bind ViewModel.SavePreferencesLabel, Mode=OneWay}"
-                            Command="{x:Bind ViewModel.SaveSettingsCommand}"
-                            Style="{ThemeResource AccentButtonStyle}" />
+                        <ToggleSwitch Header="{x:Bind ViewModel.BackdropLabel, Mode=OneWay}"
+                                      IsOn="{x:Bind ViewModel.EnableMicaAlt, Mode=TwoWay}" />
+                    </StackPanel>
+                </controls:SectionCardControl>
+            </Grid>
+
+            <!-- Unified Save Preferences Action Bar -->
+            <Border Style="{StaticResource FluentCardBorderStyle}" Padding="16,12">
+                <StackPanel Spacing="10">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0"
+                                   Text="{x:Bind ViewModel.LanguageNote, Mode=OneWay}"
+                                   Style="{ThemeResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" />
+
+                        <Button Grid.Column="1"
+                                Command="{x:Bind ViewModel.SaveSettingsCommand}"
+                                Style="{ThemeResource AccentButtonStyle}"
+                                Padding="18,8">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE74E;" FontSize="13" />
+                                <TextBlock Text="{x:Bind ViewModel.SavePreferencesLabel, Mode=OneWay}" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
 
                     <!-- Status Notice Banner (Auto-dismisses in 5s) -->
                     <InfoBar IsOpen="{x:Bind ViewModel.HasStatusNotice, Mode=TwoWay}"
@@ -326,7 +372,7 @@
                              IsClosable="True"
                              Message="{x:Bind ViewModel.StatusNotice, Mode=OneWay}" />
                 </StackPanel>
-            </controls:SectionCardControl>
+            </Border>
         </StackPanel>
     </ScrollViewer>
 </Page>

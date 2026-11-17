@@ -38,7 +38,7 @@
             </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
 
-        <StackPanel Style="{StaticResource PageRootStackPanelStyle}">
+        <StackPanel Style="{StaticResource PageRootStackPanelStyle}" MaxWidth="1040" HorizontalAlignment="Stretch">
             <controls:ToolHeaderControl
                 Title="{Binding Source={StaticResource Loc}, Path=[Checksum_Title]}"
                 Subtitle="{Binding Source={StaticResource Loc}, Path=[Checksum_Subtitle]}"
@@ -68,12 +68,20 @@
                                  PlaceholderText="Drop a file anywhere on this page or browse file path..." />
 
                         <Button Grid.Column="1"
-                                Content="Browse..."
-                                Command="{x:Bind ViewModel.BrowseFileCommand}" />
+                                Command="{x:Bind ViewModel.BrowseFileCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE838;" FontSize="13" />
+                                <TextBlock Text="Browse..." />
+                            </StackPanel>
+                        </Button>
 
                         <Button Grid.Column="2"
-                                Content="Clear"
-                                Command="{x:Bind ViewModel.ClearAllCommand}" />
+                                Command="{x:Bind ViewModel.ClearAllCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE74D;" FontSize="13" />
+                                <TextBlock Text="Clear" />
+                            </StackPanel>
+                        </Button>
                     </Grid>
 
                     <Grid x:Name="AlgorithmBarGrid" Grid.Row="1" ColumnSpacing="12" RowSpacing="10">
@@ -95,11 +103,15 @@
 
                         <Button x:Name="ComputeBtn"
                                 Grid.Row="0" Grid.Column="1"
-                                Content="Compute Checksum"
                                 Command="{x:Bind ViewModel.ComputeHashCommand}"
                                 IsEnabled="{x:Bind ViewModel.CanCompute, Mode=OneWay}"
                                 Style="{ThemeResource AccentButtonStyle}"
-                                VerticalAlignment="Bottom" />
+                                VerticalAlignment="Bottom">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE8D7;" FontSize="13" />
+                                <TextBlock Text="Compute Checksum" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Button>
 
                         <Border x:Name="FileSizeBadge"
                                 Grid.Row="0" Grid.Column="2"
@@ -191,12 +203,20 @@
                                  PlaceholderText="Paste expected SHA256 / MD5 / SHA512 hash..." />
 
                         <Button Grid.Column="1"
-                                Content="Paste"
-                                Command="{x:Bind ViewModel.PasteExpectedHashCommand}" />
+                                Command="{x:Bind ViewModel.PasteExpectedHashCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE77F;" FontSize="13" />
+                                <TextBlock Text="Paste" />
+                            </StackPanel>
+                        </Button>
 
                         <Button Grid.Column="2"
-                                Content="Verify Match"
-                                Command="{x:Bind ViewModel.VerifyHashComparisonCommand}" />
+                                Command="{x:Bind ViewModel.VerifyHashComparisonCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE8FB;" FontSize="13" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                <TextBlock Text="Verify Match" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Button>
                     </Grid>
 
                     <!-- Match Success Banner -->

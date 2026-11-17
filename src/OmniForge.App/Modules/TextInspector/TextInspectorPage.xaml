@@ -143,16 +143,28 @@
 
                 <!-- Right Common Actions -->
                 <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                    <Button Content="Sample"
-                            ToolTipService.ToolTip="Load sample payload for current mode"
-                            Command="{x:Bind ViewModel.LoadSampleCommand}" />
-                    <Button Content="Swap ⇄"
-                            ToolTipService.ToolTip="Move Output into Input"
+                    <Button ToolTipService.ToolTip="Load sample payload for current mode"
+                            Command="{x:Bind ViewModel.LoadSampleCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE8A5;" FontSize="13" />
+                            <TextBlock Text="Sample" />
+                        </StackPanel>
+                    </Button>
+                    <Button ToolTipService.ToolTip="Move Output into Input"
                             Command="{x:Bind ViewModel.SwapInputOutputCommand}"
                             IsEnabled="{x:Bind ViewModel.HasOutput, Mode=OneWay}"
-                            Visibility="{x:Bind ViewModel.IsNotDiffMode, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                    <Button Content="Clear"
-                            Command="{x:Bind ViewModel.ClearAllCommand}" />
+                            Visibility="{x:Bind ViewModel.IsNotDiffMode, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE8AB;" FontSize="13" />
+                            <TextBlock Text="Swap" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{x:Bind ViewModel.ClearAllCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE74D;" FontSize="13" />
+                            <TextBlock Text="Clear" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </Grid>
         </Border>
@@ -300,6 +312,7 @@
                             IsEmpty="{x:Bind ViewModel.IsDiffEmpty, Mode=OneWay}" />
 
                         <ListView ItemsSource="{x:Bind ViewModel.DiffResults, Mode=OneWay}"
+                                  ItemContainerStyle="{StaticResource CompactDiffRowItemContainerStyle}"
                                   SelectionMode="None"
                                   Visibility="{x:Bind ViewModel.HasDiffResults, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                             <ListView.ItemTemplate>

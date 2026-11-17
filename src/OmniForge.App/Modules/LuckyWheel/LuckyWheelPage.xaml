@@ -58,7 +58,7 @@
                     <StackPanel Grid.Row="0" Grid.Column="0" Spacing="12">
                         <!-- Canvas Card Container -->
                         <Border Style="{StaticResource FluentCardBorderStyle}" Padding="10" CornerRadius="12">
-                            <Grid x:Name="CanvasContainer" Height="390" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="8">
+                            <Grid x:Name="CanvasContainer" Height="440" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="8">
                                 <canvas:CanvasControl
                                     x:Name="WheelCanvas"
                                     HorizontalAlignment="Stretch"
@@ -333,33 +333,27 @@
                                         </Grid>
                                     </Border>
                                     <!-- Quick Multi-Add New Option Bar -->
-                                    <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="6"
-                                            Padding="8,6">
-                                        <Grid ColumnSpacing="8">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
 
-                                            <TextBox Grid.Column="0"
-                                                     PlaceholderText="{Binding Source={StaticResource Loc}, Path=[LuckyWheel_QuickAdd_Placeholder]}"
-                                                     Text="{x:Bind ViewModel.NewItemText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                     KeyDown="NewItemTextBox_KeyDown" />
+                                        <TextBox Grid.Column="0"
+                                                 PlaceholderText="{Binding Source={StaticResource Loc}, Path=[LuckyWheel_QuickAdd_Placeholder]}"
+                                                 Text="{x:Bind ViewModel.NewItemText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                 KeyDown="NewItemTextBox_KeyDown" />
 
-                                            <Button Grid.Column="1"
-                                                    Style="{ThemeResource AccentButtonStyle}"
-                                                    ToolTipService.ToolTip="{Binding Source={StaticResource Loc}, Path=[LuckyWheel_QuickAdd_AddToolTip]}"
-                                                    Command="{x:Bind ViewModel.AddNewItemCommand}">
-                                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                                    <FontIcon Glyph="&#xE710;" FontSize="12" />
-                                                    <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[LuckyWheel_QuickAdd_AddBtn]}" FontWeight="SemiBold" />
-                                                </StackPanel>
-                                            </Button>
-                                        </Grid>
-                                    </Border>
+                                        <Button Grid.Column="1"
+                                                Style="{ThemeResource AccentButtonStyle}"
+                                                ToolTipService.ToolTip="{Binding Source={StaticResource Loc}, Path=[LuckyWheel_QuickAdd_AddToolTip]}"
+                                                Command="{x:Bind ViewModel.AddNewItemCommand}">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <FontIcon Glyph="&#xE710;" FontSize="12" />
+                                                <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[LuckyWheel_QuickAdd_AddBtn]}" FontWeight="SemiBold" />
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
 
                                     <!-- Search & Realtime Metrics Bar -->
                                     <StackPanel Spacing="8">

@@ -163,10 +163,19 @@ public sealed class FolderCreatorEngine : IFolderCreatorEngine
             int skipped = 0;
             int failed = 0;
             var errors = new List<string>();
+            long lastReportTimestamp = Stopwatch.GetTimestamp();
+            long reportIntervalTicks = Stopwatch.Frequency / 25; // ~40 ms
 
             void ReportCurrent(string currentItemName)
             {
                 if (progress is null) return;
+                long now = Stopwatch.GetTimestamp();
+                if (processed < total && now - lastReportTimestamp < reportIntervalTicks)
+                {
+                    return;
+                }
+
+                lastReportTimestamp = now;
                 double percent = total > 0 ? (double)processed / total * 100.0 : 100.0;
                 var currentElapsed = Stopwatch.GetElapsedTime(startTimestamp);
                 progress.Report(new BatchProgressReport(

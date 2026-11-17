@@ -26,6 +26,7 @@ public partial class FolderCreatorViewModel : ToolViewModelBase, IDisposable
 
     private CancellationTokenSource? _debounceCts;
     private IReadOnlyList<FolderItemNode> _lastPlannedItems = [];
+    private int _lastLineCount = 1;
 
     public void Dispose()
     {
@@ -137,7 +138,7 @@ public partial class FolderCreatorViewModel : ToolViewModelBase, IDisposable
     [ObservableProperty]
     public partial string ImportPayloadText { get; set; } = string.Empty;
 
-    public ObservableCollection<string> ImportPreviewItems { get; } = [];
+    public BulkObservableCollection<string> ImportPreviewItems { get; } = [];
 
     [ObservableProperty]
     public partial bool HasImportPreview { get; set; }
@@ -166,7 +167,7 @@ public partial class FolderCreatorViewModel : ToolViewModelBase, IDisposable
     [ObservableProperty]
     public partial bool IsDiagramCopied { get; set; }
 
-    public ObservableCollection<TreeViewNode> PreviewTreeNodes { get; } = [];
+    public BulkObservableCollection<TreeViewNode> PreviewTreeNodes { get; } = [];
 
     public bool CanCreate => !string.IsNullOrWhiteSpace(RootDirectory) &&
                              !string.IsNullOrWhiteSpace(RawInputText) &&
@@ -326,7 +327,11 @@ public partial class FolderCreatorViewModel : ToolViewModelBase, IDisposable
     {
         if (string.IsNullOrEmpty(text))
         {
-            LineNumbersText = "1";
+            if (_lastLineCount != 1)
+            {
+                _lastLineCount = 1;
+                LineNumbersText = "1";
+            }
             return;
         }
 
@@ -339,13 +344,28 @@ public partial class FolderCreatorViewModel : ToolViewModelBase, IDisposable
             }
         }
 
-        var sb = new StringBuilder(count * 4);
-        for (int i = 1; i <= count; i++)
+        if (count == _lastLineCount)
         {
-            sb.AppendLine(i.ToString(CultureInfo.InvariantCulture));
+            return;
         }
 
-        LineNumbersText = sb.ToString().TrimEnd();
+        _lastLineCount = count;
+        const int maxRenderedLineNumbers = 5000;
+        int renderCount = Math.Min(count, maxRenderedLineNumbers);
+
+        var sb = new StringBuilder(renderCount * 5);
+        for (int i = 1; i <= renderCount; i++)
+        {
+            if (i > 1) sb.Append('\n');
+            sb.Append(i);
+        }
+
+        if (count > maxRenderedLineNumbers)
+        {
+            sb.Append("\n...");
+        }
+
+        LineNumbersText = sb.ToString();
     }
 
     /// <summary>
@@ -430,7 +450,6 @@ public partial class FolderCreatorViewModel : ToolViewModelBase, IDisposable
         }
 
         var result = dryRunResult.Value;
-        _lastPlannedItems = result.AllItems;
 
         var displayedNodes = !string.IsNullOrWhiteSpace(SearchFilterText)
             ? FilterNodes(result.RootNodes, SearchFilterText.Trim())
@@ -441,16 +460,27 @@ public partial class FolderCreatorViewModel : ToolViewModelBase, IDisposable
             : "Root";
         if (string.IsNullOrWhiteSpace(rootName)) rootName = "Root";
 
-        string diagram = FolderParser.GenerateTreeDiagram(rootName, displayedNodes, includeRoot: true, showStatusBadges: true);
+        const int maxDiagramFolders = 2500;
+        string diagram = result.TotalCount <= maxDiagramFolders
+            ? FolderParser.GenerateTreeDiagram(rootName, displayedNodes, includeRoot: true, showStatusBadges: true)
+            : $"[Tree text diagram omitted for {result.TotalCount:N0} folders to preserve UI responsiveness. Visual Tree and Folder Creation remain active.]";
 
         // TreeViewNode is a WinUI DependencyObject and MUST be created on the UI thread
         _dispatcherService.TryEnqueue(() =>
         {
-            PreviewTreeNodes.Clear();
+            if (cancellationToken.IsCancellationRequested)
+            {
+                return;
+            }
+
+            _lastPlannedItems = result.AllItems;
+
+            var builtNodes = new List<TreeViewNode>(displayedNodes.Count);
             foreach (var rootModel in displayedNodes)
             {
-                PreviewTreeNodes.Add(FolderPreviewNode.FromModel(rootModel));
+                builtNodes.Add(FolderPreviewNode.FromModel(rootModel));
             }
+            PreviewTreeNodes.ReplaceAll(builtNodes);
 
             FormattedTreeDiagram = diagram;
             TotalFoldersCount = result.TotalCount;
@@ -650,11 +680,7 @@ public partial class FolderCreatorViewModel : ToolViewModelBase, IDisposable
             return;
         }
 
-        ImportPreviewItems.Clear();
-        foreach (var item in parseResult.Value.Take(100))
-        {
-            ImportPreviewItems.Add(item);
-        }
+        ImportPreviewItems.ReplaceAll(parseResult.Value.Take(100));
 
         HasImportPreview = parseResult.Value.Count > 0;
         ImportPreviewSummary = $"Loaded {parseResult.Value.Count} folder(s) ready to import (showing first {ImportPreviewItems.Count}):";

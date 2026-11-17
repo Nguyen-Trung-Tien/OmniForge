@@ -74,8 +74,12 @@
                     <StackPanel x:Name="TargetActionsPanel"
                                 Grid.Row="0" Grid.Column="1"
                                 Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                        <Button Content="Browse..."
-                                Command="{x:Bind ViewModel.BrowseFolderCommand}" />
+                        <Button Command="{x:Bind ViewModel.BrowseFolderCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon Glyph="&#xE838;" FontSize="13" />
+                                <TextBlock Text="Browse..." />
+                            </StackPanel>
+                        </Button>
 
                         <Button ToolTipService.ToolTip="Copy path to clipboard"
                                 Command="{x:Bind ViewModel.CopyTargetPathCommand}">
@@ -181,10 +185,11 @@
                     <!-- Virtualized File Rows -->
                     <ListView Grid.Row="1"
                               ItemsSource="{x:Bind ViewModel.DiscoveredFileItems, Mode=OneWay}"
+                              ItemContainerStyle="{StaticResource TableRowItemContainerStyle}"
                               SelectionMode="None">
                         <ListView.ItemTemplate>
                             <DataTemplate x:DataType="local:FileItemDisplayModel">
-                                <Grid Padding="0,6" ColumnSpacing="12" ToolTipService.ToolTip="{x:Bind FullPath, Mode=OneTime}">
+                                <Grid Padding="12,6" ColumnSpacing="12" ToolTipService.ToolTip="{x:Bind FullPath, Mode=OneTime}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="28" />
                                         <ColumnDefinition Width="*" />

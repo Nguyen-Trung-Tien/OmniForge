@@ -116,94 +116,104 @@ public partial class TextInspectorViewModel : ToolViewModelBase
     }
 
     [RelayCommand]
-    private void EncodeBase64()
+    private async Task EncodeBase64Async(CancellationToken cancellationToken)
     {
-        var res = _textService.EncodeBase64(InputText);
-        if (res.IsSuccess)
+        string input = InputText;
+        var res = await RunSafeAsync(
+            ct => Task.Run(() => _textService.EncodeBase64(input), ct),
+            busyStatus: "Encoding Base64...",
+            successStatus: "Base64 encoded.",
+            cancellationToken: cancellationToken);
+
+        if (res is not null)
         {
-            OutputText = res.Value;
-            StatusMessage = "Base64 encoded.";
-            ErrorMessage = null;
-        }
-        else
-        {
-            ErrorMessage = res.Error.Message;
+            OutputText = res;
         }
     }
 
     [RelayCommand]
-    private void DecodeBase64()
+    private async Task DecodeBase64Async(CancellationToken cancellationToken)
     {
-        var res = _textService.DecodeBase64(InputText);
-        if (res.IsSuccess)
+        string input = InputText;
+        var res = await RunSafeAsync(
+            ct => Task.Run(() => _textService.DecodeBase64(input), ct),
+            busyStatus: "Decoding Base64...",
+            successStatus: "Base64 decoded.",
+            cancellationToken: cancellationToken);
+
+        if (res is not null)
         {
-            OutputText = res.Value;
-            StatusMessage = "Base64 decoded.";
-            ErrorMessage = null;
-        }
-        else
-        {
-            ErrorMessage = res.Error.Message;
+            OutputText = res;
         }
     }
 
     [RelayCommand]
-    private void EncodeUrl()
+    private async Task EncodeUrlAsync(CancellationToken cancellationToken)
     {
-        var res = _textService.EncodeUrl(InputText);
-        if (res.IsSuccess)
+        string input = InputText;
+        var res = await RunSafeAsync(
+            ct => Task.Run(() => _textService.EncodeUrl(input), ct),
+            busyStatus: "Encoding URL...",
+            successStatus: "URL encoded.",
+            cancellationToken: cancellationToken);
+
+        if (res is not null)
         {
-            OutputText = res.Value;
-            StatusMessage = "URL encoded.";
-            ErrorMessage = null;
-        }
-        else
-        {
-            ErrorMessage = res.Error.Message;
+            OutputText = res;
         }
     }
 
     [RelayCommand]
-    private void DecodeUrl()
+    private async Task DecodeUrlAsync(CancellationToken cancellationToken)
     {
-        var res = _textService.DecodeUrl(InputText);
-        if (res.IsSuccess)
+        string input = InputText;
+        var res = await RunSafeAsync(
+            ct => Task.Run(() => _textService.DecodeUrl(input), ct),
+            busyStatus: "Decoding URL...",
+            successStatus: "URL decoded.",
+            cancellationToken: cancellationToken);
+
+        if (res is not null)
         {
-            OutputText = res.Value;
-            StatusMessage = "URL decoded.";
-            ErrorMessage = null;
-        }
-        else
-        {
-            ErrorMessage = res.Error.Message;
+            OutputText = res;
         }
     }
 
     [RelayCommand]
-    private void InspectJwt()
+    private async Task InspectJwtAsync(CancellationToken cancellationToken)
     {
-        var res = _textService.InspectJwt(InputText);
-        if (res.IsSuccess)
+        string input = InputText;
+        var res = await RunSafeAsync(
+            ct => Task.Run(() => _textService.InspectJwt(input), ct),
+            busyStatus: "Inspecting JWT...",
+            successStatus: "JWT parsed and formatted.",
+            cancellationToken: cancellationToken);
+
+        if (res is not null)
         {
-            OutputText = $"// --- HEADER ---\n{res.Value.HeaderJson}\n\n// --- PAYLOAD ---\n{res.Value.PayloadJson}\n\n// --- SIGNATURE ---\n{res.Value.Signature}";
-            StatusMessage = "JWT parsed and formatted.";
-            ErrorMessage = null;
-        }
-        else
-        {
-            ErrorMessage = res.Error.Message;
+            OutputText = $"// --- HEADER ---\n{res.HeaderJson}\n\n// --- PAYLOAD ---\n{res.PayloadJson}\n\n// --- SIGNATURE ---\n{res.Signature}";
         }
     }
 
     [RelayCommand]
-    private void ComputeDiff()
+    private async Task ComputeDiffAsync(CancellationToken cancellationToken)
     {
-        var diff = _textService.ComputeLineDiff(InputText, SecondaryInputText);
-        DiffResults.ReplaceAll(diff);
-        IsDiffEmpty = diff.Count == 0;
-        OnPropertyChanged(nameof(HasDiffResults));
-        StatusMessage = $"Diff computed: {diff.Count} lines analyzed.";
-        ErrorMessage = null;
+        string left = InputText;
+        string right = SecondaryInputText;
+
+        var diff = await RunSafeAsync(
+            ct => Task.Run(() => Result.Success(_textService.ComputeLineDiff(left, right)), ct),
+            busyStatus: "Computing line diff...",
+            successStatus: "Diff computed.",
+            cancellationToken: cancellationToken);
+
+        if (diff is not null)
+        {
+            DiffResults.ReplaceAll(diff);
+            IsDiffEmpty = diff.Count == 0;
+            OnPropertyChanged(nameof(HasDiffResults));
+            StatusMessage = $"Diff computed: {diff.Count} lines analyzed.";
+        }
     }
 
     [RelayCommand]
@@ -265,20 +275,20 @@ public partial class TextInspectorViewModel : ToolViewModelBase
                 break;
             case 2: // Base64
                 InputText = "OmniForge High-Performance Utility Suite";
-                EncodeBase64();
+                _ = EncodeBase64Async(CancellationToken.None);
                 break;
             case 3: // URL
                 InputText = "https://example.com/search?q=OmniForge Utility & filter=a+b";
-                EncodeUrl();
+                _ = EncodeUrlAsync(CancellationToken.None);
                 break;
             case 4: // JWT
                 InputText = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6Ik9tbmlGb3JnZSBEZXYiLCJpYXQiOjE3MzAwMDAwMDB9.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c";
-                InspectJwt();
+                _ = InspectJwtAsync(CancellationToken.None);
                 break;
             case 5: // Diff
                 InputText = "OmniForge v0.1.0\nModule: TextInspector\nLayout: Vertical Stack\nStatus: Legacy";
                 SecondaryInputText = "OmniForge v0.2.0\nModule: TextInspector\nLayout: Side-by-Side Split View\nStatus: Optimized";
-                ComputeDiff();
+                _ = ComputeDiffAsync(CancellationToken.None);
                 break;
         }
     }

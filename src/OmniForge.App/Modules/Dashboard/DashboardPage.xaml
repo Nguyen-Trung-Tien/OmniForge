@@ -40,7 +40,7 @@
             </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
 
-        <StackPanel Style="{StaticResource PageRootStackPanelStyle}">
+        <StackPanel Style="{StaticResource PageRootStackPanelStyle}" MaxWidth="1240" HorizontalAlignment="Stretch">
             <controls:ToolHeaderControl
                 Title="{x:Bind ViewModel.PageTitle, Mode=OneWay}"
                 Subtitle="{x:Bind ViewModel.PageSubtitle, Mode=OneWay}"
@@ -81,10 +81,14 @@
                                                Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
                                 </StackPanel>
                             </Border>
-                            <Button Content="Refresh"
-                                    Style="{ThemeResource SubtleButtonStyle}"
-                                    Padding="8,4"
-                                    Command="{x:Bind ViewModel.RefreshStatisticsCommand}" />
+                            <Button Style="{ThemeResource SubtleButtonStyle}"
+                                    Padding="10,4"
+                                    Command="{x:Bind ViewModel.RefreshStatisticsCommand}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE72C;" FontSize="12" />
+                                    <TextBlock Text="Refresh" />
+                                </StackPanel>
+                            </Button>
                         </StackPanel>
                     </StackPanel>
                 </controls:SectionCardControl>
@@ -97,16 +101,37 @@
                     Title="{x:Bind ViewModel.HighlightsTitle, Mode=OneWay}"
                     Subtitle="{x:Bind ViewModel.HighlightsSubtitle, Mode=OneWay}"
                     IconGlyph="&#xE945;">
-                    <StackPanel Spacing="6">
-                        <TextBlock Text="{x:Bind ViewModel.Highlight1, Mode=OneWay}"
-                                   Style="{ThemeResource CaptionTextBlockStyle}"
-                                   TextWrapping="Wrap" />
-                        <TextBlock Text="{x:Bind ViewModel.Highlight2, Mode=OneWay}"
-                                   Style="{ThemeResource CaptionTextBlockStyle}"
-                                   TextWrapping="Wrap" />
-                        <TextBlock Text="{x:Bind ViewModel.Highlight3, Mode=OneWay}"
-                                   Style="{ThemeResource CaptionTextBlockStyle}"
-                                   TextWrapping="Wrap" />
+                    <StackPanel Spacing="8">
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Grid.Column="0" Glyph="&#xE73E;" FontSize="12" Foreground="{ThemeResource SystemFillColorSuccessBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Highlight1, Mode=OneWay}"
+                                       Style="{ThemeResource CaptionTextBlockStyle}"
+                                       TextWrapping="Wrap" />
+                        </Grid>
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Grid.Column="0" Glyph="&#xE945;" FontSize="12" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Highlight2, Mode=OneWay}"
+                                       Style="{ThemeResource CaptionTextBlockStyle}"
+                                       TextWrapping="Wrap" />
+                        </Grid>
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <FontIcon Grid.Column="0" Glyph="&#xE770;" FontSize="12" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Highlight3, Mode=OneWay}"
+                                       Style="{ThemeResource CaptionTextBlockStyle}"
+                                       TextWrapping="Wrap" />
+                        </Grid>
                     </StackPanel>
                 </controls:SectionCardControl>
             </Grid>
@@ -258,10 +283,14 @@
                                 </StackPanel>
 
                                 <Button Grid.Column="2"
-                                        Content="{x:Bind LaunchText}"
                                         Command="{x:Bind LaunchCommand}"
-                                        Style="{ThemeResource AccentButtonStyle}"
-                                        VerticalAlignment="Center" />
+                                        Padding="12,6"
+                                        VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <TextBlock Text="{x:Bind LaunchText}" FontWeight="SemiBold" />
+                                        <FontIcon Glyph="&#xE72A;" FontSize="11" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                                    </StackPanel>
+                                </Button>
                             </Grid>
                         </Border>
                     </DataTemplate>

@@ -158,6 +158,9 @@ public sealed class BatchRenameEngine : IBatchRenameEngine
             int succeeded = 0;
             int failed = 0;
 
+            long lastReportTimestamp = Stopwatch.GetTimestamp();
+            long reportIntervalTicks = Stopwatch.Frequency / 25; // ~40 ms
+
             try
             {
                 for (int i = 0; i < total; i++)
@@ -188,16 +191,24 @@ public sealed class BatchRenameEngine : IBatchRenameEngine
                             $"Failed to rename '{item.OriginalFileName}' ({ex.GetType().Name}: {ex.Message}). Completed operations in this batch were rolled back.");
                     }
 
-                    progress?.Report(new BatchProgressReport(
-                        TotalItems: total,
-                        ProcessedItems: i + 1,
-                        SucceededItems: succeeded,
-                        FailedItems: failed,
-                        CurrentItemName: item.ProposedFileName,
-                        Percentage: ((i + 1) / (double)total) * 100.0,
-                        ElapsedTime: stopwatch.Elapsed,
-                        EstimatedTimeRemaining: TimeSpan.FromMilliseconds(
-                            (total - i - 1) * (stopwatch.ElapsedMilliseconds / (double)(i + 1)))));
+                    if (progress is not null)
+                    {
+                        long now = Stopwatch.GetTimestamp();
+                        if (i + 1 == total || now - lastReportTimestamp >= reportIntervalTicks)
+                        {
+                            lastReportTimestamp = now;
+                            progress.Report(new BatchProgressReport(
+                                TotalItems: total,
+                                ProcessedItems: i + 1,
+                                SucceededItems: succeeded,
+                                FailedItems: failed,
+                                CurrentItemName: item.ProposedFileName,
+                                Percentage: ((i + 1) / (double)total) * 100.0,
+                                ElapsedTime: stopwatch.Elapsed,
+                                EstimatedTimeRemaining: TimeSpan.FromMilliseconds(
+                                    (total - i - 1) * (stopwatch.ElapsedMilliseconds / (double)(i + 1)))));
+                        }
+                    }
                 }
 
                 return Result.Success(new RenameExecutionJournal(Guid.NewGuid(), DateTimeOffset.UtcNow, completed));

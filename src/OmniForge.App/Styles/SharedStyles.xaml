@@ -70,5 +70,21 @@
         <Setter Property="Padding" Value="24" />
     </Style>
 
+    <!-- Standardized Table Row Container Style for Aligned Multi-Column ListViews -->
+    <Style x:Key="TableRowItemContainerStyle" TargetType="ListViewItem">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0,0,0,2" />
+        <Setter Property="MinHeight" Value="38" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+
+    <!-- Compact Code / Diff Line Container Style -->
+    <Style x:Key="CompactDiffRowItemContainerStyle" TargetType="ListViewItem">
+        <Setter Property="Padding" Value="4,1" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+
 </ResourceDictionary>
 
