@@ -58,7 +58,7 @@
                     <StackPanel Grid.Row="0" Grid.Column="0" Spacing="12">
                         <!-- Canvas Card Container -->
                         <Border Style="{StaticResource FluentCardBorderStyle}" Padding="10" CornerRadius="12">
-                            <Grid x:Name="CanvasContainer" Height="440" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="8">
+                            <Grid x:Name="CanvasContainer" Height="460" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="8">
                                 <canvas:CanvasControl
                                     x:Name="WheelCanvas"
                                     HorizontalAlignment="Stretch"

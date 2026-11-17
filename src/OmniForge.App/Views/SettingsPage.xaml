@@ -47,7 +47,7 @@
             </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
 
-        <StackPanel Style="{StaticResource PageRootStackPanelStyle}" MaxWidth="1040" HorizontalAlignment="Stretch">
+        <StackPanel Style="{StaticResource PageRootStackPanelStyle}">
             <controls:ToolHeaderControl
                 Title="{x:Bind ViewModel.TitleText, Mode=OneWay}"
                 Subtitle="{x:Bind ViewModel.SubtitleText, Mode=OneWay}" />
@@ -302,6 +302,7 @@
                 <controls:SectionCardControl
                     Grid.Row="0"
                     Grid.Column="0"
+                    VerticalAlignment="Stretch"
                     Title="{x:Bind ViewModel.LanguageTitle, Mode=OneWay}"
                     Subtitle="{x:Bind ViewModel.LanguageSubtitle, Mode=OneWay}"
                     IconGlyph="&#xE774;">
@@ -324,6 +325,7 @@
                     x:Name="AppearanceCard"
                     Grid.Row="0"
                     Grid.Column="1"
+                    VerticalAlignment="Stretch"
                     Title="{x:Bind ViewModel.AppearanceTitle, Mode=OneWay}"
                     Subtitle="{x:Bind ViewModel.AppearanceSubtitle, Mode=OneWay}"
                     IconGlyph="&#xE790;">

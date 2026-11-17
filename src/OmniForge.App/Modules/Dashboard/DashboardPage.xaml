@@ -40,7 +40,7 @@
             </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
 
-        <StackPanel Style="{StaticResource PageRootStackPanelStyle}" MaxWidth="1240" HorizontalAlignment="Stretch">
+        <StackPanel Style="{StaticResource PageRootStackPanelStyle}">
             <controls:ToolHeaderControl
                 Title="{x:Bind ViewModel.PageTitle, Mode=OneWay}"
                 Subtitle="{x:Bind ViewModel.PageSubtitle, Mode=OneWay}"
@@ -62,6 +62,7 @@
                 <controls:SectionCardControl
                     Grid.Row="0"
                     Grid.Column="0"
+                    VerticalAlignment="Stretch"
                     Title="{x:Bind ViewModel.SystemStatusTitle, Mode=OneWay}"
                     Subtitle="{x:Bind ViewModel.SystemStatusSubtitle, Mode=OneWay}"
                     IconGlyph="&#xE9D9;">
@@ -98,6 +99,7 @@
                     x:Name="HighlightsCard"
                     Grid.Row="0"
                     Grid.Column="1"
+                    VerticalAlignment="Stretch"
                     Title="{x:Bind ViewModel.HighlightsTitle, Mode=OneWay}"
                     Subtitle="{x:Bind ViewModel.HighlightsSubtitle, Mode=OneWay}"
                     IconGlyph="&#xE945;">
@@ -217,7 +219,7 @@
                       IsItemClickEnabled="False">
                 <GridView.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <ItemsWrapGrid Orientation="Horizontal" MaximumRowsOrColumns="3" ItemWidth="370" />
+                        <ItemsWrapGrid Orientation="Horizontal" MaximumRowsOrColumns="3" ItemWidth="310" />
                     </ItemsPanelTemplate>
                 </GridView.ItemsPanel>
                 <GridView.ItemContainerStyle>
