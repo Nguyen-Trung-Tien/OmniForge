@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Disk Space Analyzer, Duplicate Finder & Cross-Module Handoff**:
+  - Added `DiskAnalyzerEngine` (breakdown by top folder and file extension) and 3-phase `DuplicateFinderEngine` (size grouping, head/tail 4KB partial hash, and full SHA-256 verification via `StreamHashEngine`).
+  - Upgraded `FileToolsPage` with 3 segmented views (*File Explorer* with sorting, *Space Breakdown*, *Duplicate Finder* with safe deletion) and direct handoff to Batch Rename & Checksum.
+  - Added `IWorkspaceHandoffService` and Dashboard **Smart Drop Zone** for instant drag-and-drop routing across modules.
+  - Added **Hex Codec** to `TextInspector` and **Text / String Hash** mode to `Checksum`.
+  - Grouped Sidebar navigation by `ToolCategory`, added `Ctrl+K` quick-search shortcut, moved `LuckyWheel` settings from code-behind to MVVM, and expanded EN/VI localization coverage.
 - **Issue-to-Skill Distiller Automation & Autonomous Evolution Protocol**:
   - Created specialized `issue-skill-distiller` skill (`.agents/skills/issue-skill-distiller`) to autonomously package newly solved issues, runtime bugs, and root-cause runbooks into permanent 4-part skills.
   - Added CLI task `.\forge distill-issue <Name> [-Symptom "..."] [-RootCause "..."] [-Resolution "..."]` in `forge.ps1`.

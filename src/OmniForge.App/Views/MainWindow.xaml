@@ -5,6 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:helpers="using:OmniForge.App.Helpers"
     xmlns:vm="using:OmniForge.App.ViewModels"
     Title="{x:Bind ViewModel.AppTitle, Mode=OneWay}"
     mc:Ignorable="d">
@@ -14,6 +15,26 @@
     </Window.SystemBackdrop>
 
     <Grid x:Name="RootGrid" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+        <Grid.KeyboardAccelerators>
+            <KeyboardAccelerator Key="K" Modifiers="Control" Invoked="QuickSearchAccelerator_Invoked" />
+        </Grid.KeyboardAccelerators>
+        <Grid.Resources>
+            <DataTemplate x:Key="NavItemTemplate" x:DataType="vm:NavigationItemViewModel">
+                <NavigationViewItem Content="{x:Bind Title, Mode=OneWay}"
+                                    Tag="{x:Bind}"
+                                    ToolTipService.ToolTip="{x:Bind Description, Mode=OneWay}">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="{x:Bind IconGlyph}" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </DataTemplate>
+            <DataTemplate x:Key="NavHeaderTemplate" x:DataType="vm:NavigationHeaderViewModel">
+                <NavigationViewItemHeader Content="{x:Bind Title, Mode=OneWay}" />
+            </DataTemplate>
+            <helpers:NavigationMenuTemplateSelector x:Key="NavMenuTemplateSelector"
+                                                    ItemTemplate="{StaticResource NavItemTemplate}"
+                                                    HeaderTemplate="{StaticResource NavHeaderTemplate}" />
+        </Grid.Resources>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -37,7 +58,8 @@
                         IsBackEnabled="{x:Bind ViewModel.CanGoBack, Mode=OneWay}"
                         BackRequested="NavView_BackRequested"
                         SelectionChanged="NavView_SelectionChanged"
-                        MenuItemsSource="{x:Bind ViewModel.NavigationItems, Mode=OneWay}"
+                        MenuItemsSource="{x:Bind ViewModel.GroupedMenuItems, Mode=OneWay}"
+                        MenuItemTemplateSelector="{StaticResource NavMenuTemplateSelector}"
                         SelectedItem="{x:Bind ViewModel.SelectedItem, Mode=TwoWay}"
                         IsSettingsVisible="True"
                         AlwaysShowHeader="False">
@@ -57,7 +79,7 @@
                 </ResourceDictionary>
             </NavigationView.Resources>
 
-            <!-- Branded Pane Header with Vector SVG Logo & Waffle App Launcher -->
+            <!-- Branded Pane Header with Vector SVG Logo & Quick Search Hint -->
             <NavigationView.PaneHeader>
                 <Grid Margin="12,12,12,10" Height="36">
                     <Grid.ColumnDefinitions>
@@ -78,39 +100,16 @@
                                    VerticalAlignment="Center" />
                     </StackPanel>
 
-                    <!-- Waffle Menu (App Launcher) -->
-                    <Button Grid.Column="1"
-                            ToolTipService.ToolTip="App Launcher (All Modules)"
-                            AutomationProperties.Name="App Launcher"
-                            Padding="6,4"
-                            Background="Transparent"
-                            BorderThickness="0"
-                            VerticalAlignment="Center">
-                        <FontIcon Glyph="&#xED35;" FontSize="14" />
-                        <Button.Flyout>
-                            <Flyout x:Name="AppLauncherFlyout" Placement="BottomEdgeAlignedRight">
-                                <StackPanel Spacing="10" Width="260">
-                                    <TextBlock Text="App Launcher" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                                    <ListView ItemsSource="{x:Bind ViewModel.NavigationItems, Mode=OneWay}"
-                                              SelectionMode="None"
-                                              IsItemClickEnabled="True"
-                                              ItemClick="AppLauncherItem_Click">
-                                        <ListView.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:NavigationItemViewModel">
-                                                <StackPanel Orientation="Horizontal" Spacing="12" Padding="4,6">
-                                                    <FontIcon Glyph="{x:Bind IconGlyph}" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                                                    <StackPanel Spacing="2">
-                                                        <TextBlock Text="{x:Bind Title}" FontWeight="SemiBold" FontSize="13" />
-                                                        <TextBlock Text="{x:Bind Description}" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="190" />
-                                                    </StackPanel>
-                                                </StackPanel>
-                                            </DataTemplate>
-                                        </ListView.ItemTemplate>
-                                    </ListView>
-                                </StackPanel>
-                            </Flyout>
-                        </Button.Flyout>
-                    </Button>
+                    <Border Grid.Column="1"
+                            Style="{StaticResource StatusBadgeBorderStyle}"
+                            Padding="6,2"
+                            VerticalAlignment="Center"
+                            ToolTipService.ToolTip="Quick Jump (Ctrl+K)">
+                        <TextBlock Text="Ctrl+K"
+                                   FontSize="10"
+                                   FontWeight="SemiBold"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </Border>
                 </Grid>
             </NavigationView.PaneHeader>
 
@@ -124,18 +123,6 @@
                                 QuerySubmitted="SearchBox_QuerySubmitted"
                                 SuggestionChosen="SearchBox_SuggestionChosen" />
             </NavigationView.AutoSuggestBox>
-
-            <NavigationView.MenuItemTemplate>
-                <DataTemplate x:DataType="vm:NavigationItemViewModel">
-                    <NavigationViewItem Content="{x:Bind Title, Mode=OneWay}"
-                                        Tag="{x:Bind}"
-                                        ToolTipService.ToolTip="{x:Bind Description, Mode=OneWay}">
-                        <NavigationViewItem.Icon>
-                            <FontIcon Glyph="{x:Bind IconGlyph}" />
-                        </NavigationViewItem.Icon>
-                    </NavigationViewItem>
-                </DataTemplate>
-            </NavigationView.MenuItemTemplate>
 
             <Grid>
                 <Grid.RowDefinitions>

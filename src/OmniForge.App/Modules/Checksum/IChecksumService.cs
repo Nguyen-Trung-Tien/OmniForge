@@ -17,6 +17,8 @@ public interface IChecksumService
         IProgress<double>? progress = null,
         CancellationToken cancellationToken = default);
 
+    Result<FileHashResult> ComputeTextHash(string text, SupportedHashAlgorithm algorithm);
+
     ChecksumComparisonResult CompareHashes(string computedHash, string expectedHash);
 }
 
@@ -35,6 +37,9 @@ public sealed class ChecksumService : IChecksumService
         IProgress<double>? progress = null,
         CancellationToken cancellationToken = default) =>
         StreamHashEngine.ComputeStreamHashAsync(stream, algorithm, progress, cancellationToken);
+
+    public Result<FileHashResult> ComputeTextHash(string text, SupportedHashAlgorithm algorithm) =>
+        StreamHashEngine.ComputeTextHash(text, algorithm);
 
     public ChecksumComparisonResult CompareHashes(string computedHash, string expectedHash) =>
         StreamHashEngine.CompareHashes(computedHash, expectedHash);

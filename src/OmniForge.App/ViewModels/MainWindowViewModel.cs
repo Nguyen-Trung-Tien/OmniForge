@@ -48,6 +48,8 @@ public partial class MainWindowViewModel : ObservableObject
 
     public ObservableCollection<NavigationItemViewModel> NavigationItems { get; } = [];
 
+    public ObservableCollection<object> GroupedMenuItems { get; } = [];
+
     public ObservableCollection<string> SearchSuggestions { get; } = [];
 
     public MainWindowViewModel(
@@ -170,6 +172,7 @@ public partial class MainWindowViewModel : ObservableObject
     private void FilterNavigationItems(string filter)
     {
         NavigationItems.Clear();
+        GroupedMenuItems.Clear();
         SearchSuggestions.Clear();
 
         var activeModules = _toolRegistry.Modules.Where(m => m.IsEnabled);
@@ -188,6 +191,49 @@ public partial class MainWindowViewModel : ObservableObject
             {
                 NavigationItems.Add(navItem);
             }
+        }
+
+        // Build grouped sidebar items by functional category
+        var dashboardItems = NavigationItems.Where(i => i.Category == OmniForge.Core.Models.ToolCategory.Dashboard).ToList();
+        var fileItems = NavigationItems.Where(i => i.Category == OmniForge.Core.Models.ToolCategory.FileSystem).ToList();
+        var devItems = NavigationItems.Where(i =>
+            i.Category == OmniForge.Core.Models.ToolCategory.Developer ||
+            i.Category == OmniForge.Core.Models.ToolCategory.TextAndData ||
+            i.Category == OmniForge.Core.Models.ToolCategory.Security).ToList();
+        var extraItems = NavigationItems.Where(i =>
+            i.Category != OmniForge.Core.Models.ToolCategory.Dashboard &&
+            i.Category != OmniForge.Core.Models.ToolCategory.FileSystem &&
+            i.Category != OmniForge.Core.Models.ToolCategory.Developer &&
+            i.Category != OmniForge.Core.Models.ToolCategory.TextAndData &&
+            i.Category != OmniForge.Core.Models.ToolCategory.Security).ToList();
+
+        foreach (var item in dashboardItems) GroupedMenuItems.Add(item);
+
+        if (fileItems.Count > 0)
+        {
+            GroupedMenuItems.Add(new NavigationHeaderViewModel(
+                _localizationService.CurrentLanguage == OmniForge.Core.Models.AppLanguage.Vietnamese
+                    ? "Tệp & Lưu trữ"
+                    : "Files & Storage"));
+            foreach (var item in fileItems) GroupedMenuItems.Add(item);
+        }
+
+        if (devItems.Count > 0)
+        {
+            GroupedMenuItems.Add(new NavigationHeaderViewModel(
+                _localizationService.CurrentLanguage == OmniForge.Core.Models.AppLanguage.Vietnamese
+                    ? "Lập trình & Bảo mật"
+                    : "Developer & Security"));
+            foreach (var item in devItems) GroupedMenuItems.Add(item);
+        }
+
+        if (extraItems.Count > 0)
+        {
+            GroupedMenuItems.Add(new NavigationHeaderViewModel(
+                _localizationService.CurrentLanguage == OmniForge.Core.Models.AppLanguage.Vietnamese
+                    ? "Tiện ích mở rộng"
+                    : "Extras"));
+            foreach (var item in extraItems) GroupedMenuItems.Add(item);
         }
 
         // Restore selection if current active module is still in filtered list

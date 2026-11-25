@@ -53,7 +53,32 @@ public partial class LuckyWheelViewModel : ToolViewModelBase
     public partial double SpinDurationSeconds { get; set; } = 4.5;
 
     [ObservableProperty]
+    public partial int SelectedDurationIndex { get; set; } = 1;
+
+    partial void OnSelectedDurationIndexChanged(int value)
+    {
+        SpinDurationSeconds = value switch
+        {
+            0 => 3.0,
+            1 => 4.5,
+            2 => 7.0,
+            3 => 10.0,
+            _ => 4.5
+        };
+    }
+
+    [ObservableProperty]
     public partial DecelerationProfile DecelerationProfile { get; set; } = DecelerationProfile.EaseOutCubic;
+
+    [ObservableProperty]
+    public partial int SelectedProfileIndex { get; set; } = 0;
+
+    partial void OnSelectedProfileIndexChanged(int value)
+    {
+        DecelerationProfile = value == 1
+            ? DecelerationProfile.Exponential
+            : DecelerationProfile.EaseOutCubic;
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(WinningProbabilityText))]

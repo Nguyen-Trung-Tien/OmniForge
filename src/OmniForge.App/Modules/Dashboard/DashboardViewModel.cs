@@ -41,6 +41,7 @@ public partial class DashboardViewModel : ToolViewModelBase
     private readonly INavigationService? _navigationService;
     private readonly ILocalizationService _localizationService;
     private readonly IDispatcherService _dispatcherService;
+    private readonly IWorkspaceHandoffService? _handoffService;
 
     [ObservableProperty]
     public partial string PageTitle { get; set; } = string.Empty;
@@ -104,12 +105,14 @@ public partial class DashboardViewModel : ToolViewModelBase
         IToolRegistryService toolRegistry,
         ILocalizationService localizationService,
         IDispatcherService dispatcherService,
-        INavigationService? navigationService = null)
+        INavigationService? navigationService = null,
+        IWorkspaceHandoffService? handoffService = null)
     {
         _toolRegistry = toolRegistry ?? throw new ArgumentNullException(nameof(toolRegistry));
         _localizationService = localizationService ?? throw new ArgumentNullException(nameof(localizationService));
         _dispatcherService = dispatcherService ?? throw new ArgumentNullException(nameof(dispatcherService));
         _navigationService = navigationService;
+        _handoffService = handoffService;
 
         UpdateLocalizedStrings();
         RegisteredModuleCount = _toolRegistry.Modules.Count;
@@ -181,7 +184,9 @@ public partial class DashboardViewModel : ToolViewModelBase
 
             bool matchesCategory = string.Equals(categoryFilter, "All", StringComparison.OrdinalIgnoreCase) ||
                                    string.Equals(itemVm.Category, categoryFilter, StringComparison.OrdinalIgnoreCase) ||
-                                   (categoryFilter == "Files" && itemVm.Category.Contains("File", StringComparison.OrdinalIgnoreCase));
+                                   (categoryFilter == "Files" && itemVm.Category == ToolCategory.FileSystem) ||
+                                   (categoryFilter == "Dev" && (itemVm.Category == ToolCategory.Developer || itemVm.Category == ToolCategory.TextAndData || itemVm.Category == ToolCategory.Security)) ||
+                                   (categoryFilter == "Extras" && itemVm.Category == ToolCategory.Extras);
 
             if (!matchesCategory) continue;
 
@@ -211,5 +216,39 @@ public partial class DashboardViewModel : ToolViewModelBase
         {
             _navigationService.NavigateTo(module.ViewType);
         }
+    }
+
+    [RelayCommand]
+    private void LaunchById(string? idFragment)
+    {
+        if (string.IsNullOrWhiteSpace(idFragment)) return;
+        var module = _toolRegistry.Modules.FirstOrDefault(m =>
+            m.IsEnabled && m.Id.Contains(idFragment, StringComparison.OrdinalIgnoreCase));
+        LaunchModule(module);
+    }
+
+    public void HandleDroppedPaths(IReadOnlyList<string> paths)
+    {
+        if (paths is null || paths.Count == 0) return;
+
+        // If a single directory is dropped -> open FileTools (Disk Analyzer / Explorer)
+        if (paths.Count == 1 && Directory.Exists(paths[0]))
+        {
+            _handoffService?.SetPendingFolder(paths[0]);
+            LaunchById("filetools");
+            return;
+        }
+
+        // If a single file is dropped -> open Checksum Lab
+        if (paths.Count == 1 && File.Exists(paths[0]))
+        {
+            _handoffService?.SetPendingFiles(paths);
+            LaunchById("checksum");
+            return;
+        }
+
+        // Multiple items -> open Batch Rename
+        _handoffService?.SetPendingFiles(paths);
+        LaunchById("batchrename");
     }
 }

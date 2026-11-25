@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Navigation;
 using Windows.ApplicationModel.DataTransfer;
 
 namespace OmniForge.App.Modules.Checksum;
@@ -12,6 +13,12 @@ public sealed partial class ChecksumPage : Page
     {
         DataContext = ViewModel;
         InitializeComponent();
+    }
+
+    protected override async void OnNavigatedTo(NavigationEventArgs e)
+    {
+        base.OnNavigatedTo(e);
+        await ViewModel.ConsumePendingHandoffAsync();
     }
 
     private void OnDragOver(object sender, DragEventArgs e)

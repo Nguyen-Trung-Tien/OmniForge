@@ -75,13 +75,13 @@
                     <Button Command="{x:Bind ViewModel.AddFilesCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <FontIcon Glyph="&#xE8E5;" FontSize="14" />
-                            <TextBlock Text="Add Files" />
+                            <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[BatchRename_AddFiles]}" />
                         </StackPanel>
                     </Button>
                     <Button Command="{x:Bind ViewModel.AddFolderCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <FontIcon Glyph="&#xE8B7;" FontSize="14" />
-                            <TextBlock Text="Add Folder" />
+                            <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[BatchRename_AddFolder]}" />
                         </StackPanel>
                     </Button>
                     <CheckBox Content="Subfolders"
@@ -98,7 +98,7 @@
                         ToolTipService.ToolTip="Clear all staged files">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <FontIcon Glyph="&#xE74D;" FontSize="13" />
-                        <TextBlock Text="Clear List" />
+                        <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[BatchRename_ClearList]}" />
                     </StackPanel>
                 </Button>
 
@@ -119,7 +119,7 @@
                         ToolTipService.ToolTip="Run the staged rename operation immediately (or choose backup options)">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <FontIcon Glyph="&#xE768;" FontSize="14" />
-                            <TextBlock Text="Run Rename" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[BatchRename_RunRename]}" FontWeight="SemiBold" />
                         </StackPanel>
                         <SplitButton.Flyout>
                             <MenuFlyout Placement="BottomEdgeAlignedRight">

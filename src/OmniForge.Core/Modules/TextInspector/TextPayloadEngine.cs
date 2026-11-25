@@ -131,6 +131,55 @@ public static class TextPayloadEngine
         }
     }
 
+    public static Result<string> EncodeHex(string plainText)
+    {
+        if (string.IsNullOrEmpty(plainText))
+            return Result.Failure<string>("Hex.Empty", "Input text cannot be empty.");
+
+        var sizeCheck = SecurityGuard.ValidatePayloadSize(plainText);
+        if (sizeCheck.IsFailure)
+            return Result.Failure<string>(sizeCheck.Error);
+
+        try
+        {
+            return Result.Success(Convert.ToHexStringLower(Encoding.UTF8.GetBytes(plainText)));
+        }
+        catch (Exception ex)
+        {
+            return Result.Failure<string>("Hex.Error", ex.Message);
+        }
+    }
+
+    public static Result<string> DecodeHex(string hexText)
+    {
+        if (string.IsNullOrWhiteSpace(hexText))
+            return Result.Failure<string>("Hex.Empty", "Hex input cannot be empty.");
+
+        var sizeCheck = SecurityGuard.ValidatePayloadSize(hexText);
+        if (sizeCheck.IsFailure)
+            return Result.Failure<string>(sizeCheck.Error);
+
+        try
+        {
+            string cleaned = hexText.Replace(" ", string.Empty).Replace("-", string.Empty).Replace("\r", string.Empty).Replace("\n", string.Empty).Trim();
+            if (cleaned.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+            {
+                cleaned = cleaned[2..];
+            }
+
+            byte[] bytes = Convert.FromHexString(cleaned);
+            return Result.Success(Encoding.UTF8.GetString(bytes));
+        }
+        catch (FormatException ex)
+        {
+            return Result.Failure<string>("Hex.Invalid", ex.Message);
+        }
+        catch (Exception ex)
+        {
+            return Result.Failure<string>("Hex.Error", ex.Message);
+        }
+    }
+
     public static Result<string> EncodeUrl(string plainText)
     {
         if (string.IsNullOrEmpty(plainText))

@@ -11,6 +11,8 @@ public interface ITextInspectorService
     Result<string> DecodeBase64(string base64Text);
     Result<string> EncodeUrl(string plainText);
     Result<string> DecodeUrl(string urlEncodedText);
+    Result<string> EncodeHex(string plainText);
+    Result<string> DecodeHex(string hexText);
     Result<JwtInspectionResult> InspectJwt(string jwtToken);
     IReadOnlyList<DiffLine> ComputeLineDiff(string leftText, string rightText);
 }
@@ -34,6 +36,12 @@ public sealed class TextInspectorService : ITextInspectorService
 
     public Result<string> DecodeUrl(string urlEncodedText) =>
         TextPayloadEngine.DecodeUrl(urlEncodedText);
+
+    public Result<string> EncodeHex(string plainText) =>
+        TextPayloadEngine.EncodeHex(plainText);
+
+    public Result<string> DecodeHex(string hexText) =>
+        TextPayloadEngine.DecodeHex(hexText);
 
     public Result<JwtInspectionResult> InspectJwt(string jwtToken) =>
         TextPayloadEngine.InspectJwt(jwtToken);

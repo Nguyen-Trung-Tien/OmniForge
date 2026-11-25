@@ -141,5 +141,18 @@ public class TextPayloadEngineTests
         Assert.True(result.IsFailure);
         Assert.Equal("Security.ReservedDeviceName", result.Error.Code);
     }
+
+    [Fact]
+    public void Hex_EncodeAndDecode_ShouldBeRoundTripExact()
+    {
+        string plain = "OmniForge Hex 2026!";
+
+        var encoded = TextPayloadEngine.EncodeHex(plain);
+        Assert.True(encoded.IsSuccess);
+
+        var decoded = TextPayloadEngine.DecodeHex(encoded.Value);
+        Assert.True(decoded.IsSuccess);
+        Assert.Equal(plain, decoded.Value);
+    }
 }
 

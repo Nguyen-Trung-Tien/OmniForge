@@ -97,7 +97,7 @@
                                     <!-- Duration Selector -->
                                     <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                                         <FontIcon Glyph="&#xED5A;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                        <ComboBox SelectedIndex="1" SelectionChanged="DurationComboBox_SelectionChanged"
+                                        <ComboBox SelectedIndex="{x:Bind ViewModel.SelectedDurationIndex, Mode=TwoWay}"
                                                   HorizontalAlignment="Stretch"
                                                   IsEnabled="{x:Bind ViewModel.IsNotSpinning, Mode=OneWay}">
                                             <ComboBoxItem Content="3.0s" Tag="3.0" />
@@ -110,7 +110,7 @@
                                     <!-- Physics Profile -->
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                                         <FontIcon Glyph="&#xE777;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                        <ComboBox SelectedIndex="0" Width="105" SelectionChanged="ProfileComboBox_SelectionChanged"
+                                        <ComboBox SelectedIndex="{x:Bind ViewModel.SelectedProfileIndex, Mode=TwoWay}" Width="105"
                                                   IsEnabled="{x:Bind ViewModel.IsNotSpinning, Mode=OneWay}">
                                             <ComboBoxItem Content="Ease-Out" />
                                             <ComboBoxItem Content="Expo" />

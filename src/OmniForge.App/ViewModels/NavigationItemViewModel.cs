@@ -57,3 +57,17 @@ public partial class NavigationItemViewModel : ObservableObject
         OnPropertyChanged(nameof(Description));
     }
 }
+
+/// <summary>
+/// Section header item for grouping NavigationView sidebar modules by category.
+/// </summary>
+public sealed partial class NavigationHeaderViewModel : ObservableObject
+{
+    [ObservableProperty]
+    public partial string Title { get; set; }
+
+    public NavigationHeaderViewModel(string title)
+    {
+        Title = title;
+    }
+}

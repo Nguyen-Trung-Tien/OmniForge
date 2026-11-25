@@ -294,5 +294,34 @@ public static class LocalizationKeys
     public const string Settings_Updates_ErrorHashMismatch = "Settings_Updates_ErrorHashMismatch";
     public const string Settings_Updates_ErrorNetwork = "Settings_Updates_ErrorNetwork";
     public const string Settings_Updates_Retry = "Settings_Updates_Retry";
+
+    // FileTools & Disk Analyzer
+    public const string FileTools_ScanFiles = "FileTools_ScanFiles";
+    public const string FileTools_IncludeSubfolders = "FileTools_IncludeSubfolders";
+    public const string FileTools_TabExplorer = "FileTools_TabExplorer";
+    public const string FileTools_TabSpace = "FileTools_TabSpace";
+    public const string FileTools_TabDuplicates = "FileTools_TabDuplicates";
+    public const string FileTools_FindDuplicates = "FileTools_FindDuplicates";
+    public const string FileTools_DeleteSelected = "FileTools_DeleteSelected";
+    public const string FileTools_SendToRename = "FileTools_SendToRename";
+    public const string FileTools_SendToChecksum = "FileTools_SendToChecksum";
+
+    // Checksum
+    public const string Checksum_FileMode = "Checksum_FileMode";
+    public const string Checksum_TextMode = "Checksum_TextMode";
+    public const string Checksum_ComputeBtn = "Checksum_ComputeBtn";
+    public const string Checksum_VerifyBtn = "Checksum_VerifyBtn";
+
+    // TextInspector
+    public const string TextInspector_Mode = "TextInspector_Mode";
+    public const string TextInspector_Sample = "TextInspector_Sample";
+    public const string TextInspector_Swap = "TextInspector_Swap";
+    public const string TextInspector_Clear = "TextInspector_Clear";
+
+    // BatchRename
+    public const string BatchRename_AddFiles = "BatchRename_AddFiles";
+    public const string BatchRename_AddFolder = "BatchRename_AddFolder";
+    public const string BatchRename_ClearList = "BatchRename_ClearList";
+    public const string BatchRename_RunRename = "BatchRename_RunRename";
 }
 

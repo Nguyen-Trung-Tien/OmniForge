@@ -381,23 +381,6 @@ public sealed partial class LuckyWheelPage : Page, IDisposable
         }
     }
 
-    private void DurationComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (sender is ComboBox { SelectedItem: ComboBoxItem { Tag: string tag } } &&
-            double.TryParse(tag, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out double duration))
-        {
-            ViewModel.SpinDurationSeconds = duration;
-        }
-    }
-
-    private void ProfileComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (sender is ComboBox { SelectedIndex: int idx })
-        {
-            ViewModel.DecelerationProfile = idx == 1 ? DecelerationProfile.Exponential : DecelerationProfile.EaseOutCubic;
-        }
-    }
-
     private void NewItemTextBox_KeyDown(object sender, KeyRoutedEventArgs e)
     {
         if (e.Key == Windows.System.VirtualKey.Enter)

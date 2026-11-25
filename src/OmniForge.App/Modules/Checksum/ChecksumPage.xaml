@@ -50,16 +50,29 @@
 
             <!-- File Selection & Algorithm Card -->
             <controls:SectionCardControl
-                Title="Target File &amp; Algorithm"
-                Subtitle="Select or drop a file; switching algorithms automatically recomputes the digest"
+                Title="Target Input &amp; Algorithm"
+                Subtitle="Select/drop a file or switch to Text mode; changing algorithms recomputes automatically"
                 IconGlyph="&#xE8B7;">
                 <Grid RowSpacing="12">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <Grid Grid.Row="0" ColumnSpacing="8">
+                    <!-- Mode Switcher: File vs Text -->
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                        <RadioButton Content="{Binding Source={StaticResource Loc}, Path=[Checksum_FileMode]}"
+                                     MinWidth="0"
+                                     IsChecked="{x:Bind ViewModel.IsFileMode, Mode=TwoWay}" />
+                        <RadioButton Content="{Binding Source={StaticResource Loc}, Path=[Checksum_TextMode]}"
+                                     MinWidth="0"
+                                     IsChecked="{x:Bind ViewModel.IsTextMode, Mode=OneWay}" />
+                    </StackPanel>
+
+                    <!-- File Input Row -->
+                    <Grid Grid.Row="1" ColumnSpacing="8"
+                          Visibility="{x:Bind ViewModel.IsFileMode, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
@@ -87,7 +100,16 @@
                         </Button>
                     </Grid>
 
-                    <Grid x:Name="AlgorithmBarGrid" Grid.Row="1" ColumnSpacing="12" RowSpacing="10">
+                    <!-- Text Input Row -->
+                    <TextBox Grid.Row="1"
+                             Visibility="{x:Bind ViewModel.IsTextMode, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+                             Text="{x:Bind ViewModel.InputText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource MonospaceCodeTextBoxStyle}"
+                             MinHeight="72"
+                             MaxHeight="140"
+                             PlaceholderText="Enter or paste UTF-8 text to hash..." />
+
+                    <Grid x:Name="AlgorithmBarGrid" Grid.Row="2" ColumnSpacing="12" RowSpacing="10">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition x:Name="AlgorithmBarRow1" Height="0" />
@@ -112,7 +134,7 @@
                                 VerticalAlignment="Bottom">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <FontIcon Glyph="&#xE8D7;" FontSize="13" />
-                                <TextBlock Text="Compute Checksum" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[Checksum_ComputeBtn]}" FontWeight="SemiBold" />
                             </StackPanel>
                         </Button>
 
@@ -235,7 +257,7 @@
                                     Command="{x:Bind ViewModel.VerifyHashComparisonCommand}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <FontIcon Glyph="&#xE8FB;" FontSize="13" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-                                    <TextBlock Text="Verify Match" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[Checksum_VerifyBtn]}" FontWeight="SemiBold" />
                                 </StackPanel>
                             </Button>
                         </Grid>

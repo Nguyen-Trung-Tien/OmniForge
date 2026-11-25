@@ -19,6 +19,7 @@ public sealed partial class BatchRenameViewModel : ToolViewModelBase, IDisposabl
     private readonly IFilePickerService? _filePickerService;
     private readonly IClipboardService? _clipboardService;
     private readonly IDispatcherService? _dispatcherService;
+    private readonly IWorkspaceHandoffService? _handoffService;
 
     private readonly List<FileMetadata> _loadedFiles = [];
     private CancellationTokenSource? _debounceCts;
@@ -68,13 +69,15 @@ public sealed partial class BatchRenameViewModel : ToolViewModelBase, IDisposabl
         IFileSystemService fileSystemService,
         IFilePickerService? filePickerService = null,
         IClipboardService? clipboardService = null,
-        IDispatcherService? dispatcherService = null)
+        IDispatcherService? dispatcherService = null,
+        IWorkspaceHandoffService? handoffService = null)
     {
         _renameService = renameService ?? throw new ArgumentNullException(nameof(renameService));
         _fileSystemService = fileSystemService ?? throw new ArgumentNullException(nameof(fileSystemService));
         _filePickerService = filePickerService;
         _clipboardService = clipboardService;
         _dispatcherService = dispatcherService;
+        _handoffService = handoffService;
 
         // Default with one sensible Prefix/Suffix rule
         Rules.CollectionChanged += (_, _) =>
@@ -83,6 +86,16 @@ public sealed partial class BatchRenameViewModel : ToolViewModelBase, IDisposabl
             OnPropertyChanged(nameof(HasNoRules));
         };
         Rules.Add(CreateRule(RenameRuleType.PrefixSuffix));
+    }
+
+    public async Task ConsumePendingHandoffAsync()
+    {
+        if (_handoffService is null) return;
+        var pending = _handoffService.ConsumePendingFiles();
+        if (pending.Count > 0)
+        {
+            await ImportPathsAsync(pending);
+        }
     }
 
     private RuleItemViewModel CreateRule(RenameRuleType type)

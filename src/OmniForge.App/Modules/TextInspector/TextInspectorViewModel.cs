@@ -56,6 +56,7 @@ public partial class TextInspectorViewModel : ToolViewModelBase
     [NotifyPropertyChangedFor(nameof(IsBase64Mode))]
     [NotifyPropertyChangedFor(nameof(IsUrlMode))]
     [NotifyPropertyChangedFor(nameof(IsJwtMode))]
+    [NotifyPropertyChangedFor(nameof(IsHexMode))]
     public partial int SelectedModeIndex { get; set; }
 
     public bool IsDiffMode => SelectedModeIndex == 5;
@@ -65,6 +66,7 @@ public partial class TextInspectorViewModel : ToolViewModelBase
     public bool IsBase64Mode => SelectedModeIndex == 2;
     public bool IsUrlMode => SelectedModeIndex == 3;
     public bool IsJwtMode => SelectedModeIndex == 4;
+    public bool IsHexMode => SelectedModeIndex == 6;
 
     public BulkObservableCollection<DiffLine> DiffResults { get; } = [];
 
@@ -290,6 +292,42 @@ public partial class TextInspectorViewModel : ToolViewModelBase
                 SecondaryInputText = "OmniForge v0.2.0\nModule: TextInspector\nLayout: Side-by-Side Split View\nStatus: Optimized";
                 _ = ComputeDiffAsync(CancellationToken.None);
                 break;
+            case 6: // Hex
+                InputText = "OmniForge Hex Codec";
+                _ = EncodeHexAsync(CancellationToken.None);
+                break;
+        }
+    }
+
+    [RelayCommand]
+    private async Task EncodeHexAsync(CancellationToken cancellationToken)
+    {
+        string input = InputText;
+        var res = await RunSafeAsync(
+            ct => Task.Run(() => _textService.EncodeHex(input), ct),
+            busyStatus: "Encoding Hex...",
+            successStatus: "Hex encoded.",
+            cancellationToken: cancellationToken);
+
+        if (res is not null)
+        {
+            OutputText = res;
+        }
+    }
+
+    [RelayCommand]
+    private async Task DecodeHexAsync(CancellationToken cancellationToken)
+    {
+        string input = InputText;
+        var res = await RunSafeAsync(
+            ct => Task.Run(() => _textService.DecodeHex(input), ct),
+            busyStatus: "Decoding Hex...",
+            successStatus: "Hex decoded.",
+            cancellationToken: cancellationToken);
+
+        if (res is not null)
+        {
+            OutputText = res;
         }
     }
 }

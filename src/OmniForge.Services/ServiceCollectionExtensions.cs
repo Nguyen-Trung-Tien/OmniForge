@@ -24,6 +24,7 @@ public static class ServiceCollectionExtensions
 
         services.AddSingleton<IToolRegistryService, ToolRegistryService>();
         services.AddSingleton<IFileSystemService, FileSystemService>();
+        services.AddSingleton<IWorkspaceHandoffService, WorkspaceHandoffService>();
         services.AddSingleton<ILocalSettingsService, LocalSettingsService>();
         services.AddSingleton<SettingsService>();
         services.AddSingleton<ISettingsService>(sp => sp.GetRequiredService<SettingsService>());

@@ -453,7 +453,36 @@ public sealed class LocalizationService : ILocalizationService
         _enStrings[LocalizationKeys.FileTools_Title] = "File Utilities & Inspector";
         _enStrings[LocalizationKeys.FileTools_Subtitle] = "Inspect metadata, update timestamps, and manage bulk file attributes";
         _enStrings[LocalizationKeys.TextInspector_Title] = "Text & Payload Inspector";
-        _enStrings[LocalizationKeys.TextInspector_Subtitle] = "Zero-allocation JSON/XML validation, minification, Base64/JWT decoding, and diffing";
+        _enStrings[LocalizationKeys.TextInspector_Subtitle] = "Zero-allocation JSON/XML validation, minification, Base64/JWT/Hex decoding, and diffing";
+
+        // FileTools & Disk Analyzer
+        _enStrings[LocalizationKeys.FileTools_ScanFiles] = "Scan Files";
+        _enStrings[LocalizationKeys.FileTools_IncludeSubfolders] = "Include Subfolders";
+        _enStrings[LocalizationKeys.FileTools_TabExplorer] = "File Explorer";
+        _enStrings[LocalizationKeys.FileTools_TabSpace] = "Space Breakdown";
+        _enStrings[LocalizationKeys.FileTools_TabDuplicates] = "Duplicate Finder";
+        _enStrings[LocalizationKeys.FileTools_FindDuplicates] = "Scan Duplicates";
+        _enStrings[LocalizationKeys.FileTools_DeleteSelected] = "Delete Selected";
+        _enStrings[LocalizationKeys.FileTools_SendToRename] = "Send to Batch Rename";
+        _enStrings[LocalizationKeys.FileTools_SendToChecksum] = "Send to Checksum";
+
+        // Checksum
+        _enStrings[LocalizationKeys.Checksum_FileMode] = "File Checksum";
+        _enStrings[LocalizationKeys.Checksum_TextMode] = "Text / String Hash";
+        _enStrings[LocalizationKeys.Checksum_ComputeBtn] = "Compute Checksum";
+        _enStrings[LocalizationKeys.Checksum_VerifyBtn] = "Verify Match";
+
+        // TextInspector
+        _enStrings[LocalizationKeys.TextInspector_Mode] = "Mode:";
+        _enStrings[LocalizationKeys.TextInspector_Sample] = "Sample";
+        _enStrings[LocalizationKeys.TextInspector_Swap] = "Swap";
+        _enStrings[LocalizationKeys.TextInspector_Clear] = "Clear";
+
+        // BatchRename
+        _enStrings[LocalizationKeys.BatchRename_AddFiles] = "Add Files";
+        _enStrings[LocalizationKeys.BatchRename_AddFolder] = "Add Folder";
+        _enStrings[LocalizationKeys.BatchRename_ClearList] = "Clear List";
+        _enStrings[LocalizationKeys.BatchRename_RunRename] = "Run Rename";
     }
 
     private void PopulateVietnameseCatalog()
@@ -771,6 +800,35 @@ public sealed class LocalizationService : ILocalizationService
         _viStrings[LocalizationKeys.FileTools_Title] = "Công cụ & Thuộc tính tệp tin";
         _viStrings[LocalizationKeys.FileTools_Subtitle] = "Kiểm tra thuộc tính tệp, cập nhật mốc thời gian và quản lý tệp tin";
         _viStrings[LocalizationKeys.TextInspector_Title] = "Kiểm tra & Định dạng văn bản";
-        _viStrings[LocalizationKeys.TextInspector_Subtitle] = "Định dạng JSON/XML chuẩn xác, nén gọn, giải mã Base64/JWT và so sánh khác biệt văn bản";
+        _viStrings[LocalizationKeys.TextInspector_Subtitle] = "Định dạng JSON/XML chuẩn xác, nén gọn, giải mã Base64/JWT/Hex và so sánh khác biệt";
+
+        // FileTools & Disk Analyzer
+        _viStrings[LocalizationKeys.FileTools_ScanFiles] = "Quét tệp tin";
+        _viStrings[LocalizationKeys.FileTools_IncludeSubfolders] = "Gồm thư mục con";
+        _viStrings[LocalizationKeys.FileTools_TabExplorer] = "Danh sách tệp";
+        _viStrings[LocalizationKeys.FileTools_TabSpace] = "Phân tích dung lượng";
+        _viStrings[LocalizationKeys.FileTools_TabDuplicates] = "Tìm tệp trùng lặp";
+        _viStrings[LocalizationKeys.FileTools_FindDuplicates] = "Quét tệp trùng";
+        _viStrings[LocalizationKeys.FileTools_DeleteSelected] = "Xóa mục đã chọn";
+        _viStrings[LocalizationKeys.FileTools_SendToRename] = "Chuyển sang Đổi tên";
+        _viStrings[LocalizationKeys.FileTools_SendToChecksum] = "Kiểm tra Checksum";
+
+        // Checksum
+        _viStrings[LocalizationKeys.Checksum_FileMode] = "Mã băm Tệp tin";
+        _viStrings[LocalizationKeys.Checksum_TextMode] = "Mã băm Chuỗi ký tự";
+        _viStrings[LocalizationKeys.Checksum_ComputeBtn] = "Tính mã băm";
+        _viStrings[LocalizationKeys.Checksum_VerifyBtn] = "Kiểm tra khớp";
+
+        // TextInspector
+        _viStrings[LocalizationKeys.TextInspector_Mode] = "Chế độ:";
+        _viStrings[LocalizationKeys.TextInspector_Sample] = "Dữ liệu mẫu";
+        _viStrings[LocalizationKeys.TextInspector_Swap] = "Đảo đầu ra";
+        _viStrings[LocalizationKeys.TextInspector_Clear] = "Xóa trắng";
+
+        // BatchRename
+        _viStrings[LocalizationKeys.BatchRename_AddFiles] = "Thêm tệp";
+        _viStrings[LocalizationKeys.BatchRename_AddFolder] = "Thêm thư mục";
+        _viStrings[LocalizationKeys.BatchRename_ClearList] = "Xóa danh sách";
+        _viStrings[LocalizationKeys.BatchRename_RunRename] = "Thực thi đổi tên";
     }
 }

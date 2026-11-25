@@ -58,18 +58,15 @@
                     <ColumnDefinition x:Name="StatusCol1" Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Active System Status Card -->
+                <!-- Quick Workspace Actions Card -->
                 <controls:SectionCardControl
                     Grid.Row="0"
                     Grid.Column="0"
                     VerticalAlignment="Stretch"
-                    Title="{x:Bind ViewModel.SystemStatusTitle, Mode=OneWay}"
-                    Subtitle="{x:Bind ViewModel.SystemStatusSubtitle, Mode=OneWay}"
+                    Title="Quick Workspace"
+                    Subtitle="Jump directly into core daily utilities"
                     IconGlyph="&#xE9D9;">
-                    <StackPanel Spacing="10">
-                        <TextBlock Text="{x:Bind ViewModel.WelcomeMessage, Mode=OneWay}"
-                                   Style="{ThemeResource BodyTextBlockStyle}"
-                                   TextWrapping="Wrap" />
+                    <StackPanel Spacing="12">
                         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                             <Border Style="{StaticResource StatusBadgeBorderStyle}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
@@ -91,51 +88,58 @@
                                 </StackPanel>
                             </Button>
                         </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Style="{ThemeResource AccentButtonStyle}"
+                                    Command="{x:Bind ViewModel.LaunchByIdCommand}"
+                                    CommandParameter="filetools">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE8B7;" FontSize="13" />
+                                    <TextBlock Text="Disk &amp; Files" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{x:Bind ViewModel.LaunchByIdCommand}"
+                                    CommandParameter="batchrename">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE8AC;" FontSize="13" />
+                                    <TextBlock Text="Batch Rename" />
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{x:Bind ViewModel.LaunchByIdCommand}"
+                                    CommandParameter="checksum">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <FontIcon Glyph="&#xE8D7;" FontSize="13" />
+                                    <TextBlock Text="Checksum" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
                     </StackPanel>
                 </controls:SectionCardControl>
 
-                <!-- Architecture & Performance Highlights Card -->
-                <controls:SectionCardControl
-                    x:Name="HighlightsCard"
-                    Grid.Row="0"
-                    Grid.Column="1"
-                    VerticalAlignment="Stretch"
-                    Title="{x:Bind ViewModel.HighlightsTitle, Mode=OneWay}"
-                    Subtitle="{x:Bind ViewModel.HighlightsSubtitle, Mode=OneWay}"
-                    IconGlyph="&#xE945;">
-                    <StackPanel Spacing="8">
-                        <Grid ColumnSpacing="8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Grid.Column="0" Glyph="&#xE73E;" FontSize="12" Foreground="{ThemeResource SystemFillColorSuccessBrush}" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Highlight1, Mode=OneWay}"
-                                       Style="{ThemeResource CaptionTextBlockStyle}"
-                                       TextWrapping="Wrap" />
-                        </Grid>
-                        <Grid ColumnSpacing="8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Grid.Column="0" Glyph="&#xE945;" FontSize="12" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Highlight2, Mode=OneWay}"
-                                       Style="{ThemeResource CaptionTextBlockStyle}"
-                                       TextWrapping="Wrap" />
-                        </Grid>
-                        <Grid ColumnSpacing="8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Grid.Column="0" Glyph="&#xE770;" FontSize="12" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.Highlight3, Mode=OneWay}"
-                                       Style="{ThemeResource CaptionTextBlockStyle}"
-                                       TextWrapping="Wrap" />
-                        </Grid>
+                <!-- Smart Drop Zone Card -->
+                <Border x:Name="HighlightsCard"
+                        Grid.Row="0"
+                        Grid.Column="1"
+                        VerticalAlignment="Stretch"
+                        Style="{StaticResource FluentCardBorderStyle}"
+                        AllowDrop="True"
+                        DragOver="SmartDropZone_DragOver"
+                        Drop="SmartDropZone_Drop">
+                    <StackPanel Spacing="8" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <FontIcon Glyph="&#xE896;"
+                                  FontSize="28"
+                                  Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                  HorizontalAlignment="Center" />
+                        <TextBlock Text="Smart Drop Zone"
+                                   Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="Drop a folder to analyze disk/duplicates, 1 file to verify checksum, or multiple files to batch rename."
+                                   Style="{ThemeResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   MaxWidth="360" />
                     </StackPanel>
-                </controls:SectionCardControl>
+                </Border>
             </Grid>
 
             <!-- Quick Filter & Workspace Status Bar with Category Segments & Tour -->
@@ -186,16 +190,21 @@
                                 FontSize="12"
                                 Command="{x:Bind ViewModel.FilterByCategoryCommand}"
                                 CommandParameter="All" />
-                        <Button Content="File Operations"
+                        <Button Content="Files &amp; Storage"
                                 Padding="12,5"
                                 FontSize="12"
                                 Command="{x:Bind ViewModel.FilterByCategoryCommand}"
                                 CommandParameter="Files" />
-                        <Button Content="General Utilities"
+                        <Button Content="Developer &amp; Security"
                                 Padding="12,5"
                                 FontSize="12"
                                 Command="{x:Bind ViewModel.FilterByCategoryCommand}"
-                                CommandParameter="General" />
+                                CommandParameter="Dev" />
+                        <Button Content="Extras"
+                                Padding="12,5"
+                                FontSize="12"
+                                Command="{x:Bind ViewModel.FilterByCategoryCommand}"
+                                CommandParameter="Extras" />
                     </StackPanel>
                 </Grid>
             </Border>

@@ -165,5 +165,33 @@ public static class StreamHashEngine
             normExpected,
             isMatch ? "Checksum matches perfectly!" : "Checksum mismatch. The digests do not match.");
     }
+
+    /// <summary>
+    /// Computes cryptographic digest for a UTF-8 text string synchronously without heap buffer churn.
+    /// </summary>
+    public static Result<FileHashResult> ComputeTextHash(string text, SupportedHashAlgorithm algorithm)
+    {
+        if (text is null)
+            return Result.Failure<FileHashResult>("Hash.EmptyText", "Input text cannot be null.");
+
+        var sw = Stopwatch.StartNew();
+        var hashAlgorithm = ToHashAlgorithmName(algorithm);
+
+        try
+        {
+            byte[] utf8Bytes = System.Text.Encoding.UTF8.GetBytes(text);
+            using var hasher = IncrementalHash.CreateHash(hashAlgorithm);
+            hasher.AppendData(utf8Bytes);
+            Span<byte> hashBytes = stackalloc byte[hasher.HashLengthInBytes];
+            hasher.GetHashAndReset(hashBytes);
+            string hex = Convert.ToHexStringLower(hashBytes);
+
+            return Result.Success(new FileHashResult(hashAlgorithm.Name ?? "SHA256", hex, utf8Bytes.Length, sw.Elapsed));
+        }
+        catch (Exception ex)
+        {
+            return Result.Failure<FileHashResult>("Hash.TextError", ex.Message);
+        }
+    }
 }
 

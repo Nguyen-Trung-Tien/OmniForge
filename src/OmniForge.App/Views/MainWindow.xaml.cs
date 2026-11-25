@@ -446,12 +446,13 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void AppLauncherItem_Click(object sender, ItemClickEventArgs e)
+    private void QuickSearchAccelerator_Invoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender, Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args)
     {
-        AppLauncherFlyout?.Hide();
-        if (e.ClickedItem is NavigationItemViewModel navItem)
+        if (!NavView.IsPaneOpen)
         {
-            ViewModel.NavigateItemCommand.Execute(navItem);
+            NavView.IsPaneOpen = true;
         }
+        SearchBox?.Focus(FocusState.Programmatic);
+        args.Handled = true;
     }
 }

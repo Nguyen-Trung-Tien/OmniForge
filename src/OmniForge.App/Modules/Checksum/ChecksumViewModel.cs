@@ -12,6 +12,18 @@ public partial class ChecksumViewModel : ToolViewModelBase
     private readonly IChecksumService _checksumService;
     private readonly IFilePickerService? _filePickerService;
     private readonly IClipboardService? _clipboardService;
+    private readonly IWorkspaceHandoffService? _handoffService;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsTextMode))]
+    [NotifyPropertyChangedFor(nameof(CanCompute))]
+    public partial bool IsFileMode { get; set; } = true;
+
+    public bool IsTextMode => !IsFileMode;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanCompute))]
+    public partial string InputText { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanCompute))]
@@ -54,16 +66,32 @@ public partial class ChecksumViewModel : ToolViewModelBase
 
     public bool IsHashMismatch => HasComparison && !IsHashMatch;
 
-    public bool CanCompute => !string.IsNullOrWhiteSpace(TargetFilePath) && IsNotBusy;
+    public bool CanCompute => IsFileMode
+        ? (!string.IsNullOrWhiteSpace(TargetFilePath) && IsNotBusy)
+        : (!string.IsNullOrEmpty(InputText) && IsNotBusy);
 
     public ChecksumViewModel(
         IChecksumService checksumService,
         IFilePickerService? filePickerService = null,
-        IClipboardService? clipboardService = null)
+        IClipboardService? clipboardService = null,
+        IWorkspaceHandoffService? handoffService = null)
     {
         _checksumService = checksumService ?? throw new ArgumentNullException(nameof(checksumService));
         _filePickerService = filePickerService;
         _clipboardService = clipboardService;
+        _handoffService = handoffService;
+    }
+
+    public async Task ConsumePendingHandoffAsync()
+    {
+        if (_handoffService is null) return;
+        var pending = _handoffService.ConsumePendingFiles();
+        if (pending.Count > 0 && File.Exists(pending[0]))
+        {
+            IsFileMode = true;
+            TargetFilePath = pending[0];
+            await ComputeHashAsync(CancellationToken.None);
+        }
     }
 
     [RelayCommand]
@@ -82,6 +110,34 @@ public partial class ChecksumViewModel : ToolViewModelBase
     [RelayCommand]
     private async Task ComputeHashAsync(CancellationToken cancellationToken)
     {
+        if (IsTextMode)
+        {
+            if (string.IsNullOrEmpty(InputText))
+            {
+                ErrorMessage = "Please enter text to hash.";
+                return;
+            }
+
+            ComparisonStatusText = string.Empty;
+            string text = InputText;
+            var textResult = await RunSafeAsync(
+                ct => Task.Run(() => _checksumService.ComputeTextHash(text, SelectedAlgorithm), ct),
+                busyStatus: $"Hashing text ({SelectedAlgorithm})...",
+                successStatus: "Text hash computed.",
+                cancellationToken: cancellationToken);
+
+            if (textResult is not null)
+            {
+                ComputedHash = textResult.HexDigest;
+                FormattedFileSize = ByteSizeFormatter.FormatBytes(textResult.BytesProcessed);
+                if (!string.IsNullOrWhiteSpace(ExpectedHash))
+                {
+                    VerifyHashComparison();
+                }
+            }
+            return;
+        }
+
         if (string.IsNullOrWhiteSpace(TargetFilePath))
         {
             ErrorMessage = "Please select or enter a valid file path.";

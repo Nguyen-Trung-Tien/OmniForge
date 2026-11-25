@@ -19,7 +19,7 @@ public sealed class LuckyWheelModule : IToolModule
 
     public string IconGlyph => "\uE735"; // Star / Favorite / Lucky Icon
 
-    public string Category => ToolCategory.Developer;
+    public string Category => ToolCategory.Extras;
 
     public Type ViewType => typeof(LuckyWheelPage);
 
