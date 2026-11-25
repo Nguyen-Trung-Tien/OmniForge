@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using OmniForge.App.Controls.Dialogs;
 using OmniForge.Core.Common;
 using OmniForge.Core.Contracts;
 using OmniForge.Core.Models;
@@ -21,6 +22,8 @@ public partial class LuckyWheelViewModel : ToolViewModelBase
     private readonly IClipboardService _clipboardService;
     private readonly IFilePickerService _filePickerService;
     private readonly ILocalizationService? _localizationService;
+    private readonly IDialogService? _dialogService;
+    private readonly INotificationService? _notificationService;
 
     private double _spinStartAngle;
     private double _spinTargetAngle;
@@ -247,12 +250,16 @@ public partial class LuckyWheelViewModel : ToolViewModelBase
         ILuckyWheelService wheelService,
         IClipboardService clipboardService,
         IFilePickerService filePickerService,
-        ILocalizationService? localizationService = null)
+        ILocalizationService? localizationService = null,
+        IDialogService? dialogService = null,
+        INotificationService? notificationService = null)
     {
         _wheelService = wheelService ?? throw new ArgumentNullException(nameof(wheelService));
         _clipboardService = clipboardService ?? throw new ArgumentNullException(nameof(clipboardService));
         _filePickerService = filePickerService ?? throw new ArgumentNullException(nameof(filePickerService));
         _localizationService = localizationService;
+        _dialogService = dialogService;
+        _notificationService = notificationService;
 
         if (_localizationService is not null)
         {
@@ -460,7 +467,6 @@ public partial class LuckyWheelViewModel : ToolViewModelBase
             {
                 WinningItem = winnerVm;
                 WinningTimestampText = $"Thời gian: {DateTime.Now.ToString("HH:mm:ss", CultureInfo.InvariantCulture)}";
-                IsResultModalOpen = true;
 
                 // Record into history
                 var historyItem = new WinnerHistoryEntryViewModel(
@@ -473,6 +479,8 @@ public partial class LuckyWheelViewModel : ToolViewModelBase
                 History.Insert(0, historyItem);
                 OnPropertyChanged(nameof(HasHistory));
                 OnPropertyChanged(nameof(HistoryButtonText));
+
+                _ = ShowWinnerModalAsync(winnerVm);
 
                 SpinCompleted?.Invoke(winnerVm);
             }
@@ -652,18 +660,109 @@ public partial class LuckyWheelViewModel : ToolViewModelBase
     // SMART IMPORT MODAL & FILE PICKING
     // =========================================================================
 
+    private async Task ShowWinnerModalAsync(WheelItemViewModel winnerVm)
+    {
+        if (_dialogService is null)
+        {
+            IsResultModalOpen = true;
+            return;
+        }
+
+        var content = new LuckyWheelWinnerDialogContent(
+            winnerVm.Text,
+            WinningProbabilityText,
+            WinningTimestampText,
+            winnerVm.Brush,
+            winnerVm.ContrastForegroundBrush,
+            CopyWinnerToClipboard);
+
+        await _dialogService.ShowCustomModalAsync(
+            string.Empty,
+            content,
+            closeButtonText: _localizationService?.GetString(LocalizationKeys.LuckyWheel_Winner_Close) ?? "Close");
+
+        switch (content.SelectedAction)
+        {
+            case WinnerModalAction.SpinAgain:
+                SpinAgain();
+                break;
+            case WinnerModalAction.RemoveAndSpin:
+                RemoveWinnerAndSpin();
+                break;
+        }
+    }
+
     [RelayCommand]
-    public void OpenImportModal()
+    public async Task OpenImportModalAsync()
     {
         if (IsSpinning) return;
         SelectedImportFilePath = string.Empty;
-        ImportFileStatusText = "Chưa chọn file nào. Hỗ trợ .xlsx, .csv, .tsv, .txt";
+        ImportFileStatusText = _localizationService?.GetString(LocalizationKeys.LuckyWheel_Import_NoFile)
+            ?? "Chưa chọn file nào. Hỗ trợ .xlsx, .csv, .tsv, .txt";
         ImportPayloadText = string.Empty;
         HasImportPreview = false;
         ImportPreviewSummary = string.Empty;
         ImportPreviewItems.Clear();
         _cachedParsedFileItems.Clear();
-        IsImportModalOpen = true;
+        ImportTabIndex = 0;
+
+        await PresentImportDialogAsync();
+    }
+
+    private async Task PresentImportDialogAsync()
+    {
+        if (_dialogService is null)
+        {
+            IsImportModalOpen = true;
+            return;
+        }
+
+        SmartImportDialogModel? model = null;
+        model = new SmartImportDialogModel
+        {
+            Title = _localizationService?.GetString(LocalizationKeys.LuckyWheel_Import_Title) ?? "Smart Import",
+            Subtitle = _localizationService?.GetString(LocalizationKeys.LuckyWheel_Import_Subtitle) ?? "Import from Excel, CSV, TXT or paste",
+            TabFileLabel = _localizationService?.GetString(LocalizationKeys.LuckyWheel_Import_TabFile) ?? "From File",
+            TabPasteLabel = _localizationService?.GetString(LocalizationKeys.LuckyWheel_Import_TabPaste) ?? "Paste Text",
+            ChooseFileLabel = _localizationService?.GetString(LocalizationKeys.LuckyWheel_Import_ChooseFile) ?? "Choose File",
+            PasteTipLabel = _localizationService?.GetString(LocalizationKeys.LuckyWheel_Import_PasteTip) ?? "One item per line",
+            PastePlaceholder = "Nguyễn Văn A\nTrần Thị B: 2.5\nLê Văn C (1.5)",
+            ModeLabel = _localizationService?.GetString(LocalizationKeys.LuckyWheel_Import_Mode) ?? "Import Mode",
+            ReplaceLabel = _localizationService?.GetString(LocalizationKeys.LuckyWheel_Import_Replace) ?? "Replace",
+            AppendLabel = _localizationService?.GetString(LocalizationKeys.LuckyWheel_Import_Append) ?? "Append",
+            ShowSanitizeOption = false,
+            TabIndex = ImportTabIndex,
+            PayloadText = ImportPayloadText,
+            IsReplaceMode = IsReplaceMode,
+            FileStatusText = ImportFileStatusText,
+            PickFileAsync = async () =>
+            {
+                await PickImportFileAsync();
+                if (model is not null)
+                {
+                    model.FileStatusText = ImportFileStatusText;
+                    model.HasPreview = HasImportPreview;
+                    model.PreviewSummary = ImportPreviewSummary;
+                    model.PreviewItems = ImportPreviewItems.Select(x => $"{x.Text} ({x.Weight})").ToList();
+                }
+            }
+        };
+
+        var content = new SmartImportDialogContent(model);
+        bool confirmed = await _dialogService.ShowCustomModalAsync(
+            string.Empty,
+            content,
+            primaryButtonText: _localizationService?.GetString(LocalizationKeys.LuckyWheel_Import_Confirm) ?? "Import",
+            closeButtonText: _localizationService?.GetString(LocalizationKeys.LuckyWheel_Import_Cancel) ?? "Cancel");
+
+        if (confirmed)
+        {
+            ImportTabIndex = model.TabIndex;
+            ImportPayloadText = model.PayloadText;
+            IsReplaceMode = model.IsReplaceMode;
+            IsAppendMode = !model.IsReplaceMode;
+            ExecuteImport();
+        }
     }
 
     [RelayCommand]
@@ -774,7 +873,7 @@ public partial class LuckyWheelViewModel : ToolViewModelBase
         {
             ImportPayloadText = result.Value;
             ImportTabIndex = 1;
-            IsImportModalOpen = true;
+            await PresentImportDialogAsync();
         }
         else
         {
@@ -840,6 +939,7 @@ public partial class LuckyWheelViewModel : ToolViewModelBase
         {
             _clipboardService.CopyText(WinningItem.Text);
             StatusMessage = $"Đã sao chép: \"{WinningItem.Text}\" vào Clipboard.";
+            _notificationService?.ShowToast(StatusMessage, severity: DialogSeverity.Success);
         }
     }
 

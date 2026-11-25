@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="OmniForge.App.Controls.Dialogs.LuckyWheelWinnerDialogContent"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <StackPanel Spacing="18" MinWidth="400" MaxWidth="460">
+        <!-- Header Trophy Icon & Title -->
+        <StackPanel Spacing="6" HorizontalAlignment="Center">
+            <FontIcon Glyph="&#xE735;" FontSize="38" Foreground="{ThemeResource SystemFillColorCautionBrush}" HorizontalAlignment="Center" />
+            <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[LuckyWheel_Winner_Title]}"
+                       Style="{ThemeResource TitleTextBlockStyle}"
+                       FontWeight="Bold"
+                       HorizontalAlignment="Center" />
+        </StackPanel>
+
+        <!-- Winning Item Card Banner -->
+        <Border x:Name="WinnerCardBorder"
+                CornerRadius="12"
+                Padding="22,18"
+                HorizontalAlignment="Stretch">
+            <StackPanel Spacing="6" HorizontalAlignment="Center">
+                <TextBlock x:Name="WinnerNameText"
+                           FontSize="26"
+                           FontWeight="Bold"
+                           HorizontalAlignment="Center"
+                           TextWrapping="Wrap"
+                           TextTrimming="CharacterEllipsis"
+                           MaxHeight="120"
+                           TextAlignment="Center" />
+                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                    <TextBlock x:Name="ProbabilityText" FontSize="13" Opacity="0.9" />
+                    <TextBlock x:Name="SeparatorText" Text="•" FontSize="13" Opacity="0.7" />
+                    <TextBlock x:Name="TimestampText" FontSize="13" Opacity="0.9" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Primary Actions: Spin Again & Remove Winner -->
+        <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0"
+                    Style="{ThemeResource AccentButtonStyle}"
+                    HorizontalAlignment="Stretch"
+                    Height="40"
+                    Click="SpinAgainButton_Click">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE768;" FontSize="14" />
+                    <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[LuckyWheel_Winner_SpinAgain]}" FontWeight="SemiBold" />
+                </StackPanel>
+            </Button>
+
+            <Button Grid.Column="1"
+                    HorizontalAlignment="Stretch"
+                    Height="40"
+                    ToolTipService.ToolTip="{Binding Source={StaticResource Loc}, Path=[LuckyWheel_Winner_RemoveTip]}"
+                    Click="RemoveAndSpinButton_Click">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE74D;" FontSize="14" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                    <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[LuckyWheel_Winner_RemoveAndSpin]}" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <!-- Copy Winner Action -->
+        <Button HorizontalAlignment="Stretch" Click="CopyButton_Click">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <FontIcon Glyph="&#xE8C8;" FontSize="14" />
+                <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[LuckyWheel_Winner_CopyName]}" />
+            </StackPanel>
+        </Button>
+    </StackPanel>
+</UserControl>

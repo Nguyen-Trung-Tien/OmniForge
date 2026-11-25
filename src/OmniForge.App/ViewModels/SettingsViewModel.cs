@@ -13,6 +13,7 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
     private readonly ILocalizationService _localizationService;
     private readonly IDispatcherService _dispatcherService;
     private readonly IUpdateService _updateService;
+    private readonly INotificationService? _notificationService;
 
     private bool _isInitialLoading = true;
     private bool _isUpdatingSelection;
@@ -34,7 +35,10 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial string SelectedTheme { get; set; } = "Default";
 
-    public IReadOnlyList<string> ThemeOptions { get; } = ["Default", "Light", "Dark"];
+    [ObservableProperty]
+    public partial ThemeOptionItem? SelectedThemeOption { get; set; }
+
+    public IReadOnlyList<ThemeOptionItem> ThemeOptions { get; private set; } = [];
 
     public IReadOnlyList<LanguageItem> SupportedLanguages => _localizationService.SupportedLanguages;
 
@@ -175,18 +179,35 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
         ISettingsService settingsService,
         ILocalizationService localizationService,
         IDispatcherService dispatcherService,
-        IUpdateService updateService)
+        IUpdateService updateService,
+        INotificationService? notificationService = null)
     {
         _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
         _localizationService = localizationService ?? throw new ArgumentNullException(nameof(localizationService));
         _dispatcherService = dispatcherService ?? throw new ArgumentNullException(nameof(dispatcherService));
         _updateService = updateService ?? throw new ArgumentNullException(nameof(updateService));
+        _notificationService = notificationService;
 
         AppVersion = _updateService.CurrentAppVersion;
         _localizationService.LanguageChanged += OnLanguageChanged;
+        RebuildThemeOptions();
         UpdateLocalizedStrings();
 
         _ = LoadSettingsAsync(CancellationToken.None);
+    }
+
+    private void RebuildThemeOptions()
+    {
+        var currentKey = SelectedThemeOption?.Key ?? SelectedTheme;
+        ThemeOptions =
+        [
+            new ThemeOptionItem("Default", _localizationService.GetString(LocalizationKeys.Settings_Theme_Default)),
+            new ThemeOptionItem("Light", _localizationService.GetString(LocalizationKeys.Settings_Theme_Light)),
+            new ThemeOptionItem("Dark", _localizationService.GetString(LocalizationKeys.Settings_Theme_Dark))
+        ];
+        OnPropertyChanged(nameof(ThemeOptions));
+        SelectedThemeOption = ThemeOptions.FirstOrDefault(t => string.Equals(t.Key, currentKey, StringComparison.OrdinalIgnoreCase))
+            ?? ThemeOptions[0];
     }
 
     private void UpdateLocalizedStrings()
@@ -309,14 +330,30 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
         }, token);
     }
 
+    partial void OnSelectedThemeOptionChanged(ThemeOptionItem? value)
+    {
+        if (value is not null && !string.Equals(SelectedTheme, value.Key, StringComparison.OrdinalIgnoreCase))
+        {
+            SelectedTheme = value.Key;
+        }
+    }
+
     partial void OnSelectedThemeChanged(string value)
     {
-        if (!_isInitialLoading && !string.IsNullOrWhiteSpace(value))
+        if (SelectedThemeOption is null || !string.Equals(SelectedThemeOption.Key, value, StringComparison.OrdinalIgnoreCase))
+        {
+            SelectedThemeOption = ThemeOptions.FirstOrDefault(t => string.Equals(t.Key, value, StringComparison.OrdinalIgnoreCase))
+                ?? ThemeOptions.FirstOrDefault();
+        }
+
+        if (!_isInitialLoading && !_isUpdatingSelection && !string.IsNullOrWhiteSpace(value))
         {
             _ = RunSettingUpdateSafeAsync(async () =>
             {
                 await _settingsService.SetThemeAsync(value);
-                SetStatusNotice(_localizationService.GetFormattedString(LocalizationKeys.Settings_ThemeUpdatedLive, value));
+                var display = SelectedThemeOption?.DisplayName ?? value;
+                var msg = _localizationService.GetFormattedString(LocalizationKeys.Settings_ThemeUpdatedLive, display);
+                _notificationService?.ShowToast(msg, severity: DialogSeverity.Success);
             });
         }
     }
@@ -336,7 +373,9 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
             _ = RunSettingUpdateSafeAsync(async () =>
             {
                 await _localizationService.SetLanguageAsync(value.Language);
-                SetStatusNotice(_localizationService.GetString(LocalizationKeys.Settings_SavedSuccess));
+                _notificationService?.ShowToast(
+                    _localizationService.GetString(LocalizationKeys.Settings_SavedSuccess),
+                    severity: DialogSeverity.Success);
             });
         }
     }
@@ -377,6 +416,7 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
             try
             {
                 SelectedLanguage = _localizationService.SupportedLanguages.FirstOrDefault(l => l.Language == newLanguage);
+                RebuildThemeOptions();
                 UpdateLocalizedStrings();
                 OnPropertyChanged(nameof(SupportedLanguages));
             }

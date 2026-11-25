@@ -3,8 +3,10 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using OmniForge.App.Controls.Dialogs;
 using OmniForge.Core.Common;
 using OmniForge.Core.Contracts;
+using OmniForge.Core.Models;
 
 namespace OmniForge.App.ViewModels;
 
@@ -18,6 +20,8 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly ISettingsService _settingsService;
     private readonly ILocalizationService _localizationService;
     private readonly IDispatcherService _dispatcherService;
+    private readonly IDialogService? _dialogService;
+    private readonly INotificationService? _notificationService;
     private readonly ILogger<MainWindowViewModel> _logger;
     private bool _hasRestoredInitialSelection;
     private string? _activeModuleId;
@@ -52,12 +56,16 @@ public partial class MainWindowViewModel : ObservableObject
 
     public ObservableCollection<string> SearchSuggestions { get; } = [];
 
+    public ObservableCollection<ToastItemViewModel> ActiveToasts { get; } = [];
+
     public MainWindowViewModel(
         INavigationService navigationService,
         IToolRegistryService toolRegistry,
         ISettingsService settingsService,
         ILocalizationService localizationService,
         IDispatcherService dispatcherService,
+        IDialogService? dialogService = null,
+        INotificationService? notificationService = null,
         ILogger<MainWindowViewModel>? logger = null)
     {
         _navigationService = navigationService ?? throw new ArgumentNullException(nameof(navigationService));
@@ -65,15 +73,126 @@ public partial class MainWindowViewModel : ObservableObject
         _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
         _localizationService = localizationService ?? throw new ArgumentNullException(nameof(localizationService));
         _dispatcherService = dispatcherService ?? throw new ArgumentNullException(nameof(dispatcherService));
+        _dialogService = dialogService;
+        _notificationService = notificationService;
         _logger = logger ?? NullLogger<MainWindowViewModel>.Instance;
 
         _toolRegistry.ModulesChanged += OnModulesChanged;
         _navigationService.Navigated += OnNavigated;
         _localizationService.LanguageChanged += OnLanguageChanged;
 
+        if (_notificationService is not null)
+        {
+            _notificationService.ToastRequested += OnToastRequested;
+            _notificationService.DismissAllRequested += OnDismissAllToastsRequested;
+        }
+
         AppTitle = _localizationService.GetString(LocalizationKeys.Nav_AppTitle);
         SearchPlaceholder = _localizationService.GetString(LocalizationKeys.Common_SearchPlaceholder);
         RefreshNavigationItems();
+    }
+
+    private void OnToastRequested(object? sender, ToastNotificationItem item)
+    {
+        var toastVm = new ToastItemViewModel(item, DismissToastById);
+        ActiveToasts.Add(toastVm);
+
+        // Cap visible toasts to 4 so the stack never overflows the viewport
+        while (ActiveToasts.Count > 4)
+        {
+            ActiveToasts.RemoveAt(0);
+        }
+
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(item.DurationMs).ConfigureAwait(false);
+            _dispatcherService.TryEnqueue(() => DismissToastById(item.Id));
+        });
+    }
+
+    private void OnDismissAllToastsRequested(object? sender, EventArgs e)
+    {
+        ActiveToasts.Clear();
+    }
+
+    private void DismissToastById(Guid id)
+    {
+        var existing = ActiveToasts.FirstOrDefault(t => t.Id == id);
+        if (existing is not null)
+        {
+            ActiveToasts.Remove(existing);
+        }
+    }
+
+    [RelayCommand]
+    private async Task OpenCommandPaletteAsync()
+    {
+        if (_dialogService is null) return;
+
+        bool isVi = _localizationService.CurrentLanguage == AppLanguage.Vietnamese;
+        var items = new List<CommandPaletteItem>();
+
+        foreach (var module in _toolRegistry.Modules.Where(m => m.IsEnabled))
+        {
+            var navItem = new NavigationItemViewModel(module, _localizationService);
+            var targetViewType = module.ViewType;
+            var targetTitle = navItem.Title;
+            items.Add(new CommandPaletteItem(
+                module.Id,
+                navItem.Title,
+                navItem.Description,
+                isVi ? "Công cụ" : "Tool",
+                module.IconGlyph,
+                () => TryNavigateToType(targetViewType, targetTitle)));
+        }
+
+        items.Add(new CommandPaletteItem(
+            "action.settings",
+            _localizationService.GetString(LocalizationKeys.Nav_Settings),
+            isVi ? "Mở cài đặt giao diện, ngôn ngữ và cập nhật" : "Open appearance, language & update settings",
+            isVi ? "Hệ thống" : "System",
+            "\uE713",
+            NavigateSettings));
+
+        items.Add(new CommandPaletteItem(
+            "action.theme.light",
+            isVi ? "Giao diện: Sáng (Light)" : "Theme: Light",
+            isVi ? "Chuyển sang chế độ nền sáng" : "Switch application theme to Light",
+            isVi ? "Giao diện" : "Theme",
+            "\uE706",
+            () => _ = _settingsService.SetThemeAsync("Light")));
+
+        items.Add(new CommandPaletteItem(
+            "action.theme.dark",
+            isVi ? "Giao diện: Tối (Dark)" : "Theme: Dark",
+            isVi ? "Chuyển sang chế độ nền tối" : "Switch application theme to Dark",
+            isVi ? "Giao diện" : "Theme",
+            "\uE708",
+            () => _ = _settingsService.SetThemeAsync("Dark")));
+
+        items.Add(new CommandPaletteItem(
+            "action.theme.default",
+            isVi ? "Giao diện: Mặc định hệ thống" : "Theme: System Default",
+            isVi ? "Tự động theo cài đặt Windows" : "Follow Windows system theme",
+            isVi ? "Giao diện" : "Theme",
+            "\uE770",
+            () => _ = _settingsService.SetThemeAsync("Default")));
+
+        items.Add(new CommandPaletteItem(
+            "action.lang.toggle",
+            isVi ? "Ngôn ngữ: Chuyển sang English" : "Language: Switch to Tiếng Việt",
+            isVi ? "Đổi ngôn ngữ hiển thị toàn ứng dụng" : "Switch application display language",
+            isVi ? "Ngôn ngữ" : "Language",
+            "\uE774",
+            () => _ = _localizationService.SetLanguageAsync(isVi ? AppLanguage.English : AppLanguage.Vietnamese)));
+
+        var palette = new CommandPaletteDialogContent(
+            items,
+            isVi ? "Tìm công cụ hoặc lệnh nhanh (VD: Theme, Rename, Checksum)..." : "Type a tool or command (e.g., Theme, Rename, Checksum)...");
+
+        await _dialogService.ShowCustomModalAsync(
+            isVi ? "Bảng lệnh nhanh (Ctrl+K)" : "Command Palette (Ctrl+K)",
+            palette);
     }
 
     private void OnLanguageChanged(object? sender, OmniForge.Core.Models.AppLanguage e)

@@ -5,6 +5,7 @@ using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.UI.Xaml.Controls;
+using OmniForge.App.Controls.Dialogs;
 using OmniForge.Core.Common;
 using OmniForge.Core.Contracts;
 using OmniForge.Core.Models;
@@ -23,6 +24,8 @@ public partial class FolderCreatorViewModel : ToolViewModelBase, IDisposable
     private readonly IFilePickerService _filePickerService;
     private readonly IDispatcherService _dispatcherService;
     private readonly IClipboardService? _clipboardService;
+    private readonly IDialogService? _dialogService;
+    private readonly INotificationService? _notificationService;
 
     private CancellationTokenSource? _debounceCts;
     private IReadOnlyList<FolderItemNode> _lastPlannedItems = [];
@@ -178,12 +181,16 @@ public partial class FolderCreatorViewModel : ToolViewModelBase, IDisposable
         IBatchFolderService folderService,
         IFilePickerService filePickerService,
         IDispatcherService dispatcherService,
-        IClipboardService? clipboardService = null)
+        IClipboardService? clipboardService = null,
+        IDialogService? dialogService = null,
+        INotificationService? notificationService = null)
     {
         _folderService = folderService ?? throw new ArgumentNullException(nameof(folderService));
         _filePickerService = filePickerService ?? throw new ArgumentNullException(nameof(filePickerService));
         _dispatcherService = dispatcherService ?? throw new ArgumentNullException(nameof(dispatcherService));
         _clipboardService = clipboardService;
+        _dialogService = dialogService;
+        _notificationService = notificationService;
 
         // Default to a safe user Documents subfolder
         string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
@@ -633,9 +640,8 @@ public partial class FolderCreatorViewModel : ToolViewModelBase, IDisposable
     }
 
     [RelayCommand]
-    private void OpenImportModal()
+    private async Task OpenImportModalAsync()
     {
-        IsImportModalOpen = true;
         ImportTabIndex = 0;
         ImportFilePath = string.Empty;
         ImportFileStatusText = "No file selected. Supports .xlsx, .csv, .tsv, .txt";
@@ -646,6 +652,59 @@ public partial class FolderCreatorViewModel : ToolViewModelBase, IDisposable
         IsImportReplaceMode = true;
         IsImportAppendMode = false;
         ImportSanitizeCharacters = true;
+
+        if (_dialogService is null)
+        {
+            IsImportModalOpen = true;
+            return;
+        }
+
+        var loc = OmniForge.App.Helpers.LocalizationManager.Current;
+        SmartImportDialogModel? model = null;
+        model = new SmartImportDialogModel
+        {
+            Title = loc?["BatchFolder_ImportModalTitle"] ?? "Smart Import",
+            Subtitle = loc?["BatchFolder_ImportModalSubtitle"] ?? "Import folder structure from Excel, CSV, TXT or paste",
+            TabFileLabel = loc?["BatchFolder_ImportTabFile"] ?? "From File",
+            TabPasteLabel = loc?["BatchFolder_ImportTabPaste"] ?? "Paste Text",
+            ChooseFileLabel = loc?["BatchFolder_ImportChooseFile"] ?? "Choose File",
+            PasteTipLabel = loc?["BatchFolder_ImportPasteTip"] ?? "Enter one folder path per line",
+            PastePlaceholder = "Folder1\nFolder2/SubA\nFolder2/SubB",
+            ModeLabel = loc?["BatchFolder_ImportOptionMode"] ?? "Import Mode",
+            ReplaceLabel = loc?["BatchFolder_ImportReplace"] ?? "Replace existing",
+            AppendLabel = loc?["BatchFolder_ImportAppend"] ?? "Append to existing",
+            SanitizeLabel = loc?["BatchFolder_ImportSanitize"] ?? "Sanitize invalid path characters",
+            ShowSanitizeOption = true,
+            FileStatusText = ImportFileStatusText,
+            PickFileAsync = async () =>
+            {
+                await PickImportFileAsync(CancellationToken.None);
+                if (model is not null)
+                {
+                    model.FileStatusText = ImportFileStatusText;
+                    model.HasPreview = HasImportPreview;
+                    model.PreviewSummary = ImportPreviewSummary;
+                    model.PreviewItems = ImportPreviewItems.ToList();
+                }
+            }
+        };
+
+        var content = new SmartImportDialogContent(model);
+        bool confirmed = await _dialogService.ShowCustomModalAsync(
+            string.Empty,
+            content,
+            primaryButtonText: loc?["BatchFolder_ImportConfirm"] ?? "Import",
+            closeButtonText: loc?["BatchFolder_ImportCancel"] ?? "Cancel");
+
+        if (confirmed)
+        {
+            ImportTabIndex = model.TabIndex;
+            ImportPayloadText = model.PayloadText;
+            IsImportReplaceMode = model.IsReplaceMode;
+            IsImportAppendMode = !model.IsReplaceMode;
+            ImportSanitizeCharacters = model.SanitizeCharacters;
+            await ExecuteImportAsync();
+        }
     }
 
     [RelayCommand]
@@ -743,6 +802,7 @@ public partial class FolderCreatorViewModel : ToolViewModelBase, IDisposable
 
         IsImportModalOpen = false;
         SuccessMessage = $"Successfully imported {itemsToImport.Count} folder item(s).";
+        _notificationService?.ShowToast(SuccessMessage, severity: DialogSeverity.Success);
     }
 
     [RelayCommand]

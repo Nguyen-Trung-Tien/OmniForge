@@ -22,7 +22,14 @@ public sealed partial class BatchRenamePage : Page
     protected override async void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
-        await ViewModel.ConsumePendingHandoffAsync();
+        try
+        {
+            await ViewModel.ConsumePendingHandoffAsync();
+        }
+        catch (Exception ex)
+        {
+            ViewModel.ErrorMessage = ex.Message;
+        }
     }
 
     private void OnDragOver(object sender, DragEventArgs e)

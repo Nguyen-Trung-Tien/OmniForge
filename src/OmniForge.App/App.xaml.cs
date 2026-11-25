@@ -162,66 +162,13 @@ public partial class App : Application
                     {ex.InnerException?.ToString() ?? "None"}
                     """;
 
-                var dialog = new ContentDialog
+                var dialogService = Services.GetService<IDialogService>();
+                if (dialogService is not null)
                 {
-                    Title = "Unhandled Application Error",
-                    CloseButtonText = "Dismiss",
-                    PrimaryButtonText = "Copy to Clipboard",
-                    DefaultButton = ContentDialogButton.Primary,
-                    XamlRoot = _window.Content.XamlRoot
-                };
-
-                var rootStack = new StackPanel { Spacing = 12, MaxWidth = 560 };
-
-                var infoBar = new InfoBar
-                {
-                    IsOpen = true,
-                    Severity = InfoBarSeverity.Error,
-                    IsClosable = false,
-                    Title = "Fault Isolation Active",
-                    Message = $"OmniForge intercepted an unhandled error from '{source}'. The application remains responsive."
-                };
-                rootStack.Children.Add(infoBar);
-
-                var messageBlock = new TextBlock
-                {
-                    Text = ex.Message,
-                    TextWrapping = TextWrapping.Wrap
-                };
-
-                if (Current.Resources.TryGetValue("BodyStrongTextBlockStyle", out var styleObj) && styleObj is Style strongStyle)
-                {
-                    messageBlock.Style = strongStyle;
-                }
-
-                rootStack.Children.Add(messageBlock);
-
-                var detailsBox = new TextBox
-                {
-                    Text = telemetryReport,
-                    IsReadOnly = true,
-                    AcceptsReturn = true,
-                    TextWrapping = TextWrapping.NoWrap,
-                    Height = 180,
-                    FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Consolas, Cascadia Code, Courier New")
-                };
-                rootStack.Children.Add(detailsBox);
-
-                dialog.Content = rootStack;
-
-                var result = await dialog.ShowAsync();
-                if (result == ContentDialogResult.Primary)
-                {
-                    try
-                    {
-                        var dataPackage = new Windows.ApplicationModel.DataTransfer.DataPackage();
-                        dataPackage.SetText(telemetryReport);
-                        Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(dataPackage);
-                    }
-                    catch (Exception clipEx)
-                    {
-                        _logger.LogWarning(clipEx, "Failed to copy telemetry report to clipboard.");
-                    }
+                    await dialogService.ShowErrorDetailsAsync(
+                        "Unhandled Application Error",
+                        $"OmniForge intercepted an unhandled error from '{source}'. The application remains responsive.",
+                        telemetryReport);
                 }
             }
             catch (Exception dialogEx)

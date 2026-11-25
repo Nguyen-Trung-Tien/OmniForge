@@ -63,8 +63,8 @@
                     Grid.Row="0"
                     Grid.Column="0"
                     VerticalAlignment="Stretch"
-                    Title="Quick Workspace"
-                    Subtitle="Jump directly into core daily utilities"
+                    Title="{x:Bind ViewModel.SystemStatusTitle, Mode=OneWay}"
+                    Subtitle="{x:Bind ViewModel.SystemStatusSubtitle, Mode=OneWay}"
                     IconGlyph="&#xE9D9;">
                     <StackPanel Spacing="12">
                         <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">

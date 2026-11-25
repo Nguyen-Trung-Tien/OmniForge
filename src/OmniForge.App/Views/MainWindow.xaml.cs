@@ -1,8 +1,10 @@
 using System.Runtime.InteropServices;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using OmniForge.App.Services;
 using OmniForge.App.ViewModels;
 using OmniForge.Core.Common;
 using OmniForge.Core.Contracts;
@@ -26,6 +28,7 @@ public sealed partial class MainWindow : Window
     private readonly ISettingsService _settingsService;
     private readonly ILocalizationService _localizationService;
     private bool _isMicaEnabled = true;
+    private string _currentThemeSetting = "Default";
 
     public MainWindowViewModel ViewModel { get; }
 
@@ -33,13 +36,16 @@ public sealed partial class MainWindow : Window
         MainWindowViewModel viewModel,
         INavigationService navigationService,
         ISettingsService settingsService,
-        ILocalizationService localizationService)
+        ILocalizationService localizationService,
+        DialogService dialogService)
     {
         ViewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
         _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
         _localizationService = localizationService ?? throw new ArgumentNullException(nameof(localizationService));
 
         InitializeComponent();
+
+        dialogService?.Initialize(RootGrid);
 
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
@@ -69,7 +75,7 @@ public sealed partial class MainWindow : Window
         }
 
         // Initialize persistent theme, window geometry, and navigation state
-        InitializeWindowSettings();
+        _ = InitializeWindowSettingsAsync();
 
         // Listen for language changes to update native Settings item text
         _localizationService.LanguageChanged += (_, _) => DispatcherQueue?.TryEnqueue(UpdateLocalizedChrome);
@@ -82,19 +88,15 @@ public sealed partial class MainWindow : Window
 
     private void OnRootElementActualThemeChanged(FrameworkElement sender, object args)
     {
-        _ = _settingsService.GetThemeAsync().ContinueWith(t =>
-        {
-            if (t.IsCompletedSuccessfully)
-            {
-                DispatcherQueue?.TryEnqueue(() =>
-                {
-                    bool isDark = DetermineIsDark(t.Result, sender.ActualTheme);
-                    UpdateDwmImmersiveDarkMode(isDark);
-                    UpdateTitleBarButtonColors(isDark);
-                    UpdateBackdropAndBackground(isDark);
-                });
-            }
-        });
+        SyncThemeChrome(sender.ActualTheme);
+    }
+
+    private void SyncThemeChrome(ElementTheme actualTheme)
+    {
+        bool isDark = DetermineIsDark(_currentThemeSetting, actualTheme);
+        UpdateDwmImmersiveDarkMode(isDark);
+        UpdateTitleBarButtonColors(isDark);
+        UpdateBackdropAndBackground(isDark);
     }
 
     private static bool DetermineIsDark(string themeSetting, ElementTheme actualTheme)
@@ -115,114 +117,83 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void InitializeWindowSettings()
+    private async Task InitializeWindowSettingsAsync()
     {
-        // 1. Initial theme application
-        _ = _settingsService.GetThemeAsync().ContinueWith(t =>
+        try
         {
-            if (t.IsCompletedSuccessfully)
+            // 1. Configure minimum window dimensions and center window on active desktop screen
+            if (AppWindow.Presenter is OverlappedPresenter presenter)
             {
-                DispatcherQueue?.TryEnqueue(() => ApplyTheme(t.Result));
+                presenter.PreferredMinimumWidth = 680;
+                presenter.PreferredMinimumHeight = 500;
             }
-            else
-            {
-                _ = t.Exception;
-            }
-        });
 
-        // 2. Initial MicaAlt backdrop application
-        _ = _settingsService.GetSettingAsync("General.EnableMicaAlt", true).ContinueWith(t =>
-        {
-            if (t.IsCompletedSuccessfully)
-            {
-                DispatcherQueue?.TryEnqueue(async () =>
-                {
-                    _isMicaEnabled = t.Result;
-                    string theme = await _settingsService.GetThemeAsync();
-                    bool isDark = DetermineIsDark(theme, (Content as FrameworkElement)?.ActualTheme ?? ElementTheme.Default);
-                    UpdateBackdropAndBackground(isDark);
-                });
-            }
-            else
-            {
-                _ = t.Exception;
-            }
-        });
+            CenterOnScreen();
 
-        // 3. React to dynamic live setting switches (Theme, MicaAlt)
-        _settingsService.SettingChanged += (sender, key) =>
-        {
-            if (string.Equals(key, SettingsService.ThemeSettingKey, StringComparison.OrdinalIgnoreCase))
-            {
-                _ = _settingsService.GetThemeAsync().ContinueWith(t =>
-                {
-                    if (t.IsCompletedSuccessfully)
-                    {
-                        DispatcherQueue?.TryEnqueue(() => ApplyTheme(t.Result));
-                    }
-                    else
-                    {
-                        _ = t.Exception;
-                    }
-                });
-            }
-            else if (string.Equals(key, "General.EnableMicaAlt", StringComparison.OrdinalIgnoreCase))
-            {
-                _ = _settingsService.GetSettingAsync("General.EnableMicaAlt", true).ContinueWith(t =>
-                {
-                    if (t.IsCompletedSuccessfully)
-                    {
-                        DispatcherQueue?.TryEnqueue(async () =>
-                        {
-                            _isMicaEnabled = t.Result;
-                            string theme = await _settingsService.GetThemeAsync();
-                            bool isDark = DetermineIsDark(theme, (Content as FrameworkElement)?.ActualTheme ?? ElementTheme.Default);
-                            UpdateBackdropAndBackground(isDark);
-                        });
-                    }
-                    else
-                    {
-                        _ = t.Exception;
-                    }
-                });
-            }
-        };
+            // 2. Load initial theme & MicaAlt state
+            _isMicaEnabled = await _settingsService.GetSettingAsync("General.EnableMicaAlt", true).ConfigureAwait(true);
+            var theme = await _settingsService.GetThemeAsync().ConfigureAwait(true);
+            DispatcherQueue?.TryEnqueue(() => ApplyTheme(theme));
 
-        // 4. Configure minimum window dimensions and center window on active desktop screen
-        if (AppWindow.Presenter is OverlappedPresenter presenter)
+            // 3. Restore window size
+            var (width, height) = await _settingsService.GetWindowSizeAsync().ConfigureAwait(true);
+            if (width >= 680 && height >= 500)
+            {
+                DispatcherQueue?.TryEnqueue(() => CenterOnScreen(width, height));
+            }
+        }
+        catch
         {
-            presenter.PreferredMinimumWidth = 680;
-            presenter.PreferredMinimumHeight = 500;
+            // Defensive fault isolation during window initialization
         }
 
-        // Center on screen immediately with high-DPI default bounds before activation
-        CenterOnScreen();
-
-        _ = _settingsService.GetWindowSizeAsync().ContinueWith(t =>
-        {
-            if (t.IsCompletedSuccessfully)
-            {
-                var (width, height) = t.Result;
-                if (width >= 680 && height >= 500)
-                {
-                    DispatcherQueue?.TryEnqueue(() => CenterOnScreen(width, height));
-                }
-            }
-            else
-            {
-                _ = t.Exception;
-            }
-        });
+        // 4. React to dynamic live setting switches (Theme, MicaAlt)
+        _settingsService.SettingChanged += OnSettingsChanged;
 
         // 5. Persist window dimensions on window close
-        Closed += (sender, args) =>
+        Closed += (_, _) =>
         {
+            _settingsService.SettingChanged -= OnSettingsChanged;
             var size = AppWindow.Size;
             if (size.Width >= 680 && size.Height >= 500)
             {
-                _ = _settingsService.SetWindowSizeAsync(size.Width, size.Height).ContinueWith(t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted);
+                _ = _settingsService.SetWindowSizeAsync(size.Width, size.Height);
             }
         };
+    }
+
+    private void OnSettingsChanged(object? sender, string key)
+    {
+        if (string.Equals(key, SettingsService.ThemeSettingKey, StringComparison.OrdinalIgnoreCase))
+        {
+            DispatcherQueue?.TryEnqueue(async () =>
+            {
+                try
+                {
+                    var theme = await _settingsService.GetThemeAsync().ConfigureAwait(true);
+                    ApplyTheme(theme);
+                }
+                catch
+                {
+                    // Fault isolation
+                }
+            });
+        }
+        else if (string.Equals(key, "General.EnableMicaAlt", StringComparison.OrdinalIgnoreCase))
+        {
+            DispatcherQueue?.TryEnqueue(async () =>
+            {
+                try
+                {
+                    _isMicaEnabled = await _settingsService.GetSettingAsync("General.EnableMicaAlt", true).ConfigureAwait(true);
+                    SyncThemeChrome((Content as FrameworkElement)?.ActualTheme ?? ElementTheme.Default);
+                }
+                catch
+                {
+                    // Fault isolation
+                }
+            });
+        }
     }
 
     /// <summary>
@@ -264,9 +235,11 @@ public sealed partial class MainWindow : Window
 
     private void ApplyTheme(string theme)
     {
+        _currentThemeSetting = string.IsNullOrWhiteSpace(theme) ? "Default" : theme;
+
         if (Content is FrameworkElement rootElement)
         {
-            var elementTheme = theme switch
+            var elementTheme = _currentThemeSetting switch
             {
                 "Light" => ElementTheme.Light,
                 "Dark" => ElementTheme.Dark,
@@ -295,10 +268,12 @@ public sealed partial class MainWindow : Window
                 pageContent.RequestedTheme = elementTheme;
             }
 
-            bool isDark = DetermineIsDark(theme, rootElement.ActualTheme);
-            UpdateDwmImmersiveDarkMode(isDark);
-            UpdateTitleBarButtonColors(isDark);
-            UpdateBackdropAndBackground(isDark);
+            SyncThemeChrome(rootElement.ActualTheme);
+            // Re-sync after WinUI 3 finishes propagating ActualTheme for ElementTheme.Default
+            DispatcherQueue?.TryEnqueue(DispatcherQueuePriority.Low, () =>
+            {
+                SyncThemeChrome(rootElement.ActualTheme);
+            });
         }
     }
 
@@ -310,29 +285,23 @@ public sealed partial class MainWindow : Window
 
         if (_isMicaEnabled && isMicaSupported)
         {
-            SystemBackdrop = null;
-            SystemBackdrop = new MicaBackdrop { Kind = Microsoft.UI.Composition.SystemBackdrops.MicaKind.BaseAlt };
-            // In light mode, provide a protective high-contrast tint so that when Mica samples against dark desktop or
-            // fallback environments, the title bar and root chrome never degrade to solid pitch black.
-            RootGrid.Background = isDark
-                ? new SolidColorBrush(Microsoft.UI.Colors.Transparent)
-                : new SolidColorBrush(Windows.UI.Color.FromArgb(240, 243, 243, 243));
+            if (SystemBackdrop is not MicaBackdrop)
+            {
+                SystemBackdrop = new MicaBackdrop { Kind = Microsoft.UI.Composition.SystemBackdrops.MicaKind.BaseAlt };
+            }
+            RootGrid.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
         }
         else
         {
-            SystemBackdrop = null;
-            if (Application.Current.Resources.TryGetValue("ApplicationPageBackgroundThemeBrush", out var brushObj) &&
-                brushObj is Brush bgBrush)
+            if (SystemBackdrop is not null)
             {
-                RootGrid.Background = bgBrush;
+                SystemBackdrop = null;
             }
-            else
-            {
-                RootGrid.Background = new SolidColorBrush(
-                    isDark
-                        ? Windows.UI.Color.FromArgb(255, 32, 32, 32)
-                        : Windows.UI.Color.FromArgb(255, 243, 243, 243));
-            }
+
+            RootGrid.Background = new SolidColorBrush(
+                isDark
+                    ? Windows.UI.Color.FromArgb(255, 32, 32, 32)
+                    : Windows.UI.Color.FromArgb(255, 243, 243, 243));
         }
     }
 
@@ -448,11 +417,7 @@ public sealed partial class MainWindow : Window
 
     private void QuickSearchAccelerator_Invoked(Microsoft.UI.Xaml.Input.KeyboardAccelerator sender, Microsoft.UI.Xaml.Input.KeyboardAcceleratorInvokedEventArgs args)
     {
-        if (!NavView.IsPaneOpen)
-        {
-            NavView.IsPaneOpen = true;
-        }
-        SearchBox?.Focus(FocusState.Programmatic);
+        ViewModel.OpenCommandPaletteCommand.Execute(null);
         args.Handled = true;
     }
 }

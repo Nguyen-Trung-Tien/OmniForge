@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using OmniForge.App.Helpers;
+using OmniForge.App.Services;
 using OmniForge.App.ViewModels;
 using OmniForge.App.Views;
 using OmniForge.Core.Contracts;
@@ -16,11 +17,14 @@ public static class ServiceCollectionExtensions
     /// </summary>
     public static IServiceCollection AddAppServices(this IServiceCollection services)
     {
-        // 1. UI Thread Dispatcher & Native Interop Services (Clipboard, File/Folder Pickers, Localization)
+        // 1. UI Thread Dispatcher, Dialog/Notification Host & Native Interop Services
         services.AddSingleton<DispatcherService>();
         services.AddSingleton<IDispatcherService>(sp => sp.GetRequiredService<DispatcherService>());
         services.AddSingleton<IClipboardService, ClipboardService>();
         services.AddSingleton<IFilePickerService, FilePickerService>();
+        services.AddSingleton<DialogService>();
+        services.AddSingleton<IDialogService>(sp => sp.GetRequiredService<DialogService>());
+        services.AddSingleton<INotificationService, NotificationService>();
         services.AddSingleton<LocalizationManager>();
 
         // 2. Shell Window & Core Pages

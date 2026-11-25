@@ -10,6 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Unified Reusable Modal, Alert & Toast Notification System (`IDialogService` / `INotificationService`)**:
+  - Added `IDialogService`, `INotificationService`, and `DialogModels` in `OmniForge.Core` with theme-synchronized `DialogService` and `NotificationService` in `OmniForge.App`.
+  - Built reusable XAML modal views (`AlertDialogContent`, `InputPromptDialogContent`, `ErrorDetailsDialogContent`, `SmartImportDialogContent`, `LuckyWheelWinnerDialogContent`, and `CommandPaletteDialogContent`).
+  - Upgraded `Ctrl+K` to a full **Command Palette Modal** supporting instant tool navigation and quick system actions (Theme, Language, Settings).
+  - Added a global non-blocking **Toast Notification Host** in `MainWindow.xaml` with auto-dismiss.
 - **Disk Space Analyzer, Duplicate Finder & Cross-Module Handoff**:
   - Added `DiskAnalyzerEngine` (breakdown by top folder and file extension) and 3-phase `DuplicateFinderEngine` (size grouping, head/tail 4KB partial hash, and full SHA-256 verification via `StreamHashEngine`).
   - Upgraded `FileToolsPage` with 3 segmented views (*File Explorer* with sorting, *Space Breakdown*, *Duplicate Finder* with safe deletion) and direct handoff to Batch Rename & Checksum.

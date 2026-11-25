@@ -332,7 +332,8 @@
                     <StackPanel Spacing="14">
                         <ComboBox Header="{x:Bind ViewModel.ThemeLabel, Mode=OneWay}"
                                   ItemsSource="{x:Bind ViewModel.ThemeOptions, Mode=OneWay}"
-                                  SelectedItem="{x:Bind ViewModel.SelectedTheme, Mode=TwoWay}"
+                                  SelectedItem="{x:Bind ViewModel.SelectedThemeOption, Mode=TwoWay}"
+                                  DisplayMemberPath="DisplayName"
                                   HorizontalAlignment="Stretch" />
 
                         <ToggleSwitch Header="{x:Bind ViewModel.BackdropLabel, Mode=OneWay}"
@@ -340,41 +341,6 @@
                     </StackPanel>
                 </controls:SectionCardControl>
             </Grid>
-
-            <!-- Unified Save Preferences Action Bar -->
-            <Border Style="{StaticResource FluentCardBorderStyle}" Padding="16,12">
-                <StackPanel Spacing="10">
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock Grid.Column="0"
-                                   Text="{x:Bind ViewModel.LanguageNote, Mode=OneWay}"
-                                   Style="{ThemeResource CaptionTextBlockStyle}"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                   VerticalAlignment="Center"
-                                   TextTrimming="CharacterEllipsis" />
-
-                        <Button Grid.Column="1"
-                                Command="{x:Bind ViewModel.SaveSettingsCommand}"
-                                Style="{ThemeResource AccentButtonStyle}"
-                                Padding="18,8">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE74E;" FontSize="13" />
-                                <TextBlock Text="{x:Bind ViewModel.SavePreferencesLabel, Mode=OneWay}" FontWeight="SemiBold" />
-                            </StackPanel>
-                        </Button>
-                    </Grid>
-
-                    <!-- Status Notice Banner (Auto-dismisses in 5s) -->
-                    <InfoBar IsOpen="{x:Bind ViewModel.HasStatusNotice, Mode=TwoWay}"
-                             Severity="Success"
-                             IsClosable="True"
-                             Message="{x:Bind ViewModel.StatusNotice, Mode=OneWay}" />
-                </StackPanel>
-            </Border>
         </StackPanel>
     </ScrollViewer>
 </Page>

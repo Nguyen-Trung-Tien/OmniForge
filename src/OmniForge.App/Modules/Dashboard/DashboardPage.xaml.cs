@@ -25,10 +25,17 @@ public sealed partial class DashboardPage : Page
 
     private async void SmartDropZone_Drop(object sender, DragEventArgs e)
     {
-        if (!e.DataView.Contains(StandardDataFormats.StorageItems)) return;
+        try
+        {
+            if (!e.DataView.Contains(StandardDataFormats.StorageItems)) return;
 
-        var items = await e.DataView.GetStorageItemsAsync();
-        var paths = items.Select(i => i.Path).Where(p => !string.IsNullOrWhiteSpace(p)).ToList();
-        ViewModel.HandleDroppedPaths(paths);
+            var items = await e.DataView.GetStorageItemsAsync();
+            var paths = items.Select(i => i.Path).Where(p => !string.IsNullOrWhiteSpace(p)).ToList();
+            ViewModel.HandleDroppedPaths(paths);
+        }
+        catch (Exception ex)
+        {
+            ViewModel.ErrorMessage = ex.Message;
+        }
     }
 }

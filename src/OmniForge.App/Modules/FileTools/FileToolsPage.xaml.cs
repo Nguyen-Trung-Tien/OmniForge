@@ -18,7 +18,14 @@ public sealed partial class FileToolsPage : Page
     protected override async void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
-        await ViewModel.ConsumePendingHandoffAsync();
+        try
+        {
+            await ViewModel.ConsumePendingHandoffAsync();
+        }
+        catch (Exception ex)
+        {
+            ViewModel.ErrorMessage = ex.Message;
+        }
     }
 
     private void CopyFilePathButton_Click(object sender, RoutedEventArgs e)
