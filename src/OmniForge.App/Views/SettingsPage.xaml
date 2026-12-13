@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:controls="using:OmniForge.App.Controls"
+    xmlns:primitives="using:OmniForge.App.Controls.Primitives"
     xmlns:shared="using:OmniForge.App.Controls.Shared"
     xmlns:models="using:OmniForge.Core.Models"
     xmlns:vm="using:OmniForge.App.ViewModels"
@@ -55,11 +55,12 @@
                 IconGlyph="&#xE713;" />
 
             <!-- Application Updates Section Card -->
-            <controls:SectionCardControl
+            <primitives:BentoCard
                 Title="{x:Bind ViewModel.UpdatesTitle, Mode=OneWay}"
                 Subtitle="{x:Bind ViewModel.UpdatesSubtitle, Mode=OneWay}"
                 IconGlyph="&#xE895;">
-                <StackPanel Spacing="16">
+                <primitives:BentoCard.CardContent>
+                    <StackPanel Spacing="16">
                     <!-- Current Version & Action Row -->
                     <Grid x:Name="CurrentVersionRow" ColumnSpacing="16" RowSpacing="12">
                         <Grid.RowDefinitions>
@@ -290,8 +291,9 @@
                                       IsEnabled="{x:Bind ViewModel.CanCheckUpdates, Mode=OneWay}"
                                       HorizontalAlignment="Stretch" />
                     </Grid>
-                </StackPanel>
-            </controls:SectionCardControl>
+                    </StackPanel>
+                </primitives:BentoCard.CardContent>
+            </primitives:BentoCard>
 
             <!-- Language & Appearance 2-Column Responsive Grid -->
             <Grid ColumnSpacing="16" RowSpacing="16">
@@ -305,14 +307,15 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Language & Regional Preferences Section Card -->
-                <controls:SectionCardControl
+                <primitives:BentoCard
                     Grid.Row="0"
                     Grid.Column="0"
                     VerticalAlignment="Stretch"
                     Title="{x:Bind ViewModel.LanguageTitle, Mode=OneWay}"
                     Subtitle="{x:Bind ViewModel.LanguageSubtitle, Mode=OneWay}"
                     IconGlyph="&#xE774;">
-                    <StackPanel Spacing="12">
+                    <primitives:BentoCard.CardContent>
+                        <StackPanel Spacing="12">
                         <ComboBox Header="{x:Bind ViewModel.LanguageLabel, Mode=OneWay}"
                                   ItemsSource="{x:Bind ViewModel.SupportedLanguages, Mode=OneWay}"
                                   SelectedItem="{x:Bind ViewModel.SelectedLanguage, Mode=TwoWay}"
@@ -323,11 +326,12 @@
                                    Style="{ThemeResource CaptionTextBlockStyle}"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                    TextWrapping="Wrap" />
-                    </StackPanel>
-                </controls:SectionCardControl>
+                        </StackPanel>
+                    </primitives:BentoCard.CardContent>
+                </primitives:BentoCard>
 
                 <!-- Appearance & System Backdrop Section Card -->
-                <controls:SectionCardControl
+                <primitives:BentoCard
                     x:Name="AppearanceCard"
                     Grid.Row="0"
                     Grid.Column="1"
@@ -335,7 +339,8 @@
                     Title="{x:Bind ViewModel.AppearanceTitle, Mode=OneWay}"
                     Subtitle="{x:Bind ViewModel.AppearanceSubtitle, Mode=OneWay}"
                     IconGlyph="&#xE790;">
-                    <StackPanel Spacing="14">
+                    <primitives:BentoCard.CardContent>
+                        <StackPanel Spacing="14">
                         <ComboBox Header="{x:Bind ViewModel.ThemeLabel, Mode=OneWay}"
                                   ItemsSource="{x:Bind ViewModel.ThemeOptions, Mode=OneWay}"
                                   SelectedItem="{x:Bind ViewModel.SelectedThemeOption, Mode=TwoWay}"
@@ -344,8 +349,9 @@
 
                         <ToggleSwitch Header="{x:Bind ViewModel.BackdropLabel, Mode=OneWay}"
                                       IsOn="{x:Bind ViewModel.EnableMicaAlt, Mode=TwoWay}" />
-                    </StackPanel>
-                </controls:SectionCardControl>
+                        </StackPanel>
+                    </primitives:BentoCard.CardContent>
+                </primitives:BentoCard>
             </Grid>
         </StackPanel>
     </ScrollViewer>

@@ -3,7 +3,6 @@
     x:Class="OmniForge.App.Controls.Shared.CommandPaletteDialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:dialogs="using:OmniForge.App.Controls.Dialogs"
     xmlns:shared="using:OmniForge.App.Controls.Shared"
     Width="540">
 
@@ -25,7 +24,7 @@
                 </ItemsPanelTemplate>
             </ListView.ItemsPanel>
             <ListView.ItemTemplate>
-                <DataTemplate x:DataType="dialogs:CommandPaletteItem">
+                <DataTemplate x:DataType="shared:CommandPaletteItem">
                     <Grid Padding="8,8" ColumnSpacing="12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />

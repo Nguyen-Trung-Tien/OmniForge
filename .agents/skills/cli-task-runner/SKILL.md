@@ -13,7 +13,7 @@ Always use the root `.\forge.ps1` (or `.\forge`) script from `d:\Tools\OmniForge
 
 | Task | Single Root Command | Description |
 | :--- | :--- | :--- |
-| **Full Verification** | `.\forge verify` | Runs Static Arch Guardrails + Build (`x64`) + `xUnit`/`NetArchTest` |
+| **Full Verification** | `.\forge verify` | Runs Static Arch Guardrails + Build (`x64`) + `NuGetAudit` + `i18n:check` + `xUnit`/`NetArchTest` |
 | **Fast Arch Check** | `.\forge arch` | Scans C#/XAML for `AGENTS.md` violations in `< 1s` (no build) |
 | **Build Solution** | `.\forge build` | Builds `OmniForge.sln` (`Debug \| x64`, `TreatWarningsAsErrors=true`) |
 | **Launch App** | `.\forge run` | Builds and launches `OmniForge.App` directly from root |

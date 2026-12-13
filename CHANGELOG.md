@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Phase 6 Consolidation & Single Source of Truth**:
+  - Unified `Controls/EmptyStateControl` and `Controls/ToolHeaderControl` into `Controls/Shared/EmptyState` and `Controls/Shared/PageHeader`, and consolidated `Controls/SectionCardControl` into `Controls/Primitives/BentoCard` across `BatchRenamePage`, `FileToolsPage`, `LuckyWheelPage`, and `SettingsPage`.
+  - Consolidated `CommandPaletteItem` into `Controls/Shared/CommandPaletteDialog`, aligned `MainWindowViewModel` Command Palette categories to `LocalizationKeys`, and shared `NavigationItemViewModel.ResolveTitle`/`ResolveDescription` with `DashboardViewModel`.
+  - Merged `IAppSettingsService` into `ISettingsService`, unified `IUpdateService.LaunchInstallerAsync` to a single default-parameter signature, routed `FileSystemService.MapIoErrorCode` to `FileSystemGuard.MapIoErrorCode`, and aligned `SettingsViewModel`, `ClipboardService`, `FilePickerService`, `ILuckyWheelService`, and `SecurityGuard.ValidatePayloadSize` to canonical `ErrorCodes`.
+  - Updated `forge.ps1`, `package.bat`, `.github/workflows/*.yml`, `release-profile.json`, `README.md`, and `.agents/skills/` to `.NET 10 LTS` and `Inno Setup 7`, and expanded `.\forge test` to run both `OmniForge.Tests` and `OmniForge.App.Tests`.
+
+### Removed
+- **Dead Code & Legacy Governance Purge**:
+  - Deleted unused controls (`CommandPaletteDialogContent`, `EmptyStateControl`, `SectionCardControl`, `StatusFooterControl`, `ToolHeaderControl`, `ScrollableContentDialog`, `ValidatedTextBox`, `VirtualizedDataGrid`, `VirtualizedListView`), unused converters (`ErrorCodeToLocalizedConverter`, `StringToBoolConverter`), unused `LocExtension`, and unused `DesignTokens.xaml` / `SharedStyles.xaml` tokens.
+  - Deleted `IAppSettingsService`, unused `SettingsService` methods (`GetWindowSizeAsync`, `SetWindowSizeAsync`, `GetUserTemplatesAsync`, `SaveUserTemplateAsync`, `DeleteUserTemplateAsync`), and 1:1 pass-through module services (`IBatchRenameService`, `IChecksumService`, `ITextInspectorService`).
+  - Removed 56 orphan keys from `Resources.resw` (and 52 matching constants from `LocalizationKeys.cs`), added missing `Error_VALIDATION_PAYLOAD_TOO_LARGE` and `omniforge.logsdiagnostics.*` keys, and deleted dead root files (`OmniForge.csproj`, `Launcher.cs`, `generate_assets.ps1`) plus 5 legacy unnumbered `.agents/rules/*.md` files.
+
 ---
 
 ## [1.0.0] - 2026-12-13

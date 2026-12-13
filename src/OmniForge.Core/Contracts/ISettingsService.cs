@@ -4,10 +4,25 @@ namespace OmniForge.Core.Contracts;
 
 /// <summary>
 /// Service contract providing strongly typed application configuration, theme preferences,
-/// window state persistence, and custom user templates.
+/// and window placement persistence.
 /// </summary>
-public interface ISettingsService : IAppSettingsService
+public interface ISettingsService
 {
+    /// <summary>
+    /// Raised when a setting value is modified.
+    /// </summary>
+    event EventHandler<string>? SettingChanged;
+
+    /// <summary>
+    /// Retrieves a setting by key or returns <paramref name="defaultValue"/> if not found.
+    /// </summary>
+    Task<T> GetSettingAsync<T>(string key, T defaultValue, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Persists a setting value by key.
+    /// </summary>
+    Task SetSettingAsync<T>(string key, T value, CancellationToken cancellationToken = default);
+
     /// <summary>
     /// Gets the user's selected application theme ("Light", "Dark", or "Default").
     /// </summary>
@@ -29,16 +44,6 @@ public interface ISettingsService : IAppSettingsService
     Task SetLastOpenedModuleAsync(string moduleId, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Gets the persisted window dimensions (Width, Height).
-    /// </summary>
-    Task<(int Width, int Height)> GetWindowSizeAsync(int defaultWidth = 1200, int defaultHeight = 800, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Persists the main window dimensions.
-    /// </summary>
-    Task SetWindowSizeAsync(int width, int height, CancellationToken cancellationToken = default);
-
-    /// <summary>
     /// Gets the persisted window placement (X, Y, Width, Height, IsMaximized), or null if not yet saved.
     /// </summary>
     Task<WindowPlacement?> GetWindowPlacementAsync(CancellationToken cancellationToken = default);
@@ -47,20 +52,5 @@ public interface ISettingsService : IAppSettingsService
     /// Persists the main window placement for multi-monitor restore.
     /// </summary>
     Task SetWindowPlacementAsync(WindowPlacement placement, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Retrieves all custom user templates stored under a given category.
-    /// </summary>
-    Task<IReadOnlyDictionary<string, string>> GetUserTemplatesAsync(string category, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Persists a custom user template under a given category.
-    /// </summary>
-    Task SaveUserTemplateAsync(string category, string templateName, string templateContent, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    /// Deletes a custom user template under a given category.
-    /// </summary>
-    Task DeleteUserTemplateAsync(string category, string templateName, CancellationToken cancellationToken = default);
 }
 

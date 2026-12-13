@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
-  <data name="Common_Apply" xml:space="preserve">
-    <value>Áp dụng</value>
-  </data>
   <data name="Common_Cancel" xml:space="preserve">
     <value>Hủy</value>
   </data>
@@ -33,15 +30,6 @@
   <data name="Common_SearchPlaceholder" xml:space="preserve">
     <value>Tìm kiếm tiện ích...</value>
   </data>
-  <data name="Common_Loading" xml:space="preserve">
-    <value>Đang tải...</value>
-  </data>
-  <data name="Common_Processing" xml:space="preserve">
-    <value>Đang xử lý {0} mục...</value>
-  </data>
-  <data name="Common_Success" xml:space="preserve">
-    <value>Thao tác hoàn thành thành công.</value>
-  </data>
   <data name="Common_Failed" xml:space="preserve">
     <value>Thao tác thất bại.</value>
   </data>
@@ -54,20 +42,11 @@
   <data name="Common_Undo" xml:space="preserve">
     <value>Hoàn tác</value>
   </data>
-  <data name="Common_Redo" xml:space="preserve">
-    <value>Làm lại</value>
-  </data>
   <data name="Common_Version" xml:space="preserve">
     <value>Phiên bản</value>
   </data>
   <data name="Nav_AppTitle" xml:space="preserve">
     <value>Bộ Tiện Ích OmniForge</value>
-  </data>
-  <data name="Nav_Dashboard" xml:space="preserve">
-    <value>Bảng điều khiển</value>
-  </data>
-  <data name="Nav_Dashboard_Desc" xml:space="preserve">
-    <value>Tổng quan hệ thống, danh mục công cụ đang hoạt động và lối tắt khởi chạy nhanh.</value>
   </data>
   <data name="omniforge.dashboard.Title" xml:space="preserve">
     <value>Bảng điều khiển</value>
@@ -75,23 +54,11 @@
   <data name="omniforge.dashboard.Desc" xml:space="preserve">
     <value>Tổng quan hệ thống và lối tắt khởi chạy công cụ nhanh chóng</value>
   </data>
-  <data name="Nav_BatchRename" xml:space="preserve">
-    <value>Đổi tên hàng loạt</value>
-  </data>
-  <data name="Nav_BatchRename_Desc" xml:space="preserve">
-    <value>Công cụ đổi tên tệp và thư mục hàng loạt theo quy tắc hiệu năng cao.</value>
-  </data>
   <data name="omniforge.batchrename.Title" xml:space="preserve">
     <value>Đổi tên hàng loạt</value>
   </data>
   <data name="omniforge.batchrename.Desc" xml:space="preserve">
     <value>Quy tắc chuyển đổi linh hoạt, phát hiện xung đột trực tiếp và đổi tên hàng loạt không khóa giao diện</value>
-  </data>
-  <data name="Nav_BatchFolder" xml:space="preserve">
-    <value>Tạo thư mục hàng loạt</value>
-  </data>
-  <data name="Nav_BatchFolder_Desc" xml:space="preserve">
-    <value>Tạo cây thư mục phức tạp theo mẫu định sẵn hoặc đường dẫn tùy chỉnh.</value>
   </data>
   <data name="omniforge.batchfolder.Title" xml:space="preserve">
     <value>Tạo thư mục hàng loạt</value>
@@ -99,29 +66,11 @@
   <data name="omniforge.batchfolder.Desc" xml:space="preserve">
     <value>Tạo cấu trúc thư mục từ danh sách văn bản, mẫu cấu hình hoặc chuỗi số tăng dần</value>
   </data>
-  <data name="Nav_Checksum" xml:space="preserve">
-    <value>Mã băm &amp; Toàn vẹn</value>
-  </data>
-  <data name="Nav_Checksum_Desc" xml:space="preserve">
-    <value>Tạo mã băm bảo mật bất đồng bộ (MD5, SHA-1, SHA-256, SHA-512).</value>
-  </data>
   <data name="Checksum.Title" xml:space="preserve">
     <value>Mã băm &amp; Toàn vẹn</value>
   </data>
   <data name="Checksum.Desc" xml:space="preserve">
     <value>Tính toán mã băm luồng bất đồng bộ và kiểm tra tính toàn vẹn dữ liệu</value>
-  </data>
-  <data name="omniforge.checksum.Title" xml:space="preserve">
-    <value>Mã băm &amp; Toàn vẹn</value>
-  </data>
-  <data name="omniforge.checksum.Desc" xml:space="preserve">
-    <value>Tính toán mã băm luồng bất đồng bộ và kiểm tra tính toàn vẹn dữ liệu</value>
-  </data>
-  <data name="Nav_FileTools" xml:space="preserve">
-    <value>Công cụ tệp tin</value>
-  </data>
-  <data name="Nav_FileTools_Desc" xml:space="preserve">
-    <value>Kiểm tra thuộc tính tệp, cập nhật mốc thời gian và quản lý tệp tin.</value>
   </data>
   <data name="omniforge.filetools.Title" xml:space="preserve">
     <value>Công cụ tệp tin</value>
@@ -129,29 +78,11 @@
   <data name="omniforge.filetools.Desc" xml:space="preserve">
     <value>Kiểm tra thuộc tính tệp, cập nhật mốc thời gian và quản lý tệp tin.</value>
   </data>
-  <data name="Nav_TextInspector" xml:space="preserve">
-    <value>Kiểm tra văn bản</value>
-  </data>
-  <data name="Nav_TextInspector_Desc" xml:space="preserve">
-    <value>Định dạng JSON/XML, kiểm tra hợp lệ, so sánh văn bản và giải mã Base64.</value>
-  </data>
   <data name="TextInspector.Title" xml:space="preserve">
     <value>Kiểm tra văn bản</value>
   </data>
   <data name="TextInspector.Desc" xml:space="preserve">
     <value>Định dạng JSON/XML chuẩn xác, nén gọn, giải mã Base64/JWT và so sánh khác biệt văn bản</value>
-  </data>
-  <data name="omniforge.textinspector.Title" xml:space="preserve">
-    <value>Kiểm tra văn bản</value>
-  </data>
-  <data name="omniforge.textinspector.Desc" xml:space="preserve">
-    <value>Định dạng JSON/XML chuẩn xác, nén gọn, giải mã Base64/JWT và so sánh khác biệt văn bản</value>
-  </data>
-  <data name="Nav_LuckyWheel" xml:space="preserve">
-    <value>Vòng quay may mắn</value>
-  </data>
-  <data name="Nav_LuckyWheel_Desc" xml:space="preserve">
-    <value>Vòng quay quyết định ngẫu nhiên tăng tốc phần cứng bằng Win2D.</value>
   </data>
   <data name="omniforge.luckywheel.Title" xml:space="preserve">
     <value>Vòng quay may mắn</value>
@@ -237,12 +168,6 @@
   <data name="Settings_Updates_Channel" xml:space="preserve">
     <value>Kênh cập nhật</value>
   </data>
-  <data name="Settings_Updates_Channel_Stable" xml:space="preserve">
-    <value>Chính thức (Khuyên dùng)</value>
-  </data>
-  <data name="Settings_Updates_Channel_Preview" xml:space="preserve">
-    <value>Bản thử nghiệm (Preview / Beta)</value>
-  </data>
   <data name="Settings_Updates_AutoCheck" xml:space="preserve">
     <value>Tự động kiểm tra cập nhật khi khởi động</value>
   </data>
@@ -258,17 +183,11 @@
   <data name="Settings_Updates_Download" xml:space="preserve">
     <value>Tải bản cập nhật</value>
   </data>
-  <data name="Settings_Updates_Downloading" xml:space="preserve">
-    <value>Đang tải bản cập nhật: {0}% ({1} / {2})</value>
-  </data>
   <data name="Settings_Updates_CancelDownload" xml:space="preserve">
     <value>Hủy tải</value>
   </data>
   <data name="Settings_Updates_DownloadCancelled" xml:space="preserve">
     <value>Đã hủy tải bản cập nhật.</value>
-  </data>
-  <data name="Settings_Updates_Verifying" xml:space="preserve">
-    <value>Đang kiểm tra mã băm SHA-256...</value>
   </data>
   <data name="Settings_Updates_ReadyToInstall" xml:space="preserve">
     <value>Bản cập nhật đã sẵn sàng để cài đặt</value>
@@ -306,32 +225,8 @@
   <data name="Dashboard_Subtitle" xml:space="preserve">
     <value>Không gian làm việc tập trung &amp; trung tâm tiện ích mô-đun</value>
   </data>
-  <data name="Dashboard_Status_Title" xml:space="preserve">
-    <value>Trạng thái hệ thống</value>
-  </data>
-  <data name="Dashboard_Status_Subtitle" xml:space="preserve">
-    <value>Tự động phát hiện và kích hoạt mô-đun công cụ</value>
-  </data>
-  <data name="Dashboard_Welcome" xml:space="preserve">
-    <value>Chào mừng bạn đến với Bộ tiện ích OmniForge</value>
-  </data>
   <data name="Dashboard_RegisteredTools" xml:space="preserve">
     <value>Công cụ đã đăng ký:</value>
-  </data>
-  <data name="Dashboard_Highlights_Title" xml:space="preserve">
-    <value>Điểm nổi bật kiến trúc</value>
-  </data>
-  <data name="Dashboard_Highlights_Subtitle" xml:space="preserve">
-    <value>Kiến trúc sạch &amp; Hệ thống Fluent Design</value>
-  </data>
-  <data name="Dashboard_Highlight1" xml:space="preserve">
-    <value>• Windows App SDK &amp; WinUI 3 với hiệu ứng nền MicaAlt</value>
-  </data>
-  <data name="Dashboard_Highlight2" xml:space="preserve">
-    <value>• Thành phần dùng chung (ToolHeader, SectionCard, StatusFooter, EmptyState)</value>
-  </data>
-  <data name="Dashboard_Highlight3" xml:space="preserve">
-    <value>• Dịch vụ DI phân tách (FilePicker, Clipboard, FileSystem, Settings)</value>
   </data>
   <data name="Dashboard_Available_Title" xml:space="preserve">
     <value>Công cụ khả dụng</value>
@@ -345,29 +240,14 @@
   <data name="Control_ToolHeader_ConfirmAndExecute" xml:space="preserve">
     <value>Xác nhận &amp; Thực thi</value>
   </data>
-  <data name="Control_ToolHeader_Cancel" xml:space="preserve">
-    <value>Hủy</value>
-  </data>
   <data name="Control_ToolHeader_ActionCompleted" xml:space="preserve">
     <value>Hoàn thành tác vụ</value>
-  </data>
-  <data name="Control_ToolHeader_ActionConfirmation" xml:space="preserve">
-    <value>Xác nhận tác vụ</value>
   </data>
   <data name="Control_StatusFooter_CancelTask" xml:space="preserve">
     <value>Hủy tác vụ</value>
   </data>
   <data name="Control_StatusFooter_CancelTaskToolTip" xml:space="preserve">
     <value>Hủy bỏ tác vụ đang chạy (Phím Esc)</value>
-  </data>
-  <data name="Control_StatusFooter_Ready" xml:space="preserve">
-    <value>Sẵn sàng.</value>
-  </data>
-  <data name="Control_StatusFooter_Processing" xml:space="preserve">
-    <value>Đang xử lý...</value>
-  </data>
-  <data name="Control_EmptyState_NoData" xml:space="preserve">
-    <value>Chưa có dữ liệu</value>
   </data>
   <data name="LuckyWheel_Title" xml:space="preserve">
     <value>Vòng quay may mắn</value>
@@ -492,20 +372,8 @@
   <data name="LuckyWheel_SpinBtn" xml:space="preserve">
     <value>QUAY</value>
   </data>
-  <data name="LuckyWheel_StopBtn" xml:space="preserve">
-    <value>DỪNG</value>
-  </data>
-  <data name="LuckyWheel_Duration" xml:space="preserve">
-    <value>Thời gian quay: {0:F1}s</value>
-  </data>
-  <data name="LuckyWheel_Physics" xml:space="preserve">
-    <value>Hiệu ứng vật lý</value>
-  </data>
   <data name="LuckyWheel_Sound" xml:space="preserve">
     <value>Hiệu ứng âm thanh</value>
-  </data>
-  <data name="LuckyWheel_Confetti" xml:space="preserve">
-    <value>Pháo hoa chúc mừng</value>
   </data>
   <data name="LuckyWheel_HistoryBtn" xml:space="preserve">
     <value>Lịch sử ({0})</value>
@@ -518,9 +386,6 @@
   </data>
   <data name="LuckyWheel_History_CopyAll" xml:space="preserve">
     <value>Sao chép toàn bộ lịch sử</value>
-  </data>
-  <data name="LuckyWheel_History_Empty" xml:space="preserve">
-    <value>Chưa có lượt quay trúng nào.</value>
   </data>
   <data name="LuckyWheel_Winner_Title" xml:space="preserve">
     <value>KẾT QUẢ VÒNG QUAY</value>
@@ -762,9 +627,6 @@
   <data name="BatchFolder_ImportChooseFile" xml:space="preserve">
     <value>Chọn file từ máy tính...</value>
   </data>
-  <data name="BatchFolder_ImportNoFile" xml:space="preserve">
-    <value>Chưa chọn file nào. Hỗ trợ .xlsx, .csv, .tsv, .txt</value>
-  </data>
   <data name="BatchFolder_ImportPasteTip" xml:space="preserve">
     <value>Nhập hoặc dán tên thư mục (mỗi dòng một mục, hoặc phân cách bằng dấu phẩy). Dấu '/' sẽ tạo thư mục con.</value>
   </data>
@@ -804,9 +666,6 @@
   <data name="BatchFolder_SeriesGenerate" xml:space="preserve">
     <value>Tạo chuỗi thư mục</value>
   </data>
-  <data name="BatchFolder_SeriesPreview" xml:space="preserve">
-    <value>Xem trước mẫu:</value>
-  </data>
   <data name="BatchFolder_PrefixSuffixTitle" xml:space="preserve">
     <value>Thêm Tiền tố / Hậu tố cho tất cả các dòng</value>
   </data>
@@ -827,9 +686,6 @@
   </data>
   <data name="BatchFolder_CopyDiagram" xml:space="preserve">
     <value>Sao chép sơ đồ</value>
-  </data>
-  <data name="BatchFolder_Copied" xml:space="preserve">
-    <value>Đã sao chép!</value>
   </data>
   <data name="Checksum_Title" xml:space="preserve">
     <value>Mã băm &amp; Toàn vẹn dữ liệu</value>
@@ -872,9 +728,6 @@
   </data>
   <data name="FileTools_SendToRename" xml:space="preserve">
     <value>Chuyển sang Đổi tên</value>
-  </data>
-  <data name="FileTools_SendToChecksum" xml:space="preserve">
-    <value>Kiểm tra Checksum</value>
   </data>
   <data name="Checksum_FileMode" xml:space="preserve">
     <value>Mã băm Tệp tin</value>
@@ -1050,15 +903,6 @@
   <data name="Controls_FilteredEmptyDesc" xml:space="preserve">
     <value>Thử thay đổi từ khóa tìm kiếm hoặc xóa bộ lọc hiện tại.</value>
   </data>
-  <data name="Controls_ConfirmDangerTitle" xml:space="preserve">
-    <value>Xác nhận thao tác</value>
-  </data>
-  <data name="Nav_LogsDiagnostics" xml:space="preserve">
-    <value>Nhật ký &amp; Chẩn đoán</value>
-  </data>
-  <data name="Nav_LogsDiagnostics_Desc" xml:space="preserve">
-    <value>Xem nhật ký hệ thống, mã truy vết và xuất gói chẩn đoán.</value>
-  </data>
   <data name="Common_UnsavedChanges_Title" xml:space="preserve">
     <value>Thay đổi chưa lưu</value>
   </data>
@@ -1179,15 +1023,6 @@
   <data name="BatchRename_Undo" xml:space="preserve">
     <value>Hoàn tác</value>
   </data>
-  <data name="BatchRename_CopyPath" xml:space="preserve">
-    <value>Sao chép đường dẫn</value>
-  </data>
-  <data name="BatchRename_OpenLocation" xml:space="preserve">
-    <value>Mở thư mục chứa</value>
-  </data>
-  <data name="BatchRename_RemoveFile" xml:space="preserve">
-    <value>Xóa khỏi danh sách</value>
-  </data>
   <data name="BatchFolder_PresetLabel" xml:space="preserve">
     <value>Mẫu cấu trúc</value>
   </data>
@@ -1229,9 +1064,6 @@
   </data>
   <data name="Checksum_CopyUpper" xml:space="preserve">
     <value>Sao chép CHỮ HOA</value>
-  </data>
-  <data name="Checksum_HistoryTitle" xml:space="preserve">
-    <value>Lịch sử kiểm tra</value>
   </data>
   <data name="TextInspector_PresetLabel" xml:space="preserve">
     <value>Mẫu payload</value>
@@ -1289,5 +1121,14 @@
   </data>
   <data name="Logs_CopyEntry" xml:space="preserve">
     <value>Sao chép bản ghi</value>
+  </data>
+  <data name="omniforge.logsdiagnostics.Title" xml:space="preserve">
+    <value>Nhật ký &amp; Chẩn đoán</value>
+  </data>
+  <data name="Error_VALIDATION_PAYLOAD_TOO_LARGE" xml:space="preserve">
+    <value>Dữ liệu đầu vào vượt quá giới hạn kích thước cho phép.</value>
+  </data>
+  <data name="omniforge.logsdiagnostics.Desc" xml:space="preserve">
+    <value>Kiểm tra nhật ký JSONL có cấu trúc, mã tương quan và bản sao lưu SQLite.</value>
   </data>
 </root>

@@ -20,7 +20,7 @@ public sealed class ViewModelStatesAndDirtyGuardTests
     [Fact]
     public void BatchRenameViewModel_ShouldStartEmpty_AndTrackDirtyStateOnRuleChanges()
     {
-        var vm = new BatchRenameViewModel(new StubBatchRenameService(), new StubFileSystemService());
+        var vm = new BatchRenameViewModel(new StubBatchRenameEngine(), new StubFileSystemService());
 
         Assert.True(vm.IsEmpty);
         Assert.False(vm.HasFiles);
@@ -39,8 +39,7 @@ public sealed class ViewModelStatesAndDirtyGuardTests
     [Fact]
     public async Task ChecksumViewModel_TextMode_ShouldComputeDigest_AndSurfaceErrorOnFailure()
     {
-        var service = new StubChecksumService();
-        using var vm = new ChecksumViewModel(service);
+        using var vm = new ChecksumViewModel();
 
         Assert.True(vm.IsEmpty);
         vm.IsFileMode = false;
@@ -55,7 +54,8 @@ public sealed class ViewModelStatesAndDirtyGuardTests
         Assert.NotEmpty(vm.HashResults);
 
         // Failure case maps Error state
-        service.ShouldFail = true;
+        vm.IsFileMode = true;
+        vm.TargetFilePath = Path.Combine(Path.GetTempPath(), $"missing-{Guid.NewGuid():N}.bin");
         await vm.ComputeHashCommand.ExecuteAsync(null);
 
         Assert.True(vm.HasError);
@@ -65,7 +65,7 @@ public sealed class ViewModelStatesAndDirtyGuardTests
     [Fact]
     public void TextInspectorViewModel_ShouldTrackDirtyState_AndStats()
     {
-        using var vm = new TextInspectorViewModel(new StubTextInspectorService());
+        using var vm = new TextInspectorViewModel();
 
         Assert.False(vm.HasInput);
         Assert.False(vm.HasUnsavedChanges);
@@ -152,7 +152,7 @@ public sealed class ViewModelStatesAndDirtyGuardTests
 
     #region Lightweight Deterministic Stubs
 
-    private sealed class StubBatchRenameService : IBatchRenameService
+    private sealed class StubBatchRenameEngine : IBatchRenameEngine
     {
         public Result<IReadOnlyList<RenamePreviewItem>> BuildPreview(IReadOnlyList<FileMetadata> files, IReadOnlyList<IRenameRule> rules)
             => Result.Success<IReadOnlyList<RenamePreviewItem>>([]);
@@ -162,6 +162,14 @@ public sealed class ViewModelStatesAndDirtyGuardTests
 
         public Task<Result<int>> UndoBatchAsync(RenameExecutionJournal journal, CancellationToken cancellationToken = default)
             => Task.FromResult(Result.Success(0));
+
+        public async IAsyncEnumerable<RenameItemResult> ExecuteStreamingAsync(
+            IReadOnlyList<RenamePreviewItem> items,
+            [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken = default)
+        {
+            await Task.CompletedTask;
+            yield break;
+        }
     }
 
     private sealed class StubFileSystemService : IFileSystemService
@@ -190,50 +198,6 @@ public sealed class ViewModelStatesAndDirtyGuardTests
 
         public Task<Result<long>> GetDirectorySizeAsync(string directoryPath, CancellationToken cancellationToken = default)
             => Task.FromResult(Result.Success(0L));
-    }
-
-    private sealed class StubChecksumService : IChecksumService
-    {
-        public bool ShouldFail { get; set; }
-
-        public Task<Result<FileHashResult>> ComputeFileHashAsync(string filePath, SupportedHashAlgorithm algorithm, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
-        {
-            if (ShouldFail)
-            {
-                return Task.FromResult(Result.Failure<FileHashResult>(ErrorCodes.IO_FILE_NOT_FOUND, "Missing file"));
-            }
-            return Task.FromResult(Result.Success(new FileHashResult(algorithm.ToString(), "deadbeef", 12, TimeSpan.FromMilliseconds(1))));
-        }
-
-        public Task<Result<FileHashResult>> ComputeStreamHashAsync(Stream stream, SupportedHashAlgorithm algorithm, IProgress<double>? progress = null, CancellationToken cancellationToken = default)
-            => Task.FromResult(Result.Success(new FileHashResult(algorithm.ToString(), "deadbeef", 0, TimeSpan.FromMilliseconds(1))));
-
-        public Result<FileHashResult> ComputeTextHash(string text, SupportedHashAlgorithm algorithm)
-        {
-            if (ShouldFail)
-            {
-                return Result.Failure<FileHashResult>(ErrorCodes.IO_FILE_NOT_FOUND, "Missing");
-            }
-
-            return Result.Success(new FileHashResult(algorithm.ToString(), "abcdef0123456789", text.Length, TimeSpan.FromMilliseconds(1)));
-        }
-
-        public ChecksumComparisonResult CompareHashes(string computedHash, string expectedHash)
-            => new(string.Equals(computedHash, expectedHash, StringComparison.OrdinalIgnoreCase), computedHash, expectedHash, string.Empty);
-    }
-
-    private sealed class StubTextInspectorService : ITextInspectorService
-    {
-        public Task<Result<string>> FormatJsonAsync(string input, bool indented = true, CancellationToken cancellationToken = default) => Task.FromResult(Result.Success(input));
-        public Task<Result<string>> FormatXmlAsync(string input, CancellationToken cancellationToken = default) => Task.FromResult(Result.Success(input));
-        public Result<string> EncodeBase64(string plainText) => Result.Success(plainText);
-        public Result<string> DecodeBase64(string base64Text) => Result.Success(base64Text);
-        public Result<string> EncodeUrl(string plainText) => Result.Success(plainText);
-        public Result<string> DecodeUrl(string urlEncodedText) => Result.Success(urlEncodedText);
-        public Result<string> EncodeHex(string plainText) => Result.Success(plainText);
-        public Result<string> DecodeHex(string hexText) => Result.Success(hexText);
-        public Result<JwtInspectionResult> InspectJwt(string jwtToken) => Result.Success(new JwtInspectionResult("{}", "{}", "sig"));
-        public IReadOnlyList<DiffLine> ComputeLineDiff(string leftText, string rightText) => [];
     }
 
     private sealed class StubLuckyWheelService : ILuckyWheelService
@@ -293,14 +257,8 @@ public sealed class ViewModelStatesAndDirtyGuardTests
         public Task SetThemeAsync(string theme, CancellationToken cancellationToken = default) => Task.CompletedTask;
         public Task<string?> GetLastOpenedModuleAsync(CancellationToken cancellationToken = default) => Task.FromResult<string?>(null);
         public Task SetLastOpenedModuleAsync(string moduleId, CancellationToken cancellationToken = default) => Task.CompletedTask;
-        public Task<(int Width, int Height)> GetWindowSizeAsync(int defaultWidth = 1200, int defaultHeight = 800, CancellationToken cancellationToken = default) => Task.FromResult((defaultWidth, defaultHeight));
-        public Task SetWindowSizeAsync(int width, int height, CancellationToken cancellationToken = default) => Task.CompletedTask;
         public Task<WindowPlacement?> GetWindowPlacementAsync(CancellationToken cancellationToken = default) => Task.FromResult<WindowPlacement?>(null);
         public Task SetWindowPlacementAsync(WindowPlacement placement, CancellationToken cancellationToken = default) => Task.CompletedTask;
-        public Task<IReadOnlyDictionary<string, string>> GetUserTemplatesAsync(string category, CancellationToken cancellationToken = default)
-            => Task.FromResult<IReadOnlyDictionary<string, string>>(new Dictionary<string, string>());
-        public Task SaveUserTemplateAsync(string category, string templateName, string templateContent, CancellationToken cancellationToken = default) => Task.CompletedTask;
-        public Task DeleteUserTemplateAsync(string category, string templateName, CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 
     private sealed class StubLocalizationService : ILocalizationService
@@ -343,10 +301,7 @@ public sealed class ViewModelStatesAndDirtyGuardTests
         public Task<Result<string>> DownloadUpdateAsync(UpdateInfo updateInfo, IProgress<UpdateProgressInfo>? progress = null, CancellationToken cancellationToken = default)
             => Task.FromResult(Result.Success(string.Empty));
 
-        public Task<Result> LaunchInstallerAsync(string installerPath, CancellationToken cancellationToken = default)
-            => Task.FromResult(Result.Success());
-
-        public Task<Result> LaunchInstallerAsync(string installerPath, bool forceCancelActiveJobs, CancellationToken cancellationToken = default)
+        public Task<Result> LaunchInstallerAsync(string installerPath, bool forceCancelActiveJobs = false, CancellationToken cancellationToken = default)
             => Task.FromResult(Result.Success());
 
         public Task<Result<UpdateChannel>> GetChannelAsync(CancellationToken cancellationToken = default)

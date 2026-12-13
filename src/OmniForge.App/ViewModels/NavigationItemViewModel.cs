@@ -14,30 +14,28 @@ public partial class NavigationItemViewModel : ObservableObject
 
     public string Id => Module.Id;
 
-    public string Title
+    public string Title => ResolveTitle(Module, _localizationService);
+
+    public string Description => ResolveDescription(Module, _localizationService);
+
+    public static string ResolveTitle(IToolModule module, ILocalizationService? localizationService)
     {
-        get
+        if (localizationService is not null)
         {
-            if (_localizationService is not null)
-            {
-                var loc = _localizationService.GetString($"{Module.Id}.Title");
-                if (!string.IsNullOrEmpty(loc) && !loc.StartsWith('[')) return loc;
-            }
-            return Module.Title;
+            var loc = localizationService.GetString($"{module.Id}.Title");
+            if (!string.IsNullOrEmpty(loc) && !loc.StartsWith('[')) return loc;
         }
+        return module.Title;
     }
 
-    public string Description
+    public static string ResolveDescription(IToolModule module, ILocalizationService? localizationService)
     {
-        get
+        if (localizationService is not null)
         {
-            if (_localizationService is not null)
-            {
-                var loc = _localizationService.GetString($"{Module.Id}.Desc");
-                if (!string.IsNullOrEmpty(loc) && !loc.StartsWith('[')) return loc;
-            }
-            return Module.Description;
+            var loc = localizationService.GetString($"{module.Id}.Desc");
+            if (!string.IsNullOrEmpty(loc) && !loc.StartsWith('[')) return loc;
         }
+        return module.Description;
     }
 
     public string IconGlyph => Module.IconGlyph;

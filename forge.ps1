@@ -45,6 +45,7 @@ $Root = $PSScriptRoot
 $SlnPath = Join-Path $Root "OmniForge.sln"
 $AppProj = Join-Path $Root "src\OmniForge.App\OmniForge.App.csproj"
 $TestProj = Join-Path $Root "tests\OmniForge.Tests\OmniForge.Tests.csproj"
+$AppTestProj = Join-Path $Root "tests\OmniForge.App.Tests\OmniForge.App.Tests.csproj"
 $MemoryFile = Join-Path $Root ".agents\MEMORY.md"
 $LogDir = Join-Path $env:LOCALAPPDATA "OmniForge\logs"
 
@@ -73,8 +74,12 @@ switch ($Command) {
         Write-Header "Run Automated xUnit & NetArchTest Suite ($Config)"
         if ([string]::IsNullOrWhiteSpace($Filter)) {
             dotnet test $TestProj -c $Config -p:Platform=$Platform --nologo --verbosity minimal
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            dotnet test $AppTestProj -c $Config -p:Platform=$Platform --nologo --verbosity minimal
         } else {
             dotnet test $TestProj -c $Config -p:Platform=$Platform --filter $Filter --nologo --verbosity normal
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            dotnet test $AppTestProj -c $Config -p:Platform=$Platform --filter $Filter --nologo --verbosity normal
         }
         exit $LASTEXITCODE
     }
@@ -270,10 +275,7 @@ See https://antigravity.google/docs/skills/ for official Antigravity skill archi
             $isccFromPath,
             "$env:LOCALAPPDATA\Programs\Inno Setup 7\ISCC.exe",
             "$env:ProgramFiles\Inno Setup 7\ISCC.exe",
-            "${env:ProgramFiles(x86)}\Inno Setup 7\ISCC.exe",
-            "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe",
-            "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
-            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+            "${env:ProgramFiles(x86)}\Inno Setup 7\ISCC.exe"
         ) | Where-Object { $_ -and (Test-Path $_) }
         $isccPath = $isccCandidates | Select-Object -First 1
         if ($isccPath) {
@@ -332,10 +334,7 @@ See https://antigravity.google/docs/skills/ for official Antigravity skill archi
             $isccFromPath,
             "$env:LOCALAPPDATA\Programs\Inno Setup 7\ISCC.exe",
             "$env:ProgramFiles\Inno Setup 7\ISCC.exe",
-            "${env:ProgramFiles(x86)}\Inno Setup 7\ISCC.exe",
-            "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe",
-            "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
-            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+            "${env:ProgramFiles(x86)}\Inno Setup 7\ISCC.exe"
         ) | Where-Object { $_ -and (Test-Path $_) }
 
         $isccPath = $isccCandidates | Select-Object -First 1
@@ -370,7 +369,7 @@ See https://antigravity.google/docs/skills/ for official Antigravity skill archi
         Write-Host "  .\forge build                Build solution (Debug | x64, TreatWarningsAsErrors)"
         Write-Host "  .\forge run                  Build and launch OmniForge WinUI 3 shell"
         Write-Host "  .\forge test [-Filter X]     Run xUnit + NetArchTest suite without directory hopping"
-        Write-Host "  .\forge verify               Full pipeline: Static Arch Check + Build + Unit Tests"
+        Write-Host "  .\forge verify               Full pipeline: Arch + Build + NuGetAudit + i18n + All Tests"
         Write-Host "  .\forge arch                 Fast (<1s) static architecture guardrail scan"
         Write-Host "  .\forge new-module <Name>    Scaffold Module + ViewModel + XAML + Service + Test"
         Write-Host "  .\forge new-test <Name>      Scaffold deterministic xUnit test class"

@@ -30,7 +30,7 @@ public sealed class FilePickerService : IFilePickerService
         }
         catch (Exception ex)
         {
-            return Result.Failure<string>("Picker.FileFailed", ex.Message);
+            return Result.Failure<string>(ErrorCodes.INTERNAL_UNEXPECTED, new Dictionary<string, string> { ["exceptionType"] = ex.GetType().Name });
         }
     }
 
@@ -56,7 +56,7 @@ public sealed class FilePickerService : IFilePickerService
         }
         catch (Exception ex)
         {
-            return Result.Failure<IReadOnlyList<string>>("Picker.MultiFileFailed", ex.Message);
+            return Result.Failure<IReadOnlyList<string>>(ErrorCodes.INTERNAL_UNEXPECTED, new Dictionary<string, string> { ["exceptionType"] = ex.GetType().Name });
         }
     }
 
@@ -82,7 +82,7 @@ public sealed class FilePickerService : IFilePickerService
         }
         catch (Exception ex)
         {
-            return Result.Failure<string>("Picker.FolderFailed", ex.Message);
+            return Result.Failure<string>(ErrorCodes.INTERNAL_UNEXPECTED, new Dictionary<string, string> { ["exceptionType"] = ex.GetType().Name });
         }
     }
 

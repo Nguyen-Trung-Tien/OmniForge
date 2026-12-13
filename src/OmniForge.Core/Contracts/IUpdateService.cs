@@ -45,19 +45,12 @@ public interface IUpdateService
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Executes or hands off the downloaded verified installer to the operating system.
-    /// </summary>
-    Task<Result> LaunchInstallerAsync(
-        string installerPath,
-        CancellationToken cancellationToken = default);
-
-    /// <summary>
     /// Executes the clean handoff sequence (active-job guard, worker cancellation, SQLite WAL checkpoint,
     /// mutex release) and launches the Inno Setup installer.
     /// </summary>
     Task<Result> LaunchInstallerAsync(
         string installerPath,
-        bool forceCancelActiveJobs,
+        bool forceCancelActiveJobs = false,
         CancellationToken cancellationToken = default);
 
     /// <summary>

@@ -1,6 +1,6 @@
 ---
 name: performance-and-memory-optimization
-description: High-performance .NET 9 and WinUI 3 optimization workflow using BulkObservableCollection, ArrayPool<byte>, Span<T>, UI virtualization, and zero-allocation patterns.
+description: High-performance .NET 10 LTS and WinUI 3 optimization workflow using BulkObservableCollection, ArrayPool<byte>, Span<T>, UI virtualization, and zero-allocation patterns.
 ---
 
 # Performance & Memory Optimization Skill

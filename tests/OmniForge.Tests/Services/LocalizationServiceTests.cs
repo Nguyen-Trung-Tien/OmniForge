@@ -52,7 +52,7 @@ public sealed class LocalizationServiceTests : IDisposable
         Assert.Equal("Save", locService.GetString(LocalizationKeys.Common_Save));
         Assert.Equal("Cancel", locService.GetString(LocalizationKeys.Common_Cancel));
         Assert.Equal("Settings", locService.GetString(LocalizationKeys.Settings_Title));
-        Assert.Equal("Batch Rename", locService.GetString(LocalizationKeys.Nav_BatchRename));
+        Assert.Equal("Batch Rename", locService.GetString("omniforge.batchrename.Title"));
     }
 
     [Fact]
@@ -67,8 +67,8 @@ public sealed class LocalizationServiceTests : IDisposable
         Assert.Equal("Lưu thay đổi", locService.GetString(LocalizationKeys.Common_Save));
         Assert.Equal("Hủy", locService.GetString(LocalizationKeys.Common_Cancel));
         Assert.Equal("Cài đặt", locService.GetString(LocalizationKeys.Settings_Title));
-        Assert.Equal("Đổi tên hàng loạt", locService.GetString(LocalizationKeys.Nav_BatchRename));
-        Assert.Equal("Vòng quay may mắn", locService.GetString(LocalizationKeys.Nav_LuckyWheel));
+        Assert.Equal("Đổi tên hàng loạt", locService.GetString("omniforge.batchrename.Title"));
+        Assert.Equal("Vòng quay may mắn", locService.GetString("omniforge.luckywheel.Title"));
     }
 
     [Fact]
@@ -131,12 +131,12 @@ public sealed class LocalizationServiceTests : IDisposable
         var locService = new LocalizationService(settingsService);
 
         await locService.SetLanguageAsync(AppLanguage.English);
-        var formattedEn = locService.GetFormattedString(LocalizationKeys.Common_Processing, 42);
-        Assert.Equal("Processing 42 items...", formattedEn);
+        var formattedEn = locService.GetFormattedString(LocalizationKeys.Settings_Updates_ErrorGeneric, "timeout");
+        Assert.Equal("Unable to complete update check: timeout", formattedEn);
 
         await locService.SetLanguageAsync(AppLanguage.Vietnamese);
-        var formattedVi = locService.GetFormattedString(LocalizationKeys.Common_Processing, 42);
-        Assert.Equal("Đang xử lý 42 mục...", formattedVi);
+        var formattedVi = locService.GetFormattedString(LocalizationKeys.Settings_Updates_ErrorGeneric, "timeout");
+        Assert.Equal("Không thể kiểm tra cập nhật: timeout", formattedVi);
     }
 
     [Fact]

@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
-  <data name="Common_Apply" xml:space="preserve">
-    <value>Apply</value>
-  </data>
   <data name="Common_Cancel" xml:space="preserve">
     <value>Cancel</value>
   </data>
@@ -33,15 +30,6 @@
   <data name="Common_SearchPlaceholder" xml:space="preserve">
     <value>Search utilities...</value>
   </data>
-  <data name="Common_Loading" xml:space="preserve">
-    <value>Loading...</value>
-  </data>
-  <data name="Common_Processing" xml:space="preserve">
-    <value>Processing {0} items...</value>
-  </data>
-  <data name="Common_Success" xml:space="preserve">
-    <value>Operation completed successfully.</value>
-  </data>
   <data name="Common_Failed" xml:space="preserve">
     <value>Operation failed.</value>
   </data>
@@ -54,20 +42,11 @@
   <data name="Common_Undo" xml:space="preserve">
     <value>Undo</value>
   </data>
-  <data name="Common_Redo" xml:space="preserve">
-    <value>Redo</value>
-  </data>
   <data name="Common_Version" xml:space="preserve">
     <value>Version</value>
   </data>
   <data name="Nav_AppTitle" xml:space="preserve">
     <value>OmniForge Utility Suite</value>
-  </data>
-  <data name="Nav_Dashboard" xml:space="preserve">
-    <value>Dashboard</value>
-  </data>
-  <data name="Nav_Dashboard_Desc" xml:space="preserve">
-    <value>System overview, active tools catalog, and quick launch shortcuts.</value>
   </data>
   <data name="omniforge.dashboard.Title" xml:space="preserve">
     <value>Dashboard</value>
@@ -75,23 +54,11 @@
   <data name="omniforge.dashboard.Desc" xml:space="preserve">
     <value>System overview and utility quick-launch</value>
   </data>
-  <data name="Nav_BatchRename" xml:space="preserve">
-    <value>Batch Rename</value>
-  </data>
-  <data name="Nav_BatchRename_Desc" xml:space="preserve">
-    <value>High-performance rule-based bulk file and directory renaming engine.</value>
-  </data>
   <data name="omniforge.batchrename.Title" xml:space="preserve">
     <value>Batch Rename</value>
   </data>
   <data name="omniforge.batchrename.Desc" xml:space="preserve">
     <value>Chained transformation rules, live collision detection, and non-blocking batch renaming</value>
-  </data>
-  <data name="Nav_BatchFolder" xml:space="preserve">
-    <value>Folder Creator</value>
-  </data>
-  <data name="Nav_BatchFolder_Desc" xml:space="preserve">
-    <value>Scaffold complex folder hierarchies from templates or custom paths.</value>
   </data>
   <data name="omniforge.batchfolder.Title" xml:space="preserve">
     <value>Folder Creator</value>
@@ -99,29 +66,11 @@
   <data name="omniforge.batchfolder.Desc" xml:space="preserve">
     <value>Scaffold complex folder structures from text paths, templates, or numbered series</value>
   </data>
-  <data name="Nav_Checksum" xml:space="preserve">
-    <value>Checksum &amp; Hasher</value>
-  </data>
-  <data name="Nav_Checksum_Desc" xml:space="preserve">
-    <value>Asynchronous cryptographic hashing (MD5, SHA-1, SHA-256, SHA-512).</value>
-  </data>
   <data name="Checksum.Title" xml:space="preserve">
     <value>Checksum &amp; Hasher</value>
   </data>
   <data name="Checksum.Desc" xml:space="preserve">
     <value>Asynchronous streaming file hash generation and checksum verification</value>
-  </data>
-  <data name="omniforge.checksum.Title" xml:space="preserve">
-    <value>Checksum &amp; Hasher</value>
-  </data>
-  <data name="omniforge.checksum.Desc" xml:space="preserve">
-    <value>Asynchronous streaming file hash generation and checksum verification</value>
-  </data>
-  <data name="Nav_FileTools" xml:space="preserve">
-    <value>File Utilities</value>
-  </data>
-  <data name="Nav_FileTools_Desc" xml:space="preserve">
-    <value>Attribute inspection, timestamp updates, and file management.</value>
   </data>
   <data name="omniforge.filetools.Title" xml:space="preserve">
     <value>File Utilities</value>
@@ -129,29 +78,11 @@
   <data name="omniforge.filetools.Desc" xml:space="preserve">
     <value>Attribute inspection, timestamp updates, and file management.</value>
   </data>
-  <data name="Nav_TextInspector" xml:space="preserve">
-    <value>Text Inspector</value>
-  </data>
-  <data name="Nav_TextInspector_Desc" xml:space="preserve">
-    <value>JSON/XML formatting, validation, diff checking, and Base64 inspection.</value>
-  </data>
   <data name="TextInspector.Title" xml:space="preserve">
     <value>Text Inspector</value>
   </data>
   <data name="TextInspector.Desc" xml:space="preserve">
     <value>Zero-allocation JSON/XML validation, minification, Base64/JWT decoding, and diffing</value>
-  </data>
-  <data name="omniforge.textinspector.Title" xml:space="preserve">
-    <value>Text Inspector</value>
-  </data>
-  <data name="omniforge.textinspector.Desc" xml:space="preserve">
-    <value>Zero-allocation JSON/XML validation, minification, Base64/JWT decoding, and diffing</value>
-  </data>
-  <data name="Nav_LuckyWheel" xml:space="preserve">
-    <value>Lucky Wheel</value>
-  </data>
-  <data name="Nav_LuckyWheel_Desc" xml:space="preserve">
-    <value>Win2D hardware-accelerated random selection decision wheel.</value>
   </data>
   <data name="omniforge.luckywheel.Title" xml:space="preserve">
     <value>Lucky Wheel</value>
@@ -237,12 +168,6 @@
   <data name="Settings_Updates_Channel" xml:space="preserve">
     <value>Update Channel</value>
   </data>
-  <data name="Settings_Updates_Channel_Stable" xml:space="preserve">
-    <value>Stable (Recommended)</value>
-  </data>
-  <data name="Settings_Updates_Channel_Preview" xml:space="preserve">
-    <value>Preview / Beta</value>
-  </data>
   <data name="Settings_Updates_AutoCheck" xml:space="preserve">
     <value>Check for updates automatically on startup</value>
   </data>
@@ -258,17 +183,11 @@
   <data name="Settings_Updates_Download" xml:space="preserve">
     <value>Download Update</value>
   </data>
-  <data name="Settings_Updates_Downloading" xml:space="preserve">
-    <value>Downloading update: {0}% ({1} / {2})</value>
-  </data>
   <data name="Settings_Updates_CancelDownload" xml:space="preserve">
     <value>Cancel Download</value>
   </data>
   <data name="Settings_Updates_DownloadCancelled" xml:space="preserve">
     <value>Update download was cancelled.</value>
-  </data>
-  <data name="Settings_Updates_Verifying" xml:space="preserve">
-    <value>Verifying cryptographic checksum (SHA-256)...</value>
   </data>
   <data name="Settings_Updates_ReadyToInstall" xml:space="preserve">
     <value>Update ready to install</value>
@@ -306,32 +225,8 @@
   <data name="Dashboard_Subtitle" xml:space="preserve">
     <value>Centralized workspace &amp; modular utility hub</value>
   </data>
-  <data name="Dashboard_Status_Title" xml:space="preserve">
-    <value>Modular System Status</value>
-  </data>
-  <data name="Dashboard_Status_Subtitle" xml:space="preserve">
-    <value>Zero-touch auto-discovered IToolModule plugins</value>
-  </data>
-  <data name="Dashboard_Welcome" xml:space="preserve">
-    <value>Welcome to OmniForge Utility Suite</value>
-  </data>
   <data name="Dashboard_RegisteredTools" xml:space="preserve">
     <value>Registered Tools:</value>
-  </data>
-  <data name="Dashboard_Highlights_Title" xml:space="preserve">
-    <value>Foundation Highlights</value>
-  </data>
-  <data name="Dashboard_Highlights_Subtitle" xml:space="preserve">
-    <value>Clean Architecture &amp; Fluent Design System</value>
-  </data>
-  <data name="Dashboard_Highlight1" xml:space="preserve">
-    <value>• Windows App SDK &amp; WinUI 3 with MicaAlt Backdrop</value>
-  </data>
-  <data name="Dashboard_Highlight2" xml:space="preserve">
-    <value>• Shared Controls (ToolHeader, SectionCard, StatusFooter, EmptyState)</value>
-  </data>
-  <data name="Dashboard_Highlight3" xml:space="preserve">
-    <value>• Decoupled DI services (FilePicker, Clipboard, FileSystem, Settings)</value>
   </data>
   <data name="Dashboard_Available_Title" xml:space="preserve">
     <value>Available Utilities</value>
@@ -345,29 +240,14 @@
   <data name="Control_ToolHeader_ConfirmAndExecute" xml:space="preserve">
     <value>Confirm &amp; Execute</value>
   </data>
-  <data name="Control_ToolHeader_Cancel" xml:space="preserve">
-    <value>Cancel</value>
-  </data>
   <data name="Control_ToolHeader_ActionCompleted" xml:space="preserve">
     <value>Action Completed</value>
-  </data>
-  <data name="Control_ToolHeader_ActionConfirmation" xml:space="preserve">
-    <value>Action Confirmation</value>
   </data>
   <data name="Control_StatusFooter_CancelTask" xml:space="preserve">
     <value>Cancel Task</value>
   </data>
   <data name="Control_StatusFooter_CancelTaskToolTip" xml:space="preserve">
     <value>Cancel the currently running task (Esc)</value>
-  </data>
-  <data name="Control_StatusFooter_Ready" xml:space="preserve">
-    <value>Ready.</value>
-  </data>
-  <data name="Control_StatusFooter_Processing" xml:space="preserve">
-    <value>Processing...</value>
-  </data>
-  <data name="Control_EmptyState_NoData" xml:space="preserve">
-    <value>No data available</value>
   </data>
   <data name="LuckyWheel_Title" xml:space="preserve">
     <value>Lucky Wheel</value>
@@ -492,20 +372,8 @@
   <data name="LuckyWheel_SpinBtn" xml:space="preserve">
     <value>SPIN</value>
   </data>
-  <data name="LuckyWheel_StopBtn" xml:space="preserve">
-    <value>STOP</value>
-  </data>
-  <data name="LuckyWheel_Duration" xml:space="preserve">
-    <value>Spin Duration: {0:F1}s</value>
-  </data>
-  <data name="LuckyWheel_Physics" xml:space="preserve">
-    <value>Physics Profile</value>
-  </data>
   <data name="LuckyWheel_Sound" xml:space="preserve">
     <value>Sound Effects</value>
-  </data>
-  <data name="LuckyWheel_Confetti" xml:space="preserve">
-    <value>Celebration Confetti</value>
   </data>
   <data name="LuckyWheel_HistoryBtn" xml:space="preserve">
     <value>History ({0})</value>
@@ -518,9 +386,6 @@
   </data>
   <data name="LuckyWheel_History_CopyAll" xml:space="preserve">
     <value>Copy full history</value>
-  </data>
-  <data name="LuckyWheel_History_Empty" xml:space="preserve">
-    <value>No winning history yet.</value>
   </data>
   <data name="LuckyWheel_Winner_Title" xml:space="preserve">
     <value>WHEEL RESULT</value>
@@ -762,9 +627,6 @@
   <data name="BatchFolder_ImportChooseFile" xml:space="preserve">
     <value>Choose file from computer...</value>
   </data>
-  <data name="BatchFolder_ImportNoFile" xml:space="preserve">
-    <value>No file selected. Supports .xlsx, .csv, .tsv, .txt</value>
-  </data>
   <data name="BatchFolder_ImportPasteTip" xml:space="preserve">
     <value>Enter or paste folder names (one per line, or comma-separated). Slashes ('/') create subfolders.</value>
   </data>
@@ -804,9 +666,6 @@
   <data name="BatchFolder_SeriesGenerate" xml:space="preserve">
     <value>Generate Series Rows</value>
   </data>
-  <data name="BatchFolder_SeriesPreview" xml:space="preserve">
-    <value>Live Preview:</value>
-  </data>
   <data name="BatchFolder_PrefixSuffixTitle" xml:space="preserve">
     <value>Add Prefix / Suffix to All Rows</value>
   </data>
@@ -827,9 +686,6 @@
   </data>
   <data name="BatchFolder_CopyDiagram" xml:space="preserve">
     <value>Copy Diagram</value>
-  </data>
-  <data name="BatchFolder_Copied" xml:space="preserve">
-    <value>Copied!</value>
   </data>
   <data name="Checksum_Title" xml:space="preserve">
     <value>Checksum &amp; Hash Generator</value>
@@ -872,9 +728,6 @@
   </data>
   <data name="FileTools_SendToRename" xml:space="preserve">
     <value>Send to Batch Rename</value>
-  </data>
-  <data name="FileTools_SendToChecksum" xml:space="preserve">
-    <value>Send to Checksum</value>
   </data>
   <data name="Checksum_FileMode" xml:space="preserve">
     <value>File Checksum</value>
@@ -1050,15 +903,6 @@
   <data name="Controls_FilteredEmptyDesc" xml:space="preserve">
     <value>Try adjusting your search query or clearing the active filter.</value>
   </data>
-  <data name="Controls_ConfirmDangerTitle" xml:space="preserve">
-    <value>Confirm Action</value>
-  </data>
-  <data name="Nav_LogsDiagnostics" xml:space="preserve">
-    <value>Logs &amp; Diagnostics</value>
-  </data>
-  <data name="Nav_LogsDiagnostics_Desc" xml:space="preserve">
-    <value>Inspect system logs, correlation IDs, and export diagnostic bundles.</value>
-  </data>
   <data name="Common_UnsavedChanges_Title" xml:space="preserve">
     <value>Unsaved Changes</value>
   </data>
@@ -1179,15 +1023,6 @@
   <data name="BatchRename_Undo" xml:space="preserve">
     <value>Undo</value>
   </data>
-  <data name="BatchRename_CopyPath" xml:space="preserve">
-    <value>Copy Path</value>
-  </data>
-  <data name="BatchRename_OpenLocation" xml:space="preserve">
-    <value>Open File Location</value>
-  </data>
-  <data name="BatchRename_RemoveFile" xml:space="preserve">
-    <value>Remove from List</value>
-  </data>
   <data name="BatchFolder_PresetLabel" xml:space="preserve">
     <value>Presets</value>
   </data>
@@ -1229,9 +1064,6 @@
   </data>
   <data name="Checksum_CopyUpper" xml:space="preserve">
     <value>Copy UPPERCASE</value>
-  </data>
-  <data name="Checksum_HistoryTitle" xml:space="preserve">
-    <value>Recent Verifications</value>
   </data>
   <data name="TextInspector_PresetLabel" xml:space="preserve">
     <value>Presets</value>
@@ -1289,5 +1121,14 @@
   </data>
   <data name="Logs_CopyEntry" xml:space="preserve">
     <value>Copy Log Entry</value>
+  </data>
+  <data name="omniforge.logsdiagnostics.Title" xml:space="preserve">
+    <value>Logs &amp; Diagnostics</value>
+  </data>
+  <data name="Error_VALIDATION_PAYLOAD_TOO_LARGE" xml:space="preserve">
+    <value>Input payload exceeds the maximum allowed size limit.</value>
+  </data>
+  <data name="omniforge.logsdiagnostics.Desc" xml:space="preserve">
+    <value>Inspect structured JSONL logs, correlation IDs, and SQLite backups.</value>
   </data>
 </root>

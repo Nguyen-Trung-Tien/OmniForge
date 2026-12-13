@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using OmniForge.Core.Common;
 using OmniForge.Core.Contracts;
+using OmniForge.Services.Security;
 
 namespace OmniForge.Services;
 
@@ -53,7 +54,7 @@ public sealed class FileSystemService : IFileSystemService
         }
         catch (IOException ex)
         {
-            return Result.Failure<string>(MapIoErrorCode(ex), new Dictionary<string, string> { ["path"] = filePath });
+            return Result.Failure<string>(FileSystemGuard.MapIoErrorCode(ex), new Dictionary<string, string> { ["path"] = filePath });
         }
     }
 
@@ -104,7 +105,7 @@ public sealed class FileSystemService : IFileSystemService
         }
         catch (IOException ex)
         {
-            return Result.Failure(MapIoErrorCode(ex), new Dictionary<string, string> { ["path"] = filePath });
+            return Result.Failure(FileSystemGuard.MapIoErrorCode(ex), new Dictionary<string, string> { ["path"] = filePath });
         }
     }
 
@@ -127,7 +128,7 @@ public sealed class FileSystemService : IFileSystemService
         }
         catch (IOException ex)
         {
-            return Result.Failure<bool>(MapIoErrorCode(ex));
+            return Result.Failure<bool>(FileSystemGuard.MapIoErrorCode(ex));
         }
         catch (Exception)
         {
@@ -154,7 +155,7 @@ public sealed class FileSystemService : IFileSystemService
         }
         catch (IOException ex)
         {
-            return Result.Failure<bool>(MapIoErrorCode(ex));
+            return Result.Failure<bool>(FileSystemGuard.MapIoErrorCode(ex));
         }
         catch (Exception)
         {
@@ -257,17 +258,8 @@ public sealed class FileSystemService : IFileSystemService
         }
         catch (IOException ex)
         {
-            return Result.Failure<long>(MapIoErrorCode(ex), new Dictionary<string, string> { ["path"] = directoryPath });
+            return Result.Failure<long>(FileSystemGuard.MapIoErrorCode(ex), new Dictionary<string, string> { ["path"] = directoryPath });
         }
-    }
-
-    private static string MapIoErrorCode(IOException ex)
-    {
-        const int sharingViolation = unchecked((int)0x80070020);
-        const int lockViolation = unchecked((int)0x80070021);
-        return ex.HResult is sharingViolation or lockViolation
-            ? ErrorCodes.IO_FILE_LOCKED
-            : ErrorCodes.INTERNAL_UNEXPECTED;
     }
 
     public static string NormalizeExtendedPath(string path)

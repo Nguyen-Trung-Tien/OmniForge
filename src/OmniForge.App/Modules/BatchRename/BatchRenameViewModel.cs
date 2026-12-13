@@ -32,7 +32,7 @@ public sealed partial class BatchRenameViewModel : ToolViewModelBase, IDirtyStat
 {
     private const string ModuleKey = "batchrename";
 
-    private readonly IBatchRenameService _renameService;
+    private readonly IBatchRenameEngine _renameEngine;
     private readonly IFileSystemService _fileSystemService;
     private readonly IFilePickerService? _filePickerService;
     private readonly IClipboardService? _clipboardService;
@@ -112,7 +112,7 @@ public sealed partial class BatchRenameViewModel : ToolViewModelBase, IDirtyStat
     public bool HasUnsavedChanges => _hasUnsavedChanges;
 
     public BatchRenameViewModel(
-        IBatchRenameService renameService,
+        IBatchRenameEngine renameEngine,
         IFileSystemService fileSystemService,
         IFilePickerService? filePickerService = null,
         IClipboardService? clipboardService = null,
@@ -126,7 +126,7 @@ public sealed partial class BatchRenameViewModel : ToolViewModelBase, IDirtyStat
         ILocalizationService? localizationService = null,
         INotificationService? notificationService = null)
     {
-        _renameService = renameService ?? throw new ArgumentNullException(nameof(renameService));
+        _renameEngine = renameEngine ?? throw new ArgumentNullException(nameof(renameEngine));
         _fileSystemService = fileSystemService ?? throw new ArgumentNullException(nameof(fileSystemService));
         _filePickerService = filePickerService;
         _clipboardService = clipboardService;
@@ -412,7 +412,7 @@ public sealed partial class BatchRenameViewModel : ToolViewModelBase, IDirtyStat
             return Task.CompletedTask;
         }
 
-        var previewResult = _renameService.BuildPreview(filesSnapshot, activeRules);
+        var previewResult = _renameEngine.BuildPreview(filesSnapshot, activeRules);
 
         if (previewResult.IsSuccess)
         {
@@ -736,7 +736,7 @@ public sealed partial class BatchRenameViewModel : ToolViewModelBase, IDirtyStat
                         ReportProgress(p.Percentage, $"{p.ProcessedItems}/{p.TotalItems}: {p.CurrentItemName}");
                         taskProgress.Report(new TaskProgressReport(string.Empty, ModuleKey, p.Percentage, p.ProcessedItems, p.TotalItems, p.CurrentItemName));
                     });
-                    return await _renameService.ExecuteBatchAsync(snapshot, progress, ct);
+                    return await _renameEngine.ExecuteBatchAsync(snapshot, progress, ct);
                 },
                 cancellationToken: cancellationToken);
             IsBusy = false;
@@ -747,7 +747,7 @@ public sealed partial class BatchRenameViewModel : ToolViewModelBase, IDirtyStat
                 ReportProgress(p.Percentage, $"{p.ProcessedItems}/{p.TotalItems}: {p.CurrentItemName}"));
 
             var unwrapped = await RunSafeAsync(
-                ct => _renameService.ExecuteBatchAsync(snapshot, progress, ct),
+                ct => _renameEngine.ExecuteBatchAsync(snapshot, progress, ct),
                 busyStatus: $"{ChangedFilesCount}...",
                 successStatus: $"{ChangedFilesCount}",
                 cancellationToken: cancellationToken);
@@ -864,7 +864,7 @@ public sealed partial class BatchRenameViewModel : ToolViewModelBase, IDirtyStat
         if (journal is null) return;
 
         var result = await RunSafeAsync(
-            ct => _renameService.UndoBatchAsync(journal, ct),
+            ct => _renameEngine.UndoBatchAsync(journal, ct),
             busyStatus: $"{journal.CompletedOperations.Count}...",
             successStatus: $"{journal.CompletedOperations.Count}",
             cancellationToken: cancellationToken);

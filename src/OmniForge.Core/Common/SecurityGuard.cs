@@ -95,7 +95,7 @@ public static class SecurityGuard
         if (byteCount > maxBytes)
         {
             return Result.Failure(
-                ErrorCodes.VALIDATION_EMPTY_INPUT,
+                ErrorCodes.VALIDATION_PAYLOAD_TOO_LARGE,
                 new Dictionary<string, string>
                 {
                     ["sizeBytes"] = byteCount.ToString(System.Globalization.CultureInfo.InvariantCulture),

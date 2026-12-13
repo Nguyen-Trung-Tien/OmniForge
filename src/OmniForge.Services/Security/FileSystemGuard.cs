@@ -7,7 +7,7 @@ namespace OmniForge.Services.Security;
 /// OS-level filesystem security guardrails for path canonicalization, traversal & symlink escape prevention,
 /// write-permission/disk-space pre-checks, sharing-violation detection, and ReDoS-safe regex execution.
 /// </summary>
-public sealed class FileSystemGuard
+public static class FileSystemGuard
 {
     public static readonly TimeSpan DefaultRegexTimeout = TimeSpan.FromMilliseconds(250);
 

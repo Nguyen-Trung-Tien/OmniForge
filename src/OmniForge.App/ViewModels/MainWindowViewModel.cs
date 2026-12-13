@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using OmniForge.App.Controls.Dialogs;
 using OmniForge.App.Controls.Shared;
 using OmniForge.Core.Common;
 using OmniForge.Core.Contracts;
@@ -219,6 +218,10 @@ public partial class MainWindowViewModel : ObservableObject
         bool isVi = _localizationService.CurrentLanguage == AppLanguage.Vietnamese;
         var items = new List<CommandPaletteItem>();
 
+        var catTool = _localizationService.GetString(LocalizationKeys.Shell_CommandPalette_Category_Tool);
+        var catSystem = _localizationService.GetString(LocalizationKeys.Shell_CommandPalette_Category_System);
+        var catAppearance = _localizationService.GetString(LocalizationKeys.Shell_CommandPalette_Category_Appearance);
+
         foreach (var module in _toolRegistry.Modules.Where(m => m.IsEnabled))
         {
             var navItem = new NavigationItemViewModel(module, _localizationService);
@@ -228,7 +231,7 @@ public partial class MainWindowViewModel : ObservableObject
                 module.Id,
                 navItem.Title,
                 navItem.Description,
-                isVi ? "Công cụ" : "Tool",
+                catTool,
                 module.IconGlyph,
                 () => { _ = NavigateToModuleFromPaletteAsync(targetViewType, targetTitle); }));
         }
@@ -237,7 +240,7 @@ public partial class MainWindowViewModel : ObservableObject
             "action.settings",
             _localizationService.GetString(LocalizationKeys.Nav_Settings),
             isVi ? "Mở cài đặt giao diện, ngôn ngữ và cập nhật" : "Open appearance, language & update settings",
-            isVi ? "Hệ thống" : "System",
+            catSystem,
             "\uE713",
             () => { _ = NavigateSettingsAsync(); }));
 
@@ -245,7 +248,7 @@ public partial class MainWindowViewModel : ObservableObject
             "action.theme.light",
             isVi ? "Giao diện: Sáng (Light)" : "Theme: Light",
             isVi ? "Chuyển sang chế độ nền sáng" : "Switch application theme to Light",
-            isVi ? "Giao diện" : "Theme",
+            catAppearance,
             "\uE706",
             () => _ = _settingsService.SetThemeAsync("Light")));
 
@@ -253,7 +256,7 @@ public partial class MainWindowViewModel : ObservableObject
             "action.theme.dark",
             isVi ? "Giao diện: Tối (Dark)" : "Theme: Dark",
             isVi ? "Chuyển sang chế độ nền tối" : "Switch application theme to Dark",
-            isVi ? "Giao diện" : "Theme",
+            catAppearance,
             "\uE708",
             () => _ = _settingsService.SetThemeAsync("Dark")));
 
@@ -261,7 +264,7 @@ public partial class MainWindowViewModel : ObservableObject
             "action.theme.default",
             isVi ? "Giao diện: Mặc định hệ thống" : "Theme: System Default",
             isVi ? "Tự động theo cài đặt Windows" : "Follow Windows system theme",
-            isVi ? "Giao diện" : "Theme",
+            catAppearance,
             "\uE770",
             () => _ = _settingsService.SetThemeAsync("Default")));
 
@@ -269,7 +272,7 @@ public partial class MainWindowViewModel : ObservableObject
             "action.lang.toggle",
             isVi ? "Ngôn ngữ: Chuyển sang English" : "Language: Switch to Tiếng Việt",
             isVi ? "Đổi ngôn ngữ hiển thị toàn ứng dụng" : "Switch application display language",
-            isVi ? "Ngôn ngữ" : "Language",
+            catAppearance,
             "\uE774",
             () => _ = _localizationService.SetLanguageAsync(isVi ? AppLanguage.English : AppLanguage.Vietnamese)));
 

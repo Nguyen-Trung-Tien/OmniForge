@@ -6,7 +6,7 @@
 
 ### *Modular, High-Performance Windows 11 Utility Suite & Developer Toolset*
 
-[![.NET 9](https://img.shields.io/badge/.NET-9.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![.NET 10 LTS](https://img.shields.io/badge/.NET-10.0%20LTS-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![Windows App SDK](https://img.shields.io/badge/Windows%20App%20SDK-1.6%20(WinUI%203)-0078D4?style=for-the-badge&logo=windows&logoColor=white)](https://learn.microsoft.com/en-us/windows/apps/windows-app-sdk/)
 [![Language: C# 13](https://img.shields.io/badge/C%23-13.0-239120?style=for-the-badge&logo=csharp&logoColor=white)](https://learn.microsoft.com/en-us/dotnet/csharp/)
 [![Design: Fluent MicaAlt](https://img.shields.io/badge/Design-Fluent%20MicaAlt-0078D4?style=for-the-badge)](https://learn.microsoft.com/en-us/windows/apps/design/style/mica)
@@ -37,14 +37,14 @@
 
 ## 🌟 Executive Overview
 
-**OmniForge** is a modular, high-performance desktop utility suite engineered for Windows 11 and modern Windows 10 (1809+). Built from the ground up with **.NET 9**, **WinUI 3 (Windows App SDK 1.6)**, and **Modular Clean Architecture**, OmniForge consolidates disparate, bloated single-purpose developer utilities into an integrated, ultra-responsive workstation experience.
+**OmniForge** is a modular, high-performance desktop utility suite engineered for Windows 11 and modern Windows 10 (1809+). Built from the ground up with **.NET 10 LTS**, **WinUI 3 (Windows App SDK)**, and **Modular Clean Architecture**, OmniForge consolidates disparate, bloated single-purpose developer utilities into an integrated, ultra-responsive workstation experience.
 
 OmniForge brings together **17 specialized AI Agent skills**, compile-time MVVM source generation, zero-allocation cryptographic streams, hardware-accelerated Win2D canvas rendering, and a self-contained Inno Setup packaging pipeline.
 
 ```
                       ┌───────────────────────────────────────┐
                       │        OmniForge WinUI 3 Shell        │
-                      │  (MicaAlt Backdrop · Waffle Launcher) │
+                      │  (MicaAlt Backdrop · Ctrl+K Palette)  │
                       └──────────────────┬────────────────────┘
                                          │
      ┌──────────────────┬────────────────┼─────────────────┬──────────────────┐
@@ -122,7 +122,7 @@ OmniForge/
 │   ├── ARCHITECTURE.md                     # Deep architectural specifications
 │   └── ROADMAP.md                          # 5-phase milestone breakdown
 ├── installer/                              # Production installer automation
-│   └── OmniForge.iss                       # Inno Setup 6 compiler configuration
+│   └── OmniForge.iss                       # Inno Setup 7 compiler configuration
 ├── release/                                # Unified distribution directory
 │   ├── publish/win-x64/                    # Published self-contained binaries
 │   ├── installer/                          # Windows Setup executable (OmniForge-Setup-v*.exe)

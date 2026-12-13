@@ -511,8 +511,8 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
                 CurrentUpdateState = UpdateState.Error;
                 string errorMsg = result.Error.Code switch
                 {
-                    "Update.NetworkError" => _localizationService.GetString(LocalizationKeys.Settings_Updates_ErrorNetwork),
-                    "Update.NotFound" => _localizationService.GetString(LocalizationKeys.Settings_Updates_ErrorNotFound),
+                    ErrorCodes.UPDATE_NETWORK_ERROR => _localizationService.GetString(LocalizationKeys.Settings_Updates_ErrorNetwork),
+                    ErrorCodes.UPDATE_INVALID_MANIFEST => _localizationService.GetString(LocalizationKeys.Settings_Updates_ErrorNotFound),
                     _ => _localizationService.GetFormattedString(LocalizationKeys.Settings_Updates_ErrorGeneric, result.Error.Message)
                 };
                 SetUpdateErrorWithAutoDismiss(errorMsg);
@@ -628,12 +628,12 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
 
             if (!result.IsSuccess)
             {
-                if (result.Error.Code == "Common.Cancelled")
+                if (result.Error.Code == ErrorCodes.INTERNAL_CANCELLED)
                 {
                     CurrentUpdateState = UpdateState.UpdateAvailable;
                     StatusNotice = _localizationService.GetString(LocalizationKeys.Settings_Updates_DownloadCancelled);
                 }
-                else if (result.Error.Code == "Security.HashMismatch")
+                else if (result.Error.Code == ErrorCodes.UPDATE_HASH_MISMATCH)
                 {
                     CurrentUpdateState = UpdateState.Error;
                     UpdateErrorMessage = _localizationService.GetString(LocalizationKeys.Settings_Updates_ErrorHashMismatch);

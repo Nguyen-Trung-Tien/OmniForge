@@ -39,7 +39,6 @@ public sealed partial class ChecksumViewModel : ToolViewModelBase, IDisposable
 {
     private const string ModuleKey = "checksum";
 
-    private readonly IChecksumService _checksumService;
     private readonly IFilePickerService? _filePickerService;
     private readonly IClipboardService? _clipboardService;
     private readonly IWorkspaceHandoffService? _handoffService;
@@ -135,7 +134,6 @@ public sealed partial class ChecksumViewModel : ToolViewModelBase, IDisposable
         : (!string.IsNullOrEmpty(InputText) && IsNotBusy);
 
     public ChecksumViewModel(
-        IChecksumService checksumService,
         IFilePickerService? filePickerService = null,
         IClipboardService? clipboardService = null,
         IWorkspaceHandoffService? handoffService = null,
@@ -146,7 +144,6 @@ public sealed partial class ChecksumViewModel : ToolViewModelBase, IDisposable
         ILocalizationService? localizationService = null,
         INotificationService? notificationService = null)
     {
-        _checksumService = checksumService ?? throw new ArgumentNullException(nameof(checksumService));
         _filePickerService = filePickerService;
         _clipboardService = clipboardService;
         _handoffService = handoffService;
@@ -254,7 +251,7 @@ public sealed partial class ChecksumViewModel : ToolViewModelBase, IDisposable
                     foreach (var algo in algos)
                     {
                         ct.ThrowIfCancellationRequested();
-                        var r = _checksumService.ComputeTextHash(text, algo);
+                        var r = StreamHashEngine.ComputeTextHash(text, algo);
                         if (r.IsFailure) return Result.Failure<List<FileHashResult>>(r.Error);
                         items.Add(r.Value);
                     }
@@ -311,7 +308,7 @@ public sealed partial class ChecksumViewModel : ToolViewModelBase, IDisposable
                             ReportProgress(overall, $"{algo} ({p:F0}%)");
                             taskProgress.Report(new TaskProgressReport(string.Empty, ModuleKey, overall, idx, algos.Count, algo.ToString()));
                         });
-                        var r = await _checksumService.ComputeFileHashAsync(pathValidation.Value, algo, progress, ct);
+                        var r = await StreamHashEngine.ComputeFileHashAsync(pathValidation.Value, algo, progress, ct);
                         if (r.IsFailure) return Result.Failure<List<FileHashResult>>(r.Error);
                         list.Add(r.Value);
                     }
@@ -330,7 +327,7 @@ public sealed partial class ChecksumViewModel : ToolViewModelBase, IDisposable
                     {
                         var algo = algos[i];
                         var progress = new Progress<double>(p => ReportProgress((int)p, $"{algo} ({p:F0}%)"));
-                        var r = await _checksumService.ComputeFileHashAsync(pathValidation.Value, algo, progress, ct);
+                        var r = await StreamHashEngine.ComputeFileHashAsync(pathValidation.Value, algo, progress, ct);
                         if (r.IsFailure) return Result.Failure<List<FileHashResult>>(r.Error);
                         list.Add(r.Value);
                     }
@@ -463,7 +460,7 @@ public sealed partial class ChecksumViewModel : ToolViewModelBase, IDisposable
             return;
         }
 
-        var comparison = _checksumService.CompareHashes(ComputedHash, ExpectedHash);
+        var comparison = StreamHashEngine.CompareHashes(ComputedHash, ExpectedHash);
         IsHashMatch = comparison.IsMatch;
         ComparisonStatusText = comparison.Details;
     }

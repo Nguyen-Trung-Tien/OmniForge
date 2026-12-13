@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using OmniForge.Core.Contracts;
+using OmniForge.Modules.BatchOps;
 using OmniForge.Services.Lifecycle;
 using OmniForge.Services.Localization;
 using OmniForge.Services.Logging;
@@ -29,7 +30,6 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ISingleInstanceService, SingleInstanceService>();
         services.AddSingleton<IBackgroundTaskRunner, BackgroundTaskRunner>();
         services.AddSingleton<ISecretStore, DpapiSecretStore>();
-        services.AddSingleton<FileSystemGuard>();
 
         services.AddSingleton<SqliteConnectionFactory>();
         services.AddSingleton<SqliteMigrationRunner>();
@@ -41,12 +41,12 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IAuditLogRepository, SqliteAuditLogRepository>();
 
         services.AddSingleton<IToolRegistryService, ToolRegistryService>();
+        services.AddSingleton<IBatchRenameEngine, BatchRenameEngine>();
         services.AddSingleton<IFileSystemService, FileSystemService>();
         services.AddSingleton<IWorkspaceHandoffService, WorkspaceHandoffService>();
         services.AddSingleton<ILocalSettingsService, LocalSettingsService>();
         services.AddSingleton<SettingsService>();
         services.AddSingleton<ISettingsService>(sp => sp.GetRequiredService<SettingsService>());
-        services.AddSingleton<IAppSettingsService>(sp => sp.GetRequiredService<SettingsService>());
 
         services.AddSingleton<LocalizationService>();
         services.AddSingleton<ILocalizationService>(sp => sp.GetRequiredService<LocalizationService>());

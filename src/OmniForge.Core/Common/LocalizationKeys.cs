@@ -6,7 +6,6 @@ namespace OmniForge.Core.Common;
 public static class LocalizationKeys
 {
     // Common Actions
-    public const string Common_Apply = "Common_Apply";
     public const string Common_Cancel = "Common_Cancel";
     public const string Common_Confirm = "Common_Confirm";
     public const string Common_Save = "Common_Save";
@@ -17,32 +16,14 @@ public static class LocalizationKeys
     public const string Common_Delete = "Common_Delete";
     public const string Common_Refresh = "Common_Refresh";
     public const string Common_SearchPlaceholder = "Common_SearchPlaceholder";
-    public const string Common_Loading = "Common_Loading";
-    public const string Common_Processing = "Common_Processing";
-    public const string Common_Success = "Common_Success";
     public const string Common_Failed = "Common_Failed";
     public const string Common_Error = "Common_Error";
     public const string Common_Dismiss = "Common_Dismiss";
     public const string Common_Undo = "Common_Undo";
-    public const string Common_Redo = "Common_Redo";
     public const string Common_Version = "Common_Version";
 
     // Navigation & Shell
     public const string Nav_AppTitle = "Nav_AppTitle";
-    public const string Nav_Dashboard = "Nav_Dashboard";
-    public const string Nav_Dashboard_Desc = "Nav_Dashboard_Desc";
-    public const string Nav_BatchRename = "Nav_BatchRename";
-    public const string Nav_BatchRename_Desc = "Nav_BatchRename_Desc";
-    public const string Nav_BatchFolder = "Nav_BatchFolder";
-    public const string Nav_BatchFolder_Desc = "Nav_BatchFolder_Desc";
-    public const string Nav_Checksum = "Nav_Checksum";
-    public const string Nav_Checksum_Desc = "Nav_Checksum_Desc";
-    public const string Nav_FileTools = "Nav_FileTools";
-    public const string Nav_FileTools_Desc = "Nav_FileTools_Desc";
-    public const string Nav_TextInspector = "Nav_TextInspector";
-    public const string Nav_TextInspector_Desc = "Nav_TextInspector_Desc";
-    public const string Nav_LuckyWheel = "Nav_LuckyWheel";
-    public const string Nav_LuckyWheel_Desc = "Nav_LuckyWheel_Desc";
     public const string Nav_Settings = "Nav_Settings";
 
     // Settings Page
@@ -66,15 +47,7 @@ public static class LocalizationKeys
     // Dashboard Page
     public const string Dashboard_Title = "Dashboard_Title";
     public const string Dashboard_Subtitle = "Dashboard_Subtitle";
-    public const string Dashboard_Status_Title = "Dashboard_Status_Title";
-    public const string Dashboard_Status_Subtitle = "Dashboard_Status_Subtitle";
-    public const string Dashboard_Welcome = "Dashboard_Welcome";
     public const string Dashboard_RegisteredTools = "Dashboard_RegisteredTools";
-    public const string Dashboard_Highlights_Title = "Dashboard_Highlights_Title";
-    public const string Dashboard_Highlights_Subtitle = "Dashboard_Highlights_Subtitle";
-    public const string Dashboard_Highlight1 = "Dashboard_Highlight1";
-    public const string Dashboard_Highlight2 = "Dashboard_Highlight2";
-    public const string Dashboard_Highlight3 = "Dashboard_Highlight3";
     public const string Dashboard_Available_Title = "Dashboard_Available_Title";
     public const string Dashboard_Available_Subtitle = "Dashboard_Available_Subtitle";
     public const string Dashboard_Launch = "Dashboard_Launch";
@@ -100,14 +73,9 @@ public static class LocalizationKeys
 
     // Shared Controls
     public const string Control_ToolHeader_ConfirmAndExecute = "Control_ToolHeader_ConfirmAndExecute";
-    public const string Control_ToolHeader_Cancel = "Control_ToolHeader_Cancel";
     public const string Control_ToolHeader_ActionCompleted = "Control_ToolHeader_ActionCompleted";
-    public const string Control_ToolHeader_ActionConfirmation = "Control_ToolHeader_ActionConfirmation";
     public const string Control_StatusFooter_CancelTask = "Control_StatusFooter_CancelTask";
     public const string Control_StatusFooter_CancelTaskToolTip = "Control_StatusFooter_CancelTaskToolTip";
-    public const string Control_StatusFooter_Ready = "Control_StatusFooter_Ready";
-    public const string Control_StatusFooter_Processing = "Control_StatusFooter_Processing";
-    public const string Control_EmptyState_NoData = "Control_EmptyState_NoData";
 
     // Lucky Wheel Module
     public const string LuckyWheel_Title = "LuckyWheel_Title";
@@ -157,17 +125,12 @@ public static class LocalizationKeys
     public const string LuckyWheel_Empty_Subtitle = "LuckyWheel_Empty_Subtitle";
 
     public const string LuckyWheel_SpinBtn = "LuckyWheel_SpinBtn";
-    public const string LuckyWheel_StopBtn = "LuckyWheel_StopBtn";
-    public const string LuckyWheel_Duration = "LuckyWheel_Duration";
-    public const string LuckyWheel_Physics = "LuckyWheel_Physics";
     public const string LuckyWheel_Sound = "LuckyWheel_Sound";
-    public const string LuckyWheel_Confetti = "LuckyWheel_Confetti";
     public const string LuckyWheel_HistoryBtn = "LuckyWheel_HistoryBtn";
 
     public const string LuckyWheel_History_Title = "LuckyWheel_History_Title";
     public const string LuckyWheel_History_Clear = "LuckyWheel_History_Clear";
     public const string LuckyWheel_History_CopyAll = "LuckyWheel_History_CopyAll";
-    public const string LuckyWheel_History_Empty = "LuckyWheel_History_Empty";
 
     public const string LuckyWheel_Winner_Title = "LuckyWheel_Winner_Title";
     public const string LuckyWheel_Winner_SpinAgain = "LuckyWheel_Winner_SpinAgain";
@@ -252,7 +215,6 @@ public static class LocalizationKeys
     public const string BatchFolder_ImportTabFile = "BatchFolder_ImportTabFile";
     public const string BatchFolder_ImportTabPaste = "BatchFolder_ImportTabPaste";
     public const string BatchFolder_ImportChooseFile = "BatchFolder_ImportChooseFile";
-    public const string BatchFolder_ImportNoFile = "BatchFolder_ImportNoFile";
     public const string BatchFolder_ImportPasteTip = "BatchFolder_ImportPasteTip";
     public const string BatchFolder_ImportOptionMode = "BatchFolder_ImportOptionMode";
     public const string BatchFolder_ImportReplace = "BatchFolder_ImportReplace";
@@ -266,7 +228,6 @@ public static class LocalizationKeys
     public const string BatchFolder_SeriesCount = "BatchFolder_SeriesCount";
     public const string BatchFolder_SeriesAppend = "BatchFolder_SeriesAppend";
     public const string BatchFolder_SeriesGenerate = "BatchFolder_SeriesGenerate";
-    public const string BatchFolder_SeriesPreview = "BatchFolder_SeriesPreview";
     public const string BatchFolder_PrefixSuffixTitle = "BatchFolder_PrefixSuffixTitle";
     public const string BatchFolder_PrefixLabel = "BatchFolder_PrefixLabel";
     public const string BatchFolder_SuffixLabel = "BatchFolder_SuffixLabel";
@@ -274,7 +235,6 @@ public static class LocalizationKeys
     public const string BatchFolder_ViewVisualTree = "BatchFolder_ViewVisualTree";
     public const string BatchFolder_ViewTextTree = "BatchFolder_ViewTextTree";
     public const string BatchFolder_CopyDiagram = "BatchFolder_CopyDiagram";
-    public const string BatchFolder_Copied = "BatchFolder_Copied";
     public const string Checksum_Title = "Checksum_Title";
     public const string Checksum_Subtitle = "Checksum_Subtitle";
     public const string FileTools_Title = "FileTools_Title";
@@ -292,17 +252,13 @@ public static class LocalizationKeys
     public const string Settings_Updates_Available = "Settings_Updates_Available";
     public const string Settings_Updates_AvailableDesc = "Settings_Updates_AvailableDesc";
     public const string Settings_Updates_Channel = "Settings_Updates_Channel";
-    public const string Settings_Updates_Channel_Stable = "Settings_Updates_Channel_Stable";
-    public const string Settings_Updates_Channel_Preview = "Settings_Updates_Channel_Preview";
     public const string Settings_Updates_AutoCheck = "Settings_Updates_AutoCheck";
     public const string Settings_Updates_AutoCheckDesc = "Settings_Updates_AutoCheckDesc";
     public const string Settings_Updates_LastChecked = "Settings_Updates_LastChecked";
     public const string Settings_Updates_LastCheckedNever = "Settings_Updates_LastCheckedNever";
     public const string Settings_Updates_Download = "Settings_Updates_Download";
-    public const string Settings_Updates_Downloading = "Settings_Updates_Downloading";
     public const string Settings_Updates_CancelDownload = "Settings_Updates_CancelDownload";
     public const string Settings_Updates_DownloadCancelled = "Settings_Updates_DownloadCancelled";
-    public const string Settings_Updates_Verifying = "Settings_Updates_Verifying";
     public const string Settings_Updates_ReadyToInstall = "Settings_Updates_ReadyToInstall";
     public const string Settings_Updates_ReadyToInstallDesc = "Settings_Updates_ReadyToInstallDesc";
     public const string Settings_Updates_InstallAndRestart = "Settings_Updates_InstallAndRestart";
@@ -323,7 +279,6 @@ public static class LocalizationKeys
     public const string FileTools_FindDuplicates = "FileTools_FindDuplicates";
     public const string FileTools_DeleteSelected = "FileTools_DeleteSelected";
     public const string FileTools_SendToRename = "FileTools_SendToRename";
-    public const string FileTools_SendToChecksum = "FileTools_SendToChecksum";
 
     // Checksum
     public const string Checksum_FileMode = "Checksum_FileMode";
@@ -359,9 +314,6 @@ public static class LocalizationKeys
     public const string BatchRename_FilterPlaceholder = "BatchRename_FilterPlaceholder";
     public const string BatchRename_OnlyChanged = "BatchRename_OnlyChanged";
     public const string BatchRename_Undo = "BatchRename_Undo";
-    public const string BatchRename_CopyPath = "BatchRename_CopyPath";
-    public const string BatchRename_OpenLocation = "BatchRename_OpenLocation";
-    public const string BatchRename_RemoveFile = "BatchRename_RemoveFile";
     public const string BatchFolder_PresetLabel = "BatchFolder_PresetLabel";
     public const string BatchFolder_SavePreset = "BatchFolder_SavePreset";
     public const string BatchFolder_DeletePreset = "BatchFolder_DeletePreset";
@@ -376,7 +328,6 @@ public static class LocalizationKeys
     public const string Checksum_EmptyTitle = "Checksum_EmptyTitle";
     public const string Checksum_EmptyDesc = "Checksum_EmptyDesc";
     public const string Checksum_CopyUpper = "Checksum_CopyUpper";
-    public const string Checksum_HistoryTitle = "Checksum_HistoryTitle";
     public const string TextInspector_PresetLabel = "TextInspector_PresetLabel";
     public const string TextInspector_SavePreset = "TextInspector_SavePreset";
     public const string TextInspector_DeletePreset = "TextInspector_DeletePreset";
@@ -416,9 +367,6 @@ public static class LocalizationKeys
     public const string Controls_CorrelationIdLabel = "Controls_CorrelationIdLabel";
     public const string Controls_FilteredEmptyTitle = "Controls_FilteredEmptyTitle";
     public const string Controls_FilteredEmptyDesc = "Controls_FilteredEmptyDesc";
-    public const string Controls_ConfirmDangerTitle = "Controls_ConfirmDangerTitle";
-    public const string Nav_LogsDiagnostics = "Nav_LogsDiagnostics";
-    public const string Nav_LogsDiagnostics_Desc = "Nav_LogsDiagnostics_Desc";
     public const string Common_UnsavedChanges_Title = "Common_UnsavedChanges_Title";
     public const string Common_UnsavedChanges_Message = "Common_UnsavedChanges_Message";
     public const string Common_DiscardChanges = "Common_DiscardChanges";

@@ -5,7 +5,6 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:controls="using:OmniForge.App.Controls"
     xmlns:primitives="using:OmniForge.App.Controls.Primitives"
     xmlns:shared="using:OmniForge.App.Controls.Shared"
     xmlns:local="using:OmniForge.App.Modules.BatchRename"
@@ -273,11 +272,11 @@
 
                     <!-- Scrollable Rules List -->
                     <Grid Grid.Row="2">
-                        <controls:EmptyStateControl
+                        <shared:EmptyState
                             IconGlyph="&#xE8D3;"
                             Title="No active rules"
-                            Subtitle="Click '+ Prefix', '+ Replace', '+ Case', or '+ Number' above to build your rename pipeline."
-                            IsEmpty="{x:Bind ViewModel.HasNoRules, Mode=OneWay}" />
+                            Description="Click '+ Prefix', '+ Replace', '+ Case', or '+ Number' above to build your rename pipeline."
+                            Visibility="{x:Bind ViewModel.HasNoRules, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
                         <ScrollViewer VerticalScrollBarVisibility="Auto"
                                       Visibility="{x:Bind ViewModel.HasRules, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">

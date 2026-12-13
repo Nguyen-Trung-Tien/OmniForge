@@ -1,5 +1,6 @@
 using OmniForge.Core.Common;
 using OmniForge.Core.Modules.LuckyWheel;
+using OmniForge.Services.Security;
 
 namespace OmniForge.App.Modules.LuckyWheel;
 
@@ -39,25 +40,27 @@ public sealed class LuckyWheelService : ILuckyWheelService
 
     public async Task<Result<IReadOnlyList<WheelItem>>> ImportFromFileAsync(string filePath, CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(filePath))
+        var pathCheck = FileSystemGuard.ValidatePath(filePath);
+        if (!pathCheck.IsSuccess)
         {
-            return Result.Failure<IReadOnlyList<WheelItem>>("LuckyWheel.InvalidPath", "Đường dẫn file không được để trống.");
+            return Result.Failure<IReadOnlyList<WheelItem>>(pathCheck.Error);
         }
 
-        if (!File.Exists(filePath))
+        var safePath = pathCheck.Value;
+        if (!File.Exists(safePath))
         {
-            return Result.Failure<IReadOnlyList<WheelItem>>("LuckyWheel.FileNotFound", $"Không tìm thấy file: {filePath}");
+            return Result.Failure<IReadOnlyList<WheelItem>>(ErrorCodes.IO_FILE_NOT_FOUND, new Dictionary<string, string> { ["path"] = safePath });
         }
 
-        string ext = Path.GetExtension(filePath).ToLowerInvariant();
+        string ext = Path.GetExtension(safePath).ToLowerInvariant();
         if (ext == ".xlsx")
         {
-            await using var stream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true);
+            await using var stream = new FileStream(safePath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, useAsync: true);
             return await LuckyWheelCatalog.ParseFromExcelStreamAsync(stream, cancellationToken);
         }
 
         // Plain text formats: .csv, .tsv, .txt
-        string text = await File.ReadAllTextAsync(filePath, cancellationToken);
+        string text = await File.ReadAllTextAsync(safePath, cancellationToken);
         return LuckyWheelCatalog.ParseItemsFromText(text);
     }
 

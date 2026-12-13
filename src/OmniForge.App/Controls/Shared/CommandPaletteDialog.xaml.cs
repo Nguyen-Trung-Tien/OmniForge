@@ -7,6 +7,14 @@ using Windows.System;
 
 namespace OmniForge.App.Controls.Shared;
 
+public sealed record CommandPaletteItem(
+    string Id,
+    string Title,
+    string Subtitle,
+    string CategoryBadge,
+    string IconGlyph,
+    Action Execute);
+
 /// <summary>
 /// Global Command Palette (Ctrl+K) control with instant filtering, keyboard navigation,
 /// and 100% Fluent System Icons.

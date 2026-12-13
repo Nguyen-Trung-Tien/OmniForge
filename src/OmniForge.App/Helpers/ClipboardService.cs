@@ -13,7 +13,7 @@ public sealed class ClipboardService : IClipboardService
     {
         if (string.IsNullOrEmpty(text))
         {
-            return Result.Failure("Clipboard.Empty", "Cannot copy empty text to clipboard.");
+            return Result.Failure(ErrorCodes.VALIDATION_EMPTY_INPUT);
         }
 
         try
@@ -29,7 +29,7 @@ public sealed class ClipboardService : IClipboardService
         }
         catch (Exception ex)
         {
-            return Result.Failure("Clipboard.CopyFailed", ex.Message);
+            return Result.Failure(ErrorCodes.INTERNAL_UNEXPECTED, new Dictionary<string, string> { ["exceptionType"] = ex.GetType().Name });
         }
     }
 
@@ -40,7 +40,7 @@ public sealed class ClipboardService : IClipboardService
             var content = Clipboard.GetContent();
             if (!content.Contains(StandardDataFormats.Text))
             {
-                return Result.Failure<string>("Clipboard.NoText", "Clipboard does not contain plain text.");
+                return Result.Failure<string>(ErrorCodes.VALIDATION_EMPTY_INPUT);
             }
 
             var text = await content.GetTextAsync().AsTask(cancellationToken);
@@ -52,7 +52,7 @@ public sealed class ClipboardService : IClipboardService
         }
         catch (Exception ex)
         {
-            return Result.Failure<string>("Clipboard.ReadFailed", ex.Message);
+            return Result.Failure<string>(ErrorCodes.INTERNAL_UNEXPECTED, new Dictionary<string, string> { ["exceptionType"] = ex.GetType().Name });
         }
     }
 }

@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:controls="using:OmniForge.App.Controls"
+    xmlns:shared="using:OmniForge.App.Controls.Shared"
     xmlns:local="using:OmniForge.App.Modules.FileTools"
     xmlns:analysis="using:OmniForge.Core.Modules.FileAnalysis"
     mc:Ignorable="d">
@@ -42,12 +42,13 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <controls:ToolHeaderControl
+        <shared:PageHeader
             Grid.Row="0"
+            IconGlyph="&#xE8B7;"
             Title="{Binding Source={StaticResource Loc}, Path=[FileTools_Title]}"
             Subtitle="{Binding Source={StaticResource Loc}, Path=[FileTools_Subtitle]}"
-            HasError="{x:Bind ViewModel.HasError, Mode=TwoWay}"
-            ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=TwoWay}" />
+            HasError="{x:Bind ViewModel.HasError, Mode=OneWay}"
+            ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}" />
 
         <!-- Target Directory, Filter & Mode Bar -->
         <Border Grid.Row="1" Style="{StaticResource FluentCardBorderStyle}" Padding="16,12">
@@ -187,11 +188,11 @@
             <Grid>
                 <!-- TAB 0: File Explorer -->
                 <Grid Visibility="{x:Bind ViewModel.IsExplorerTab, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <controls:EmptyStateControl
+                    <shared:EmptyState
                         IconGlyph="&#xE8B7;"
                         Title="No files to display"
-                        Subtitle="Click 'Scan Files' or 'Browse...' above to inspect directory contents."
-                        IsEmpty="{x:Bind ViewModel.IsEmpty, Mode=OneWay}" />
+                        Description="Click 'Scan Files' or 'Browse...' above to inspect directory contents."
+                        Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
                     <Grid Visibility="{x:Bind ViewModel.HasFiles, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                         <Grid.RowDefinitions>
@@ -388,12 +389,12 @@
                         </Button>
                     </Grid>
 
-                    <controls:EmptyStateControl
+                    <shared:EmptyState
                         Grid.Row="1"
                         IconGlyph="&#xE8C8;"
                         Title="No duplicates listed"
-                        Subtitle="Click 'Scan Duplicates' to compare file sizes and SHA-256 digests."
-                        IsEmpty="{x:Bind ViewModel.HasNoDuplicates, Mode=OneWay}" />
+                        Description="Click 'Scan Duplicates' to compare file sizes and SHA-256 digests."
+                        Visibility="{x:Bind ViewModel.HasNoDuplicates, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
                     <ListView Grid.Row="1"
                               ItemsSource="{x:Bind ViewModel.DuplicateEntries, Mode=OneWay}"
@@ -426,14 +427,13 @@
             </Grid>
         </Border>
 
-        <!-- Bottom Status Footer -->
-        <controls:StatusFooterControl
+        <!-- Bottom Progress Banner -->
+        <shared:ProgressBanner
             Grid.Row="3"
-            IsBusy="{x:Bind ViewModel.IsBusy, Mode=OneWay}"
+            StatusText="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+            ProgressValue="{x:Bind ViewModel.ProgressPercent, Mode=OneWay}"
             IsIndeterminate="{x:Bind ViewModel.IsIndeterminate, Mode=OneWay}"
-            ProgressPercent="{x:Bind ViewModel.ProgressPercent, Mode=OneWay}"
-            StatusMessage="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-            DurationText="{x:Bind ViewModel.LastDurationText, Mode=OneWay}"
-            CancelCommand="{x:Bind ViewModel.CancelCurrentOperationCommand}" />
+            CancelCommand="{x:Bind ViewModel.CancelCurrentOperationCommand}"
+            Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
     </Grid>
 </Page>

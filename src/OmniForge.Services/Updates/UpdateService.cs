@@ -32,7 +32,6 @@ public sealed class UpdateService : IUpdateService
     private readonly IBackgroundTaskRunner? _backgroundTaskRunner;
     private readonly IStorageLifecycleService? _storageLifecycleService;
     private readonly ISingleInstanceService? _singleInstanceService;
-    private readonly FileSystemGuard _fileSystemGuard;
     private readonly Func<ProcessStartInfo, bool> _processStarter;
     private readonly HttpClient _httpClient;
     private readonly ILogger<UpdateService> _logger;
@@ -54,7 +53,6 @@ public sealed class UpdateService : IUpdateService
         IBackgroundTaskRunner? backgroundTaskRunner = null,
         IStorageLifecycleService? storageLifecycleService = null,
         ISingleInstanceService? singleInstanceService = null,
-        FileSystemGuard? fileSystemGuard = null,
         Func<ProcessStartInfo, bool>? processStarter = null)
     {
         _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
@@ -62,7 +60,6 @@ public sealed class UpdateService : IUpdateService
         _backgroundTaskRunner = backgroundTaskRunner;
         _storageLifecycleService = storageLifecycleService;
         _singleInstanceService = singleInstanceService;
-        _fileSystemGuard = fileSystemGuard ?? new FileSystemGuard();
         _processStarter = processStarter ?? DefaultStartProcess;
         _logger = logger ?? NullLogger<UpdateService>.Instance;
         CurrentAppVersion = string.IsNullOrWhiteSpace(currentVersion) ? DefaultCurrentVersion : currentVersion;
@@ -642,12 +639,9 @@ public sealed class UpdateService : IUpdateService
         }
     }
 
-    public Task<Result> LaunchInstallerAsync(string installerPath, CancellationToken cancellationToken = default) =>
-        LaunchInstallerAsync(installerPath, forceCancelActiveJobs: false, cancellationToken);
-
     public async Task<Result> LaunchInstallerAsync(
         string installerPath,
-        bool forceCancelActiveJobs,
+        bool forceCancelActiveJobs = false,
         CancellationToken cancellationToken = default)
     {
         try

@@ -2,7 +2,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using OmniForge.App.Modules.Checksum;
+using OmniForge.App.ViewModels;
 using OmniForge.Core.Common;
 using OmniForge.Core.Contracts;
 using OmniForge.Core.Models;
@@ -15,11 +15,9 @@ public sealed partial class DashboardToolItemViewModel : ObservableObject
     private readonly ILocalizationService? _loc;
     public IToolModule Module { get; }
 
-    public string DisplayName =>
-        _loc?.GetString($"{Module.Id}.Title") is { Length: > 0 } loc && !loc.StartsWith('[') ? loc : Module.DisplayName;
+    public string DisplayName => NavigationItemViewModel.ResolveTitle(Module, _loc);
 
-    public string Description =>
-        _loc?.GetString($"{Module.Id}.Desc") is { Length: > 0 } loc && !loc.StartsWith('[') ? loc : Module.Description;
+    public string Description => NavigationItemViewModel.ResolveDescription(Module, _loc);
 
     public string Category => Module.Category;
     public string IconGlyph => Module.IconGlyph;
@@ -66,7 +64,6 @@ public partial class DashboardViewModel : ToolViewModelBase, IDisposable
     private readonly IDispatcherService _dispatcherService;
     private readonly ITaskHistoryRepository? _taskHistoryRepository;
     private readonly IBackgroundTaskRunner? _backgroundTaskRunner;
-    private readonly IChecksumService? _checksumService;
     private readonly IFileSystemService? _fileSystemService;
     private readonly IFilePickerService? _filePickerService;
     private readonly IClipboardService? _clipboardService;
@@ -164,7 +161,6 @@ public partial class DashboardViewModel : ToolViewModelBase, IDisposable
         IWorkspaceHandoffService? handoffService = null,
         ITaskHistoryRepository? taskHistoryRepository = null,
         IBackgroundTaskRunner? backgroundTaskRunner = null,
-        IChecksumService? checksumService = null,
         IFileSystemService? fileSystemService = null,
         IFilePickerService? filePickerService = null,
         IClipboardService? clipboardService = null,
@@ -177,7 +173,6 @@ public partial class DashboardViewModel : ToolViewModelBase, IDisposable
         _handoffService = handoffService;
         _taskHistoryRepository = taskHistoryRepository;
         _backgroundTaskRunner = backgroundTaskRunner;
-        _checksumService = checksumService;
         _fileSystemService = fileSystemService;
         _filePickerService = filePickerService;
         _clipboardService = clipboardService;
@@ -423,13 +418,6 @@ public partial class DashboardViewModel : ToolViewModelBase, IDisposable
 
     private async Task ComputeQuickHashAsync(string filePath)
     {
-        if (_checksumService is null)
-        {
-            _handoffService?.SetPendingFiles([filePath]);
-            LaunchById("checksum");
-            return;
-        }
-
         _quickHashCts?.Cancel();
         _quickHashCts?.Dispose();
         _quickHashCts = new CancellationTokenSource();
@@ -463,13 +451,13 @@ public partial class DashboardViewModel : ToolViewModelBase, IDisposable
                         progress.Report(p);
                         taskProgress.Report(new TaskProgressReport(string.Empty, "dashboard.quickhash", p, 0, 100, QuickHashFileName));
                     });
-                    return await _checksumService.ComputeFileHashAsync(filePath, SupportedHashAlgorithm.Sha256, bridged, ct);
+                    return await StreamHashEngine.ComputeFileHashAsync(filePath, SupportedHashAlgorithm.Sha256, bridged, ct);
                 },
                 cancellationToken: token);
         }
         else
         {
-            hashResult = await _checksumService.ComputeFileHashAsync(filePath, SupportedHashAlgorithm.Sha256, progress, token);
+            hashResult = await StreamHashEngine.ComputeFileHashAsync(filePath, SupportedHashAlgorithm.Sha256, progress, token);
         }
 
         sw.Stop();

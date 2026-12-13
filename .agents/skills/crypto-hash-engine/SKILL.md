@@ -21,7 +21,7 @@ Use this skill when implementing file integrity validators, checksum comparators
 
 1. **Never Call `File.ReadAllBytes` or `File.ReadAllBytesAsync`**: Hashing a 4 GB ISO file with `ReadAllBytesAsync` causes an immediate `OutOfMemoryException` or massive LOH GC pause.
 2. **Use `IncrementalHash` + `ArrayPool<byte>.Shared`**: Rent a 64 KB buffer from `ArrayPool<byte>.Shared`, stream the file with `FileOptions.Asynchronous | FileOptions.SequentialScan`, and feed slices into `IncrementalHash.AppendData(ReadOnlySpan<byte>)`.
-3. **Hex Formatting on .NET 9**: Always use `Convert.ToHexStringLower(hashBytes)` (or `Convert.ToHexString(hashBytes)`) instead of manual `StringBuilder` or `BitConverter.ToString().Replace("-", "")`.
+3. **Hex Formatting on .NET 10**: Always use `Convert.ToHexStringLower(hashBytes)` (or `Convert.ToHexString(hashBytes)`) instead of manual `StringBuilder` or `BitConverter.ToString().Replace("-", "")`.
 
 ---
 

@@ -16,7 +16,6 @@ public partial class TextInspectorViewModel : ToolViewModelBase, IDirtyStateAwar
 {
     private const string ModuleKey = "textinspector";
 
-    private readonly ITextInspectorService _textService;
     private readonly IClipboardService? _clipboardService;
     private readonly IBackgroundTaskRunner? _backgroundTaskRunner;
     private readonly IToolPresetRepository? _presetRepository;
@@ -106,7 +105,6 @@ public partial class TextInspectorViewModel : ToolViewModelBase, IDirtyStateAwar
     public bool HasDiffResults => !IsDiffEmpty;
 
     public TextInspectorViewModel(
-        ITextInspectorService textService,
         IClipboardService? clipboardService = null,
         IBackgroundTaskRunner? backgroundTaskRunner = null,
         IToolPresetRepository? presetRepository = null,
@@ -115,7 +113,6 @@ public partial class TextInspectorViewModel : ToolViewModelBase, IDirtyStateAwar
         INotificationService? notificationService = null,
         IDispatcherService? dispatcherService = null)
     {
-        _textService = textService ?? throw new ArgumentNullException(nameof(textService));
         _clipboardService = clipboardService;
         _backgroundTaskRunner = backgroundTaskRunner;
         _presetRepository = presetRepository;
@@ -323,7 +320,7 @@ public partial class TextInspectorViewModel : ToolViewModelBase, IDirtyStateAwar
         bool indented = mode != "minify";
 
         var res = await ExecuteWithRunnerAsync(
-            ct => _textService.FormatJsonAsync(InputText, indented, ct),
+            ct => TextPayloadEngine.FormatJsonAsync(InputText, indented, ct),
             busyStatus: indented ? "Formatting JSON..." : "Minifying JSON...",
             successStatus: indented ? "JSON formatted successfully." : "JSON minified.",
             cancellationToken: cancellationToken);
@@ -338,7 +335,7 @@ public partial class TextInspectorViewModel : ToolViewModelBase, IDirtyStateAwar
     private async Task FormatXmlAsync(CancellationToken cancellationToken)
     {
         var res = await ExecuteWithRunnerAsync(
-            ct => _textService.FormatXmlAsync(InputText, ct),
+            ct => TextPayloadEngine.FormatXmlAsync(InputText, ct),
             busyStatus: "Formatting XML...",
             successStatus: "XML formatted successfully.",
             cancellationToken: cancellationToken);
@@ -354,7 +351,7 @@ public partial class TextInspectorViewModel : ToolViewModelBase, IDirtyStateAwar
     {
         string input = InputText;
         var res = await RunSafeAsync(
-            ct => Task.Run(() => _textService.EncodeBase64(input), ct),
+            ct => Task.Run(() => TextPayloadEngine.EncodeBase64(input), ct),
             busyStatus: "Encoding Base64...",
             successStatus: "Base64 encoded.",
             cancellationToken: cancellationToken);
@@ -370,7 +367,7 @@ public partial class TextInspectorViewModel : ToolViewModelBase, IDirtyStateAwar
     {
         string input = InputText;
         var res = await RunSafeAsync(
-            ct => Task.Run(() => _textService.DecodeBase64(input), ct),
+            ct => Task.Run(() => TextPayloadEngine.DecodeBase64(input), ct),
             busyStatus: "Decoding Base64...",
             successStatus: "Base64 decoded.",
             cancellationToken: cancellationToken);
@@ -386,7 +383,7 @@ public partial class TextInspectorViewModel : ToolViewModelBase, IDirtyStateAwar
     {
         string input = InputText;
         var res = await RunSafeAsync(
-            ct => Task.Run(() => _textService.EncodeUrl(input), ct),
+            ct => Task.Run(() => TextPayloadEngine.EncodeUrl(input), ct),
             busyStatus: "Encoding URL...",
             successStatus: "URL encoded.",
             cancellationToken: cancellationToken);
@@ -402,7 +399,7 @@ public partial class TextInspectorViewModel : ToolViewModelBase, IDirtyStateAwar
     {
         string input = InputText;
         var res = await RunSafeAsync(
-            ct => Task.Run(() => _textService.DecodeUrl(input), ct),
+            ct => Task.Run(() => TextPayloadEngine.DecodeUrl(input), ct),
             busyStatus: "Decoding URL...",
             successStatus: "URL decoded.",
             cancellationToken: cancellationToken);
@@ -418,7 +415,7 @@ public partial class TextInspectorViewModel : ToolViewModelBase, IDirtyStateAwar
     {
         string input = InputText;
         var res = await RunSafeAsync(
-            ct => Task.Run(() => _textService.InspectJwt(input), ct),
+            ct => Task.Run(() => TextPayloadEngine.InspectJwt(input), ct),
             busyStatus: "Inspecting JWT...",
             successStatus: "JWT parsed and formatted.",
             cancellationToken: cancellationToken);
@@ -436,7 +433,7 @@ public partial class TextInspectorViewModel : ToolViewModelBase, IDirtyStateAwar
         string right = SecondaryInputText;
 
         var diff = await RunSafeAsync(
-            ct => Task.Run(() => Result.Success(_textService.ComputeLineDiff(left, right)), ct),
+            ct => Task.Run(() => Result.Success(TextPayloadEngine.ComputeLineDiff(left, right)), ct),
             busyStatus: "Computing line diff...",
             successStatus: "Diff computed.",
             cancellationToken: cancellationToken);
@@ -536,7 +533,7 @@ public partial class TextInspectorViewModel : ToolViewModelBase, IDirtyStateAwar
     {
         string input = InputText;
         var res = await RunSafeAsync(
-            ct => Task.Run(() => _textService.EncodeHex(input), ct),
+            ct => Task.Run(() => TextPayloadEngine.EncodeHex(input), ct),
             busyStatus: "Encoding Hex...",
             successStatus: "Hex encoded.",
             cancellationToken: cancellationToken);
@@ -552,7 +549,7 @@ public partial class TextInspectorViewModel : ToolViewModelBase, IDirtyStateAwar
     {
         string input = InputText;
         var res = await RunSafeAsync(
-            ct => Task.Run(() => _textService.DecodeHex(input), ct),
+            ct => Task.Run(() => TextPayloadEngine.DecodeHex(input), ct),
             busyStatus: "Decoding Hex...",
             successStatus: "Hex decoded.",
             cancellationToken: cancellationToken);
