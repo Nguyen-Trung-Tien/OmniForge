@@ -27,12 +27,12 @@ public static class SecurityGuard
     {
         if (string.IsNullOrWhiteSpace(inputPath))
         {
-            return Result.Failure<string>("Security.EmptyPath", "Path cannot be empty or whitespace.");
+            return Result.Failure<string>(ErrorCodes.VALIDATION_EMPTY_INPUT);
         }
 
         if (inputPath.Contains('\0'))
         {
-            return Result.Failure<string>("Security.NullByte", "Path contains illegal null-byte characters.");
+            return Result.Failure<string>(ErrorCodes.OS_PERM_TRAVERSAL_BLOCKED, new Dictionary<string, string> { ["reason"] = "null_byte" });
         }
 
         try
@@ -47,7 +47,7 @@ public static class SecurityGuard
                 var stem = Path.GetFileNameWithoutExtension(segment.TrimEnd('.', ' '));
                 if (!string.IsNullOrEmpty(stem) && ReservedDeviceNames.Contains(stem))
                 {
-                    return Result.Failure<string>("Security.ReservedDeviceName", $"'{stem}' is a reserved Windows device name.");
+                    return Result.Failure<string>(ErrorCodes.OS_PERM_TRAVERSAL_BLOCKED, new Dictionary<string, string> { ["device"] = stem });
                 }
             }
 
@@ -64,16 +64,20 @@ public static class SecurityGuard
                 if (!normalizedCandidate.StartsWith(fullRoot, StringComparison.OrdinalIgnoreCase))
                 {
                     return Result.Failure<string>(
-                        "Security.PathTraversal",
-                        $"Access denied: Path '{fullPath}' escapes the allowed root directory '{allowedRootDirectory}'.");
+                        ErrorCodes.OS_PERM_TRAVERSAL_BLOCKED,
+                        new Dictionary<string, string> { ["path"] = fullPath });
                 }
             }
 
             return Result.Success(fullPath);
         }
-        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        catch (PathTooLongException)
         {
-            return Result.Failure<string>("Security.MalformedPath", ex.Message);
+            return Result.Failure<string>(ErrorCodes.IO_PATH_TOO_LONG);
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException)
+        {
+            return Result.Failure<string>(ErrorCodes.OS_PERM_TRAVERSAL_BLOCKED, new Dictionary<string, string> { ["reason"] = ex.GetType().Name });
         }
     }
 
@@ -84,15 +88,19 @@ public static class SecurityGuard
     {
         if (string.IsNullOrEmpty(payload))
         {
-            return Result.Failure("Security.EmptyPayload", "Input payload cannot be empty.");
+            return Result.Failure(ErrorCodes.VALIDATION_EMPTY_INPUT);
         }
 
         int byteCount = Encoding.UTF8.GetByteCount(payload);
         if (byteCount > maxBytes)
         {
             return Result.Failure(
-                "Security.PayloadTooLarge",
-                $"Payload size ({ByteSizeFormatter.FormatBytes(byteCount)}) exceeds maximum safe limit ({ByteSizeFormatter.FormatBytes(maxBytes)}).");
+                ErrorCodes.VALIDATION_EMPTY_INPUT,
+                new Dictionary<string, string>
+                {
+                    ["sizeBytes"] = byteCount.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    ["maxBytes"] = maxBytes.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                });
         }
 
         return Result.Success();

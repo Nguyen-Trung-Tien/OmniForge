@@ -4,8 +4,10 @@ using OmniForge.Core.Contracts;
 using OmniForge.Services.Lifecycle;
 using OmniForge.Services.Localization;
 using OmniForge.Services.Logging;
+using OmniForge.Services.Security;
 using OmniForge.Services.Settings;
 using OmniForge.Services.Storage;
+using OmniForge.Services.Storage.Repositories;
 using OmniForge.Services.Updates;
 
 namespace OmniForge.Services;
@@ -13,7 +15,7 @@ namespace OmniForge.Services;
 public static class ServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers OmniForge core infrastructure services (SingleInstance, Storage/SQLite WAL, Settings, FileSystem, ToolRegistry, Localization, Logging) in the DI container.
+    /// Registers OmniForge core infrastructure services (SingleInstance, Storage/SQLite WAL, Security, Async Runner, Settings, FileSystem, ToolRegistry, Localization, Updates, Logging) in the DI container.
     /// </summary>
     public static IServiceCollection AddOmniForgeServices(this IServiceCollection services)
     {
@@ -25,11 +27,18 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ILoggerProvider>(sp => sp.GetRequiredService<FileLoggerProvider>());
 
         services.AddSingleton<ISingleInstanceService, SingleInstanceService>();
+        services.AddSingleton<IBackgroundTaskRunner, BackgroundTaskRunner>();
+        services.AddSingleton<ISecretStore, DpapiSecretStore>();
+        services.AddSingleton<FileSystemGuard>();
 
         services.AddSingleton<SqliteConnectionFactory>();
         services.AddSingleton<SqliteMigrationRunner>();
         services.AddSingleton<DatabaseSeeder>();
         services.AddSingleton<IStorageLifecycleService, SqliteStorageLifecycleService>();
+        services.AddSingleton<IUndoJournalRepository, SqliteUndoJournalRepository>();
+        services.AddSingleton<IToolPresetRepository, SqliteToolPresetRepository>();
+        services.AddSingleton<ITaskHistoryRepository, SqliteTaskHistoryRepository>();
+        services.AddSingleton<IAuditLogRepository, SqliteAuditLogRepository>();
 
         services.AddSingleton<IToolRegistryService, ToolRegistryService>();
         services.AddSingleton<IFileSystemService, FileSystemService>();

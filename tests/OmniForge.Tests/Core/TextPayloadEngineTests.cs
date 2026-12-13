@@ -1,3 +1,4 @@
+using OmniForge.Core.Common;
 using OmniForge.Core.Modules.TextInspector;
 using Xunit;
 
@@ -42,7 +43,7 @@ public class TextPayloadEngineTests
         var result = await TextPayloadEngine.FormatJsonAsync(broken);
 
         Assert.True(result.IsFailure);
-        Assert.Contains("Json.SyntaxError", result.Error.Code);
+        Assert.Equal(ErrorCodes.VALIDATION_INVALID_JSON_XML, result.Error.Code);
     }
 
     [Fact]
@@ -130,7 +131,7 @@ public class TextPayloadEngineTests
         var result = await TextPayloadEngine.FormatXmlAsync(maliciousXml);
 
         Assert.True(result.IsFailure);
-        Assert.Equal("Xml.SyntaxError", result.Error.Code);
+        Assert.Equal(ErrorCodes.VALIDATION_INVALID_JSON_XML, result.Error.Code);
     }
 
     [Fact]
@@ -139,7 +140,7 @@ public class TextPayloadEngineTests
         var result = OmniForge.Core.Common.SecurityGuard.ValidateSafePath(@"C:\SafeWorkspace\CON\nested\file.txt");
 
         Assert.True(result.IsFailure);
-        Assert.Equal("Security.ReservedDeviceName", result.Error.Code);
+        Assert.Equal(ErrorCodes.OS_PERM_TRAVERSAL_BLOCKED, result.Error.Code);
     }
 
     [Fact]

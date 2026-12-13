@@ -83,11 +83,11 @@ public static class StreamHashEngine
         }
         catch (OperationCanceledException)
         {
-            return Result.Failure<FileHashResult>(Error.Cancelled);
+            return Result.Failure<FileHashResult>(ErrorCodes.INTERNAL_CANCELLED);
         }
         catch (Exception ex)
         {
-            return Result.Failure<FileHashResult>("Hash.StreamError", ex.Message);
+            return Result.Failure<FileHashResult>(ErrorCodes.INTERNAL_UNEXPECTED, new Dictionary<string, string> { ["exceptionType"] = ex.GetType().Name });
         }
         finally
         {
@@ -105,7 +105,7 @@ public static class StreamHashEngine
         CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(filePath))
-            return Result.Failure<FileHashResult>("Hash.InvalidPath", "File path cannot be empty.");
+            return Result.Failure<FileHashResult>(ErrorCodes.VALIDATION_EMPTY_INPUT);
 
         try
         {
@@ -123,23 +123,26 @@ public static class StreamHashEngine
         }
         catch (OperationCanceledException)
         {
-            return Result.Failure<FileHashResult>(Error.Cancelled);
+            return Result.Failure<FileHashResult>(ErrorCodes.INTERNAL_CANCELLED);
         }
-        catch (FileNotFoundException ex)
+        catch (FileNotFoundException)
         {
-            return Result.Failure<FileHashResult>("IO.FileNotFound", ex.Message);
+            return Result.Failure<FileHashResult>(ErrorCodes.IO_FILE_NOT_FOUND, new Dictionary<string, string> { ["path"] = filePath });
         }
-        catch (UnauthorizedAccessException ex)
+        catch (UnauthorizedAccessException)
         {
-            return Result.Failure<FileHashResult>("IO.AccessDenied", ex.Message);
+            return Result.Failure<FileHashResult>(ErrorCodes.OS_PERM_DENIED, new Dictionary<string, string> { ["path"] = filePath });
         }
         catch (IOException ex)
         {
-            return Result.Failure<FileHashResult>("IO.Error", ex.Message);
+            var code = ex.HResult is unchecked((int)0x80070020) or unchecked((int)0x80070021)
+                ? ErrorCodes.IO_FILE_LOCKED
+                : ErrorCodes.INTERNAL_UNEXPECTED;
+            return Result.Failure<FileHashResult>(code, new Dictionary<string, string> { ["path"] = filePath });
         }
         catch (Exception ex)
         {
-            return Result.Failure<FileHashResult>("Hash.Error", ex.Message);
+            return Result.Failure<FileHashResult>(ErrorCodes.INTERNAL_UNEXPECTED, new Dictionary<string, string> { ["exceptionType"] = ex.GetType().Name });
         }
     }
 
@@ -172,7 +175,7 @@ public static class StreamHashEngine
     public static Result<FileHashResult> ComputeTextHash(string text, SupportedHashAlgorithm algorithm)
     {
         if (text is null)
-            return Result.Failure<FileHashResult>("Hash.EmptyText", "Input text cannot be null.");
+            return Result.Failure<FileHashResult>(ErrorCodes.VALIDATION_EMPTY_INPUT);
 
         var sw = Stopwatch.StartNew();
         var hashAlgorithm = ToHashAlgorithmName(algorithm);
@@ -190,7 +193,7 @@ public static class StreamHashEngine
         }
         catch (Exception ex)
         {
-            return Result.Failure<FileHashResult>("Hash.TextError", ex.Message);
+            return Result.Failure<FileHashResult>(ErrorCodes.INTERNAL_UNEXPECTED, new Dictionary<string, string> { ["exceptionType"] = ex.GetType().Name });
         }
     }
 }

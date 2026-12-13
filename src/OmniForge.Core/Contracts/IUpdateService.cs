@@ -15,6 +15,16 @@ public interface IUpdateService
     string CurrentAppVersion { get; }
 
     /// <summary>
+    /// Gets the current state of the auto-update state machine.
+    /// </summary>
+    UpdateState CurrentState { get; }
+
+    /// <summary>
+    /// Raised whenever <see cref="CurrentState"/> transitions.
+    /// </summary>
+    event EventHandler<UpdateState>? StateChanged;
+
+    /// <summary>
     /// Gets the UTC timestamp of the most recent successful or attempted update check.
     /// </summary>
     DateTimeOffset? LastCheckedTime { get; }
@@ -39,6 +49,15 @@ public interface IUpdateService
     /// </summary>
     Task<Result> LaunchInstallerAsync(
         string installerPath,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Executes the clean handoff sequence (active-job guard, worker cancellation, SQLite WAL checkpoint,
+    /// mutex release) and launches the Inno Setup installer.
+    /// </summary>
+    Task<Result> LaunchInstallerAsync(
+        string installerPath,
+        bool forceCancelActiveJobs,
         CancellationToken cancellationToken = default);
 
     /// <summary>

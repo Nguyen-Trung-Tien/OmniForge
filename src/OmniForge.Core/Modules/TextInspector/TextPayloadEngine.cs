@@ -18,7 +18,7 @@ public static class TextPayloadEngine
     public static async Task<Result<string>> FormatJsonAsync(string input, bool indented = true, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(input))
-            return Result.Failure<string>("Json.Empty", "JSON payload cannot be empty.");
+            return Result.Failure<string>(ErrorCodes.VALIDATION_EMPTY_INPUT);
 
         var sizeCheck = SecurityGuard.ValidatePayloadSize(input);
         if (sizeCheck.IsFailure)
@@ -46,12 +46,16 @@ public static class TextPayloadEngine
             catch (JsonException ex)
             {
                 return Result.Failure<string>(
-                    "Json.SyntaxError",
-                    $"Line {(ex.LineNumber ?? 0) + 1}, Pos {ex.BytePositionInLine ?? 0}: {ex.Message}");
+                    ErrorCodes.VALIDATION_INVALID_JSON_XML,
+                    new Dictionary<string, string>
+                    {
+                        ["line"] = ((ex.LineNumber ?? 0) + 1).ToString(System.Globalization.CultureInfo.InvariantCulture),
+                        ["position"] = (ex.BytePositionInLine ?? 0).ToString(System.Globalization.CultureInfo.InvariantCulture)
+                    });
             }
             catch (Exception ex)
             {
-                return Result.Failure<string>("Json.Error", ex.Message);
+                return Result.Failure<string>(ErrorCodes.INTERNAL_UNEXPECTED, new Dictionary<string, string> { ["exceptionType"] = ex.GetType().Name });
             }
         }, cancellationToken).ConfigureAwait(false);
     }
@@ -59,7 +63,7 @@ public static class TextPayloadEngine
     public static async Task<Result<string>> FormatXmlAsync(string input, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(input))
-            return Result.Failure<string>("Xml.Empty", "XML payload cannot be empty.");
+            return Result.Failure<string>(ErrorCodes.VALIDATION_EMPTY_INPUT);
 
         var sizeCheck = SecurityGuard.ValidatePayloadSize(input);
         if (sizeCheck.IsFailure)
@@ -81,9 +85,19 @@ public static class TextPayloadEngine
                 var doc = XDocument.Load(xmlReader, LoadOptions.None);
                 return Result.Success(doc.ToString());
             }
+            catch (XmlException ex)
+            {
+                return Result.Failure<string>(
+                    ErrorCodes.VALIDATION_INVALID_JSON_XML,
+                    new Dictionary<string, string>
+                    {
+                        ["line"] = ex.LineNumber.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                        ["position"] = ex.LinePosition.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                    });
+            }
             catch (Exception ex)
             {
-                return Result.Failure<string>("Xml.SyntaxError", ex.Message);
+                return Result.Failure<string>(ErrorCodes.INTERNAL_UNEXPECTED, new Dictionary<string, string> { ["exceptionType"] = ex.GetType().Name });
             }
         }, cancellationToken).ConfigureAwait(false);
     }
@@ -91,7 +105,7 @@ public static class TextPayloadEngine
     public static Result<string> EncodeBase64(string plainText)
     {
         if (string.IsNullOrEmpty(plainText))
-            return Result.Failure<string>("Base64.Empty", "Input text cannot be empty.");
+            return Result.Failure<string>(ErrorCodes.VALIDATION_EMPTY_INPUT);
 
         var sizeCheck = SecurityGuard.ValidatePayloadSize(plainText);
         if (sizeCheck.IsFailure)
@@ -103,14 +117,14 @@ public static class TextPayloadEngine
         }
         catch (Exception ex)
         {
-            return Result.Failure<string>("Base64.Error", ex.Message);
+            return Result.Failure<string>(ErrorCodes.INTERNAL_UNEXPECTED, new Dictionary<string, string> { ["exceptionType"] = ex.GetType().Name });
         }
     }
 
     public static Result<string> DecodeBase64(string base64Text)
     {
         if (string.IsNullOrWhiteSpace(base64Text))
-            return Result.Failure<string>("Base64.Empty", "Base64 input cannot be empty.");
+            return Result.Failure<string>(ErrorCodes.VALIDATION_EMPTY_INPUT);
 
         var sizeCheck = SecurityGuard.ValidatePayloadSize(base64Text);
         if (sizeCheck.IsFailure)
@@ -121,20 +135,20 @@ public static class TextPayloadEngine
             var bytes = Convert.FromBase64String(base64Text.Trim());
             return Result.Success(Encoding.UTF8.GetString(bytes));
         }
-        catch (FormatException ex)
+        catch (FormatException)
         {
-            return Result.Failure<string>("Base64.Invalid", ex.Message);
+            return Result.Failure<string>(ErrorCodes.VALIDATION_EMPTY_INPUT, new Dictionary<string, string> { ["format"] = "base64" });
         }
         catch (Exception ex)
         {
-            return Result.Failure<string>("Base64.Error", ex.Message);
+            return Result.Failure<string>(ErrorCodes.INTERNAL_UNEXPECTED, new Dictionary<string, string> { ["exceptionType"] = ex.GetType().Name });
         }
     }
 
     public static Result<string> EncodeHex(string plainText)
     {
         if (string.IsNullOrEmpty(plainText))
-            return Result.Failure<string>("Hex.Empty", "Input text cannot be empty.");
+            return Result.Failure<string>(ErrorCodes.VALIDATION_EMPTY_INPUT);
 
         var sizeCheck = SecurityGuard.ValidatePayloadSize(plainText);
         if (sizeCheck.IsFailure)
@@ -146,14 +160,14 @@ public static class TextPayloadEngine
         }
         catch (Exception ex)
         {
-            return Result.Failure<string>("Hex.Error", ex.Message);
+            return Result.Failure<string>(ErrorCodes.INTERNAL_UNEXPECTED, new Dictionary<string, string> { ["exceptionType"] = ex.GetType().Name });
         }
     }
 
     public static Result<string> DecodeHex(string hexText)
     {
         if (string.IsNullOrWhiteSpace(hexText))
-            return Result.Failure<string>("Hex.Empty", "Hex input cannot be empty.");
+            return Result.Failure<string>(ErrorCodes.VALIDATION_EMPTY_INPUT);
 
         var sizeCheck = SecurityGuard.ValidatePayloadSize(hexText);
         if (sizeCheck.IsFailure)
@@ -170,20 +184,20 @@ public static class TextPayloadEngine
             byte[] bytes = Convert.FromHexString(cleaned);
             return Result.Success(Encoding.UTF8.GetString(bytes));
         }
-        catch (FormatException ex)
+        catch (FormatException)
         {
-            return Result.Failure<string>("Hex.Invalid", ex.Message);
+            return Result.Failure<string>(ErrorCodes.VALIDATION_INVALID_HASH, new Dictionary<string, string> { ["format"] = "hex" });
         }
         catch (Exception ex)
         {
-            return Result.Failure<string>("Hex.Error", ex.Message);
+            return Result.Failure<string>(ErrorCodes.INTERNAL_UNEXPECTED, new Dictionary<string, string> { ["exceptionType"] = ex.GetType().Name });
         }
     }
 
     public static Result<string> EncodeUrl(string plainText)
     {
         if (string.IsNullOrEmpty(plainText))
-            return Result.Failure<string>("Url.Empty", "Input text cannot be empty.");
+            return Result.Failure<string>(ErrorCodes.VALIDATION_EMPTY_INPUT);
 
         var sizeCheck = SecurityGuard.ValidatePayloadSize(plainText);
         if (sizeCheck.IsFailure)
@@ -195,14 +209,14 @@ public static class TextPayloadEngine
         }
         catch (Exception ex)
         {
-            return Result.Failure<string>("Url.Error", ex.Message);
+            return Result.Failure<string>(ErrorCodes.INTERNAL_UNEXPECTED, new Dictionary<string, string> { ["exceptionType"] = ex.GetType().Name });
         }
     }
 
     public static Result<string> DecodeUrl(string urlEncodedText)
     {
         if (string.IsNullOrEmpty(urlEncodedText))
-            return Result.Failure<string>("Url.Empty", "URL-encoded input cannot be empty.");
+            return Result.Failure<string>(ErrorCodes.VALIDATION_EMPTY_INPUT);
 
         var sizeCheck = SecurityGuard.ValidatePayloadSize(urlEncodedText);
         if (sizeCheck.IsFailure)
@@ -214,14 +228,14 @@ public static class TextPayloadEngine
         }
         catch (Exception ex)
         {
-            return Result.Failure<string>("Url.Error", ex.Message);
+            return Result.Failure<string>(ErrorCodes.INTERNAL_UNEXPECTED, new Dictionary<string, string> { ["exceptionType"] = ex.GetType().Name });
         }
     }
 
     public static Result<JwtInspectionResult> InspectJwt(string jwtToken)
     {
         if (string.IsNullOrWhiteSpace(jwtToken))
-            return Result.Failure<JwtInspectionResult>("Jwt.Empty", "JWT token cannot be empty.");
+            return Result.Failure<JwtInspectionResult>(ErrorCodes.VALIDATION_EMPTY_INPUT);
 
         var sizeCheck = SecurityGuard.ValidatePayloadSize(jwtToken);
         if (sizeCheck.IsFailure)
@@ -229,7 +243,7 @@ public static class TextPayloadEngine
 
         var parts = jwtToken.Trim().Split('.');
         if (parts.Length < 2)
-            return Result.Failure<JwtInspectionResult>("Jwt.InvalidFormat", "JWT must contain at least Header.Payload segments separated by dots.");
+            return Result.Failure<JwtInspectionResult>(ErrorCodes.VALIDATION_INVALID_JSON_XML, new Dictionary<string, string> { ["format"] = "jwt" });
 
         try
         {
@@ -247,7 +261,7 @@ public static class TextPayloadEngine
         }
         catch (Exception ex)
         {
-            return Result.Failure<JwtInspectionResult>("Jwt.DecodeFailed", $"Failed to parse JWT: {ex.Message}");
+            return Result.Failure<JwtInspectionResult>(ErrorCodes.VALIDATION_INVALID_JSON_XML, new Dictionary<string, string> { ["exceptionType"] = ex.GetType().Name });
         }
     }
 

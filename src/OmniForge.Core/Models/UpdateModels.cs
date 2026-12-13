@@ -26,8 +26,9 @@ public enum UpdateState
     UpdateAvailable = 2,
     UpToDate = 3,
     Downloading = 4,
-    ReadyToInstall = 5,
-    Error = 6
+    Verifying = 5,
+    ReadyToInstall = 6,
+    Error = 7
 }
 
 /// <summary>

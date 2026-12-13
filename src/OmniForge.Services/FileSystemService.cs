@@ -14,7 +14,7 @@ public sealed class FileSystemService : IFileSystemService
     {
         if (string.IsNullOrWhiteSpace(filePath))
         {
-            return Result.Failure<string>("IO.InvalidPath", "File path cannot be empty.");
+            return Result.Failure<string>(ErrorCodes.VALIDATION_EMPTY_INPUT);
         }
 
         try
@@ -33,27 +33,27 @@ public sealed class FileSystemService : IFileSystemService
         }
         catch (OperationCanceledException)
         {
-            return Result.Failure<string>(Error.Cancelled);
+            return Result.Failure<string>(ErrorCodes.INTERNAL_CANCELLED);
         }
-        catch (FileNotFoundException ex)
+        catch (FileNotFoundException)
         {
-            return Result.Failure<string>("IO.FileNotFound", ex.Message);
+            return Result.Failure<string>(ErrorCodes.IO_FILE_NOT_FOUND, new Dictionary<string, string> { ["path"] = filePath });
         }
-        catch (DirectoryNotFoundException ex)
+        catch (DirectoryNotFoundException)
         {
-            return Result.Failure<string>("IO.DirectoryNotFound", ex.Message);
+            return Result.Failure<string>(ErrorCodes.IO_DIR_NOT_FOUND, new Dictionary<string, string> { ["path"] = filePath });
         }
-        catch (UnauthorizedAccessException ex)
+        catch (UnauthorizedAccessException)
         {
-            return Result.Failure<string>("IO.AccessDenied", ex.Message);
+            return Result.Failure<string>(ErrorCodes.OS_PERM_DENIED, new Dictionary<string, string> { ["path"] = filePath });
         }
-        catch (PathTooLongException ex)
+        catch (PathTooLongException)
         {
-            return Result.Failure<string>("IO.PathTooLong", ex.Message);
+            return Result.Failure<string>(ErrorCodes.IO_PATH_TOO_LONG, new Dictionary<string, string> { ["path"] = filePath });
         }
         catch (IOException ex)
         {
-            return Result.Failure<string>("IO.Error", ex.Message);
+            return Result.Failure<string>(MapIoErrorCode(ex), new Dictionary<string, string> { ["path"] = filePath });
         }
     }
 
@@ -61,7 +61,7 @@ public sealed class FileSystemService : IFileSystemService
     {
         if (string.IsNullOrWhiteSpace(filePath))
         {
-            return Result.Failure("IO.InvalidPath", "File path cannot be empty.");
+            return Result.Failure(ErrorCodes.VALIDATION_EMPTY_INPUT);
         }
 
         try
@@ -92,19 +92,19 @@ public sealed class FileSystemService : IFileSystemService
         }
         catch (OperationCanceledException)
         {
-            return Result.Failure(Error.Cancelled);
+            return Result.Failure(ErrorCodes.INTERNAL_CANCELLED);
         }
-        catch (UnauthorizedAccessException ex)
+        catch (UnauthorizedAccessException)
         {
-            return Result.Failure("IO.AccessDenied", ex.Message);
+            return Result.Failure(ErrorCodes.OS_PERM_DENIED, new Dictionary<string, string> { ["path"] = filePath });
         }
-        catch (PathTooLongException ex)
+        catch (PathTooLongException)
         {
-            return Result.Failure("IO.PathTooLong", ex.Message);
+            return Result.Failure(ErrorCodes.IO_PATH_TOO_LONG, new Dictionary<string, string> { ["path"] = filePath });
         }
         catch (IOException ex)
         {
-            return Result.Failure("IO.Error", ex.Message);
+            return Result.Failure(MapIoErrorCode(ex), new Dictionary<string, string> { ["path"] = filePath });
         }
     }
 
@@ -112,7 +112,7 @@ public sealed class FileSystemService : IFileSystemService
     {
         if (string.IsNullOrWhiteSpace(filePath))
         {
-            return Result.Failure<bool>("IO.InvalidPath", "File path cannot be empty.");
+            return Result.Failure<bool>(ErrorCodes.VALIDATION_EMPTY_INPUT);
         }
 
         try
@@ -123,11 +123,15 @@ public sealed class FileSystemService : IFileSystemService
         }
         catch (OperationCanceledException)
         {
-            return Result.Failure<bool>(Error.Cancelled);
+            return Result.Failure<bool>(ErrorCodes.INTERNAL_CANCELLED);
         }
-        catch (Exception ex)
+        catch (IOException ex)
         {
-            return Result.Failure<bool>("IO.Error", ex.Message);
+            return Result.Failure<bool>(MapIoErrorCode(ex));
+        }
+        catch (Exception)
+        {
+            return Result.Failure<bool>(ErrorCodes.INTERNAL_UNEXPECTED);
         }
     }
 
@@ -135,7 +139,7 @@ public sealed class FileSystemService : IFileSystemService
     {
         if (string.IsNullOrWhiteSpace(directoryPath))
         {
-            return Result.Failure<bool>("IO.InvalidPath", "Directory path cannot be empty.");
+            return Result.Failure<bool>(ErrorCodes.VALIDATION_EMPTY_INPUT);
         }
 
         try
@@ -146,11 +150,15 @@ public sealed class FileSystemService : IFileSystemService
         }
         catch (OperationCanceledException)
         {
-            return Result.Failure<bool>(Error.Cancelled);
+            return Result.Failure<bool>(ErrorCodes.INTERNAL_CANCELLED);
         }
-        catch (Exception ex)
+        catch (IOException ex)
         {
-            return Result.Failure<bool>("IO.Error", ex.Message);
+            return Result.Failure<bool>(MapIoErrorCode(ex));
+        }
+        catch (Exception)
+        {
+            return Result.Failure<bool>(ErrorCodes.INTERNAL_UNEXPECTED);
         }
     }
 
@@ -190,7 +198,7 @@ public sealed class FileSystemService : IFileSystemService
     {
         if (string.IsNullOrWhiteSpace(directoryPath))
         {
-            return Result.Failure<long>("IO.InvalidPath", "Directory path cannot be empty.");
+            return Result.Failure<long>(ErrorCodes.VALIDATION_EMPTY_INPUT);
         }
 
         try
@@ -230,27 +238,36 @@ public sealed class FileSystemService : IFileSystemService
 
             if (totalSize < 0)
             {
-                return Result.Failure<long>("IO.DirectoryNotFound", $"Directory '{directoryPath}' was not found.");
+                return Result.Failure<long>(ErrorCodes.IO_DIR_NOT_FOUND, new Dictionary<string, string> { ["path"] = directoryPath });
             }
 
             return Result.Success(totalSize);
         }
         catch (OperationCanceledException)
         {
-            return Result.Failure<long>(Error.Cancelled);
+            return Result.Failure<long>(ErrorCodes.INTERNAL_CANCELLED);
         }
-        catch (UnauthorizedAccessException ex)
+        catch (UnauthorizedAccessException)
         {
-            return Result.Failure<long>("IO.AccessDenied", ex.Message);
+            return Result.Failure<long>(ErrorCodes.OS_PERM_DENIED, new Dictionary<string, string> { ["path"] = directoryPath });
         }
-        catch (PathTooLongException ex)
+        catch (PathTooLongException)
         {
-            return Result.Failure<long>("IO.PathTooLong", ex.Message);
+            return Result.Failure<long>(ErrorCodes.IO_PATH_TOO_LONG, new Dictionary<string, string> { ["path"] = directoryPath });
         }
         catch (IOException ex)
         {
-            return Result.Failure<long>("IO.Error", ex.Message);
+            return Result.Failure<long>(MapIoErrorCode(ex), new Dictionary<string, string> { ["path"] = directoryPath });
         }
+    }
+
+    private static string MapIoErrorCode(IOException ex)
+    {
+        const int sharingViolation = unchecked((int)0x80070020);
+        const int lockViolation = unchecked((int)0x80070021);
+        return ex.HResult is sharingViolation or lockViolation
+            ? ErrorCodes.IO_FILE_LOCKED
+            : ErrorCodes.INTERNAL_UNEXPECTED;
     }
 
     public static string NormalizeExtendedPath(string path)

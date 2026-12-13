@@ -94,13 +94,13 @@ public static class LuckyWheelCatalog
     {
         if (string.IsNullOrWhiteSpace(rawText))
         {
-            return Result.Failure<IReadOnlyList<WheelItem>>("LuckyWheel.EmptyText", "Text cannot be empty.");
+            return Result.Failure<IReadOnlyList<WheelItem>>(ErrorCodes.VALIDATION_EMPTY_INPUT);
         }
 
         var lines = rawText.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (lines.Length == 0)
         {
-            return Result.Failure<IReadOnlyList<WheelItem>>("LuckyWheel.NoValidLines", "No valid lines found to import.");
+            return Result.Failure<IReadOnlyList<WheelItem>>(ErrorCodes.VALIDATION_EMPTY_INPUT);
         }
 
         var items = new List<WheelItem>(lines.Length);
@@ -188,7 +188,7 @@ public static class LuckyWheelCatalog
 
         if (items.Count == 0)
         {
-            return Result.Failure<IReadOnlyList<WheelItem>>("LuckyWheel.NoItems", "Could not parse any valid items from input.");
+            return Result.Failure<IReadOnlyList<WheelItem>>(ErrorCodes.VALIDATION_EMPTY_INPUT);
         }
 
         return Result.Success<IReadOnlyList<WheelItem>>(items);
@@ -215,7 +215,7 @@ public static class LuckyWheelCatalog
             {
                 if (sharedStringsEntry.Length > SecurityGuard.DefaultMaxPayloadBytes)
                 {
-                    return Result.Failure<IReadOnlyList<WheelItem>>("Security.PayloadTooLarge", "Excel shared strings table exceeds maximum safe size limit.");
+                    return Result.Failure<IReadOnlyList<WheelItem>>(ErrorCodes.VALIDATION_EMPTY_INPUT, new Dictionary<string, string> { ["reason"] = "payload_too_large" });
                 }
 
                 await using var ssStream = sharedStringsEntry.Open();
@@ -242,12 +242,12 @@ public static class LuckyWheelCatalog
 
             if (sheetEntry is null)
             {
-                return Result.Failure<IReadOnlyList<WheelItem>>("LuckyWheel.NoWorksheet", "No valid worksheet found in the Excel workbook.");
+                return Result.Failure<IReadOnlyList<WheelItem>>(ErrorCodes.VALIDATION_EMPTY_INPUT, new Dictionary<string, string> { ["reason"] = "no_worksheet" });
             }
 
             if (sheetEntry.Length > SecurityGuard.DefaultMaxPayloadBytes)
             {
-                return Result.Failure<IReadOnlyList<WheelItem>>("Security.PayloadTooLarge", "Excel worksheet exceeds maximum safe size limit.");
+                return Result.Failure<IReadOnlyList<WheelItem>>(ErrorCodes.VALIDATION_EMPTY_INPUT, new Dictionary<string, string> { ["reason"] = "payload_too_large" });
             }
 
             await using var sheetStream = sheetEntry.Open();
@@ -265,7 +265,7 @@ public static class LuckyWheelCatalog
             var rows = sheetDoc.Descendants(sNs + "row").ToList();
             if (rows.Count == 0)
             {
-                return Result.Failure<IReadOnlyList<WheelItem>>("LuckyWheel.EmptyWorksheet", "The selected worksheet contains no rows.");
+                return Result.Failure<IReadOnlyList<WheelItem>>(ErrorCodes.VALIDATION_EMPTY_INPUT, new Dictionary<string, string> { ["reason"] = "empty_worksheet" });
             }
 
             var items = new List<WheelItem>(rows.Count);
@@ -336,18 +336,18 @@ public static class LuckyWheelCatalog
 
             if (items.Count == 0)
             {
-                return Result.Failure<IReadOnlyList<WheelItem>>("LuckyWheel.NoValidRows", "No valid items could be parsed from the Excel file.");
+                return Result.Failure<IReadOnlyList<WheelItem>>(ErrorCodes.VALIDATION_EMPTY_INPUT);
             }
 
             return Result.Success<IReadOnlyList<WheelItem>>(items);
         }
         catch (InvalidDataException)
         {
-            return Result.Failure<IReadOnlyList<WheelItem>>("LuckyWheel.CorruptedExcel", "The file is not a valid Excel (.xlsx) file or is corrupted.");
+            return Result.Failure<IReadOnlyList<WheelItem>>(ErrorCodes.VALIDATION_INVALID_JSON_XML, new Dictionary<string, string> { ["format"] = "xlsx" });
         }
         catch (Exception ex)
         {
-            return Result.Failure<IReadOnlyList<WheelItem>>("LuckyWheel.ExcelReadError", $"Failed to read Excel workbook: {ex.Message}");
+            return Result.Failure<IReadOnlyList<WheelItem>>(ErrorCodes.INTERNAL_UNEXPECTED, new Dictionary<string, string> { ["exceptionType"] = ex.GetType().Name });
         }
     }
 

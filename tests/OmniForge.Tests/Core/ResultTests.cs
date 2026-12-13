@@ -79,11 +79,11 @@ public sealed class ResultTests
 
         var traversalResult = SecurityGuard.ValidateSafePath(escaped, root);
         Assert.True(traversalResult.IsFailure);
-        Assert.Equal("Security.PathTraversal", traversalResult.Error.Code);
+        Assert.Equal(ErrorCodes.OS_PERM_TRAVERSAL_BLOCKED, traversalResult.Error.Code);
 
         var reservedResult = SecurityGuard.ValidateSafePath(Path.Combine(root, "CON.txt"));
         Assert.True(reservedResult.IsFailure);
-        Assert.Equal("Security.ReservedDeviceName", reservedResult.Error.Code);
+        Assert.Equal(ErrorCodes.OS_PERM_TRAVERSAL_BLOCKED, reservedResult.Error.Code);
     }
 
     [Fact]

@@ -140,8 +140,8 @@ public sealed class BatchRenameEngine : IBatchRenameEngine
         if (conflictingItems.Count > 0)
         {
             return Result.Failure<RenameExecutionJournal>(
-                "BatchRename.Collision",
-                $"Cannot execute: {conflictingItems.Count} item(s) have unresolved collisions or errors.");
+                ErrorCodes.VALIDATION_COLLISION,
+                new Dictionary<string, string> { ["conflictCount"] = conflictingItems.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) });
         }
 
         var itemsToRename = items.Where(i => i.HasChange).ToList();
@@ -186,9 +186,16 @@ public sealed class BatchRenameEngine : IBatchRenameEngine
                         failed++;
                         // Rollback on partial failure to maintain filesystem integrity
                         RollbackInternal(completed);
+                        var errorCode = ex switch
+                        {
+                            UnauthorizedAccessException => ErrorCodes.OS_PERM_DENIED,
+                            PathTooLongException => ErrorCodes.IO_PATH_TOO_LONG,
+                            IOException ioEx when ioEx.HResult is unchecked((int)0x80070020) or unchecked((int)0x80070021) => ErrorCodes.IO_FILE_LOCKED,
+                            _ => ErrorCodes.INTERNAL_UNEXPECTED
+                        };
                         return Result.Failure<RenameExecutionJournal>(
-                            "BatchRename.ExecutionError",
-                            $"Failed to rename '{item.OriginalFileName}' ({ex.GetType().Name}: {ex.Message}). Completed operations in this batch were rolled back.");
+                            errorCode,
+                            new Dictionary<string, string> { ["file"] = item.OriginalFileName });
                     }
 
                     if (progress is not null)
@@ -216,9 +223,7 @@ public sealed class BatchRenameEngine : IBatchRenameEngine
             catch (OperationCanceledException)
             {
                 RollbackInternal(completed);
-                return Result.Failure<RenameExecutionJournal>(
-                    "BatchRename.Cancelled",
-                    "Batch rename operation was cancelled. All completed renames were rolled back.");
+                return Result.Failure<RenameExecutionJournal>(ErrorCodes.INTERNAL_CANCELLED);
             }
         }, cancellationToken).ConfigureAwait(false);
     }
@@ -293,9 +298,16 @@ public sealed class BatchRenameEngine : IBatchRenameEngine
                 }
                 catch (Exception ex) when (ex is UnauthorizedAccessException or PathTooLongException or IOException)
                 {
+                    var errorCode = ex switch
+                    {
+                        UnauthorizedAccessException => ErrorCodes.OS_PERM_DENIED,
+                        PathTooLongException => ErrorCodes.IO_PATH_TOO_LONG,
+                        IOException ioEx when ioEx.HResult is unchecked((int)0x80070020) or unchecked((int)0x80070021) => ErrorCodes.IO_FILE_LOCKED,
+                        _ => ErrorCodes.INTERNAL_UNEXPECTED
+                    };
                     return Result.Failure<int>(
-                        "BatchRename.UndoFailed",
-                        $"Undo partially failed restoring '{renamedPath}' -> '{originalPath}': {ex.Message}");
+                        errorCode,
+                        new Dictionary<string, string> { ["source"] = renamedPath, ["target"] = originalPath });
                 }
             }
 

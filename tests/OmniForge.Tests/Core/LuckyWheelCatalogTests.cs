@@ -1,3 +1,4 @@
+using OmniForge.Core.Common;
 using OmniForge.Core.Modules.LuckyWheel;
 
 namespace OmniForge.Tests.Core;
@@ -45,7 +46,7 @@ public sealed class LuckyWheelCatalogTests
     {
         var result = LuckyWheelCatalog.ParseItemsFromText(emptyText);
         Assert.False(result.IsSuccess);
-        Assert.Equal("LuckyWheel.EmptyText", result.Error.Code);
+        Assert.Equal(ErrorCodes.VALIDATION_EMPTY_INPUT, result.Error.Code);
     }
 
     [Fact]

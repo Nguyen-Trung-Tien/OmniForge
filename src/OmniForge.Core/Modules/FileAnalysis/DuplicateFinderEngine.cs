@@ -133,11 +133,11 @@ public static class DuplicateFinderEngine
         }
         catch (OperationCanceledException)
         {
-            return Result.Failure<DuplicateScanResult>(Error.Cancelled);
+            return Result.Failure<DuplicateScanResult>(ErrorCodes.INTERNAL_CANCELLED);
         }
         catch (Exception ex)
         {
-            return Result.Failure<DuplicateScanResult>("DuplicateFinder.Error", ex.Message);
+            return Result.Failure<DuplicateScanResult>(ErrorCodes.INTERNAL_UNEXPECTED, new Dictionary<string, string> { ["exceptionType"] = ex.GetType().Name });
         }
     }
 

@@ -1,4 +1,5 @@
 using OmniForge.Core.Contracts;
+using OmniForge.Core.Common;
 using OmniForge.Services;
 using OmniForge.Services.Settings;
 
@@ -45,7 +46,7 @@ public sealed class ServicesIntegrationTests : IDisposable
         var result = await fileSystem.ReadAllTextAsync(missingPath);
 
         Assert.True(result.IsFailure);
-        Assert.Equal("IO.FileNotFound", result.Error.Code);
+        Assert.Equal(ErrorCodes.IO_FILE_NOT_FOUND, result.Error.Code);
     }
 
     [Fact]

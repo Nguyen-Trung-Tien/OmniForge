@@ -23,7 +23,7 @@ public sealed class FolderCreatorEngine : IFolderCreatorEngine
         var rootValidation = SecurityGuard.ValidateSafePath(rootDirectory);
         if (rootValidation.IsFailure)
         {
-            return Result.Failure<FolderDryRunResult>(rootValidation.Error.Code, rootValidation.Error.Message);
+            return Result.Failure<FolderDryRunResult>(rootValidation.Error);
         }
 
         string validatedRoot = rootValidation.Value;
@@ -31,7 +31,7 @@ public sealed class FolderCreatorEngine : IFolderCreatorEngine
         var parseResult = FolderParser.Parse(rawInput, mode, startSequence, referenceTime);
         if (parseResult.IsFailure)
         {
-            return Result.Failure<FolderDryRunResult>(parseResult.Error.Code, parseResult.Error.Message);
+            return Result.Failure<FolderDryRunResult>(parseResult.Error);
         }
 
         var rootNodes = parseResult.Value;

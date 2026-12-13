@@ -49,7 +49,7 @@ public static class FolderParser
         {
             FolderInputMode.TreeHierarchy => ParseTreeHierarchy(lines, startSequence, referenceTime),
             FolderInputMode.Flat => ParseFlatList(lines, startSequence, referenceTime),
-            _ => Result.Failure<IReadOnlyList<FolderItemNode>>("FolderParser.InvalidMode", $"Unsupported folder input mode '{mode}'.")
+            _ => Result.Failure<IReadOnlyList<FolderItemNode>>(ErrorCodes.VALIDATION_EMPTY_INPUT, new Dictionary<string, string> { ["mode"] = mode.ToString() })
         };
     }
 
@@ -373,13 +373,13 @@ public static class FolderParser
     {
         if (string.IsNullOrWhiteSpace(rawText))
         {
-            return Result.Failure<IReadOnlyList<string>>("FolderParser.EmptyText", "Text cannot be empty.");
+            return Result.Failure<IReadOnlyList<string>>(ErrorCodes.VALIDATION_EMPTY_INPUT);
         }
 
         var lines = rawText.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         if (lines.Length == 0)
         {
-            return Result.Failure<IReadOnlyList<string>>("FolderParser.NoValidLines", "No valid lines found to import.");
+            return Result.Failure<IReadOnlyList<string>>(ErrorCodes.VALIDATION_EMPTY_INPUT);
         }
 
         var folderList = new List<string>(lines.Length);
@@ -439,7 +439,7 @@ public static class FolderParser
 
         if (folderList.Count == 0)
         {
-            return Result.Failure<IReadOnlyList<string>>("FolderParser.NoItems", "Could not parse any valid folder names from input.");
+            return Result.Failure<IReadOnlyList<string>>(ErrorCodes.VALIDATION_EMPTY_INPUT);
         }
 
         return Result.Success<IReadOnlyList<string>>(folderList);
@@ -466,7 +466,7 @@ public static class FolderParser
             {
                 if (sharedStringsEntry.Length > SecurityGuard.DefaultMaxPayloadBytes)
                 {
-                    return Result.Failure<IReadOnlyList<string>>("Security.PayloadTooLarge", "Excel shared strings table exceeds maximum safe size limit.");
+                    return Result.Failure<IReadOnlyList<string>>(ErrorCodes.VALIDATION_EMPTY_INPUT, new Dictionary<string, string> { ["reason"] = "payload_too_large" });
                 }
 
                 await using var ssStream = sharedStringsEntry.Open();
@@ -493,12 +493,12 @@ public static class FolderParser
 
             if (sheetEntry is null)
             {
-                return Result.Failure<IReadOnlyList<string>>("FolderParser.NoWorksheet", "No valid worksheet found in the Excel workbook.");
+                return Result.Failure<IReadOnlyList<string>>(ErrorCodes.VALIDATION_EMPTY_INPUT, new Dictionary<string, string> { ["reason"] = "no_worksheet" });
             }
 
             if (sheetEntry.Length > SecurityGuard.DefaultMaxPayloadBytes)
             {
-                return Result.Failure<IReadOnlyList<string>>("Security.PayloadTooLarge", "Excel worksheet exceeds maximum safe size limit.");
+                return Result.Failure<IReadOnlyList<string>>(ErrorCodes.VALIDATION_EMPTY_INPUT, new Dictionary<string, string> { ["reason"] = "payload_too_large" });
             }
 
             await using var sheetStream = sheetEntry.Open();
@@ -516,7 +516,7 @@ public static class FolderParser
             var rows = sheetDoc.Descendants(sNs + "row").ToList();
             if (rows.Count == 0)
             {
-                return Result.Failure<IReadOnlyList<string>>("FolderParser.EmptyWorksheet", "The selected worksheet contains no rows.");
+                return Result.Failure<IReadOnlyList<string>>(ErrorCodes.VALIDATION_EMPTY_INPUT, new Dictionary<string, string> { ["reason"] = "empty_worksheet" });
             }
 
             var folderList = new List<string>(rows.Count);
@@ -587,18 +587,18 @@ public static class FolderParser
 
             if (folderList.Count == 0)
             {
-                return Result.Failure<IReadOnlyList<string>>("FolderParser.NoValidRows", "No valid folder entries could be parsed from the Excel file.");
+                return Result.Failure<IReadOnlyList<string>>(ErrorCodes.VALIDATION_EMPTY_INPUT);
             }
 
             return Result.Success<IReadOnlyList<string>>(folderList);
         }
         catch (InvalidDataException)
         {
-            return Result.Failure<IReadOnlyList<string>>("FolderParser.CorruptedExcel", "The file is not a valid Excel (.xlsx) file or is corrupted.");
+            return Result.Failure<IReadOnlyList<string>>(ErrorCodes.VALIDATION_INVALID_JSON_XML, new Dictionary<string, string> { ["format"] = "xlsx" });
         }
         catch (Exception ex)
         {
-            return Result.Failure<IReadOnlyList<string>>("FolderParser.ExcelReadError", $"Failed to read Excel workbook: {ex.Message}");
+            return Result.Failure<IReadOnlyList<string>>(ErrorCodes.INTERNAL_UNEXPECTED, new Dictionary<string, string> { ["exceptionType"] = ex.GetType().Name });
         }
     }
 
@@ -611,7 +611,7 @@ public static class FolderParser
     {
         if (string.IsNullOrWhiteSpace(filePath))
         {
-            return Result.Failure<IReadOnlyList<string>>("FolderParser.InvalidPath", "File path cannot be empty.");
+            return Result.Failure<IReadOnlyList<string>>(ErrorCodes.VALIDATION_EMPTY_INPUT);
         }
 
         var pathCheck = SecurityGuard.ValidateSafePath(filePath);
@@ -623,15 +623,15 @@ public static class FolderParser
         string safePath = pathCheck.Value;
         if (!File.Exists(safePath))
         {
-            return Result.Failure<IReadOnlyList<string>>("FolderParser.FileNotFound", $"File not found: {safePath}");
+            return Result.Failure<IReadOnlyList<string>>(ErrorCodes.IO_FILE_NOT_FOUND, new Dictionary<string, string> { ["path"] = safePath });
         }
 
         var fileInfo = new FileInfo(safePath);
         if (fileInfo.Length > SecurityGuard.DefaultMaxPayloadBytes)
         {
             return Result.Failure<IReadOnlyList<string>>(
-                "Security.PayloadTooLarge",
-                $"File size ({ByteSizeFormatter.FormatBytes(fileInfo.Length)}) exceeds maximum safe limit ({ByteSizeFormatter.FormatBytes(SecurityGuard.DefaultMaxPayloadBytes)}).");
+                ErrorCodes.VALIDATION_EMPTY_INPUT,
+                new Dictionary<string, string> { ["sizeBytes"] = fileInfo.Length.ToString(System.Globalization.CultureInfo.InvariantCulture) });
         }
 
         string ext = Path.GetExtension(safePath).ToLowerInvariant();

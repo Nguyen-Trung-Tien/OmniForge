@@ -1,6 +1,7 @@
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
+using OmniForge.Core.Common;
 using OmniForge.Core.Contracts;
 using OmniForge.Core.Models;
 using OmniForge.Services;
@@ -146,7 +147,7 @@ public sealed class UpdateServiceTests : IDisposable
         var result = await updateService.LaunchInstallerAsync(evilPath);
 
         Assert.True(result.IsFailure);
-        Assert.Contains("Security", result.Error.Code);
+        Assert.Equal(ErrorCodes.OS_PERM_TRAVERSAL_BLOCKED, result.Error.Code);
     }
 
     [Fact]
@@ -160,7 +161,7 @@ public sealed class UpdateServiceTests : IDisposable
         var result = await updateService.LaunchInstallerAsync(scriptFile);
 
         Assert.True(result.IsFailure);
-        Assert.Equal("Security.InvalidInstallerExtension", result.Error.Code);
+        Assert.Equal(ErrorCodes.OS_PERM_TRAVERSAL_BLOCKED, result.Error.Code);
     }
 
     [Fact]
@@ -178,7 +179,7 @@ public sealed class UpdateServiceTests : IDisposable
         var result = await updateService.DownloadUpdateAsync(insecureUpdate);
 
         Assert.True(result.IsFailure);
-        Assert.Equal("Security.InsecureDownloadUrl", result.Error.Code);
+        Assert.Equal(ErrorCodes.UPDATE_INVALID_MANIFEST, result.Error.Code);
     }
 
     [Fact]
@@ -237,7 +238,7 @@ public sealed class UpdateServiceTests : IDisposable
         var result = await updateService.DownloadUpdateAsync(updateInfo);
 
         Assert.True(result.IsFailure);
-        Assert.Equal("Security.HashMismatch", result.Error.Code);
+        Assert.Equal(ErrorCodes.UPDATE_HASH_MISMATCH, result.Error.Code);
 
         // Ensure temp file and corrupted file were wiped
         var filesInDir = Directory.GetFiles(_tempDirectory);
