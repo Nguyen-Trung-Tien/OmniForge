@@ -11,7 +11,7 @@
 [![Language: C# 13](https://img.shields.io/badge/C%23-13.0-239120?style=for-the-badge&logo=csharp&logoColor=white)](https://learn.microsoft.com/en-us/dotnet/csharp/)
 [![Design: Fluent MicaAlt](https://img.shields.io/badge/Design-Fluent%20MicaAlt-0078D4?style=for-the-badge)](https://learn.microsoft.com/en-us/windows/apps/design/style/mica)
 [![Tests Passing](https://img.shields.io/badge/Tests-143%2F143%20Passed-brightgreen?style=for-the-badge&logo=xunit)](tests/OmniForge.Tests)
-[![Installer: Inno Setup 6](https://img.shields.io/badge/Installer-Inno%20Setup%206-blue?style=for-the-badge)](installer/OmniForge.iss)
+[![Installer: Inno Setup 7](https://img.shields.io/badge/Installer-Inno%20Setup%207-blue?style=for-the-badge)](installer/OmniForge.iss)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](LICENSE)
 
 </div>
@@ -152,11 +152,11 @@ OmniForge/
 
 ### Developer Tooling
 
-1. **.NET 9 SDK**: Version `9.0.100` or later ([Download .NET 9](https://dotnet.microsoft.com/download/dotnet/9.0)).
+1. **.NET 10 LTS SDK**: Version `10.0.100` or later ([Download .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0)).
 2. **Visual Studio 2022** (v17.10+) or **VS Code** with C# Dev Kit:
    - Workload: *.NET Desktop Development*
    - Component: *Windows App SDK C# Templates*
-3. **Inno Setup 6**: Version 6.2+ ([Download Inno Setup](https://jrsoftware.org/isdl.php)) for packaging installer executables.
+3. **Inno Setup 7**: Version 7.0+ ([Download Inno Setup](https://jrsoftware.org/isdl.php)) for packaging installer executables.
 
 ### Setup Instructions
 
@@ -223,7 +223,7 @@ For an automated, color-coded terminal packaging experience with prerequisite de
 ```
 
 The script:
-1. Validates the .NET 9 SDK and Inno Setup 6 compiler installation.
+1. Validates the .NET 10 SDK and Inno Setup 7 compiler installation.
 2. Compiles self-contained binaries to `release\publish\win-x64\`.
 3. Verifies compiled XAML (`.xbf`) and Package Resource Index (`resources.pri`) integrity.
 4. Generates `OmniForge-Setup-v{Version}.exe` in `release\installer\`.

@@ -1,7 +1,7 @@
 using Microsoft.UI.Xaml.Controls;
 using OmniForge.Core.Contracts;
 
-namespace OmniForge.Services.Navigation;
+namespace OmniForge.App.Services;
 
 /// <summary>
 /// Production WinUI 3 implementation of <see cref="INavigationService"/> decoupling the UI Frame from ViewModels.
@@ -98,4 +98,3 @@ public sealed class NavigationService : INavigationService
         }
     }
 }
-

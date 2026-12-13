@@ -9,7 +9,6 @@ using OmniForge.App.ViewModels;
 using OmniForge.Core.Common;
 using OmniForge.Core.Contracts;
 using OmniForge.Services;
-using OmniForge.Services.Navigation;
 using WinRT.Interop;
 
 namespace OmniForge.App.Views;

@@ -3,7 +3,7 @@
     Single-command verification pipeline for AI Agents and CI/CD.
 .DESCRIPTION
     Executes static architectural checks, builds the entire solution with WarningsAsErrors,
-    and runs all Unit, Integration, and Architecture Governance tests.
+    audits vulnerable NuGet packages, and runs all Unit, Integration, and Architecture Governance tests.
 #>
 $ErrorActionPreference = "Stop"
 $solutionRoot = Resolve-Path "$PSScriptRoot\..\.."
@@ -25,8 +25,25 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
-# Step 3: Run Automated Test Suite (Unit + Integration + NetArchTest)
-Write-Host "`n>>> Step 3: Running xUnit & NetArchTest Verification Suite..." -ForegroundColor Yellow
+# Step 3: Dependency Vulnerability Audit
+Write-Host "`n>>> Step 3: Checking Transitive NuGet Package Vulnerabilities..." -ForegroundColor Yellow
+$vulnOutput = dotnet list "$solutionRoot\OmniForge.sln" package --vulnerable --include-transitive 2>&1 | Out-String
+Write-Host $vulnOutput
+if ($vulnOutput -match "(?i)has the following vulnerable packages|Critical|High|Moderate") {
+    Write-Host "[FAILED] Vulnerable NuGet packages detected!" -ForegroundColor Red
+    exit 1
+}
+if ($LASTEXITCODE -ne 0) {
+    if ($vulnOutput -match "NU1301|NU1900|Unable to load the service index") {
+        Write-Host "[WARN] Offline/sandboxed NuGet feed unreachable (NU1301/NU1900); skipping online advisory fetch." -ForegroundColor Yellow
+    } else {
+        Write-Host "[FAILED] Vulnerability audit command failed." -ForegroundColor Red
+        exit $LASTEXITCODE
+    }
+}
+
+# Step 4: Run Automated Test Suite (Unit + Integration + NetArchTest)
+Write-Host "`n>>> Step 4: Running xUnit & NetArchTest Verification Suite..." -ForegroundColor Yellow
 dotnet test "$solutionRoot\tests\OmniForge.Tests\OmniForge.Tests.csproj" -c Debug --no-build --nologo --verbosity normal
 if ($LASTEXITCODE -ne 0) {
     Write-Host "[FAILED] Test suite failed." -ForegroundColor Red
@@ -34,7 +51,6 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Host "`n==========================================================" -ForegroundColor Green
-Write-Host "   ALL CHECKS PASSED: Build, Unit Tests & Arch Rules OK   " -ForegroundColor Green
+Write-Host "   ALL CHECKS PASSED: Build, Audit, Tests & Arch Rules OK " -ForegroundColor Green
 Write-Host "==========================================================" -ForegroundColor Green
 exit 0
-

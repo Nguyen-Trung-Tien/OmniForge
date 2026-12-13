@@ -241,8 +241,46 @@ See https://antigravity.google/docs/skills/ for official Antigravity skill archi
     "doctor" {
         Write-Header "OmniForge Environment & Architecture Doctor"
         $sdkVersion = dotnet --version
-        Write-Host "[OK] .NET SDK Version       : $sdkVersion" -ForegroundColor Green
+        if ($sdkVersion -like "10.*") {
+            Write-Host "[OK] .NET 10 LTS SDK        : $sdkVersion" -ForegroundColor Green
+        } else {
+            Write-Host "[WARN] Expected .NET 10 SDK : found $sdkVersion" -ForegroundColor Yellow
+        }
         Write-Host "[OK] Solution Path          : $SlnPath" -ForegroundColor Green
+
+        $packagesProps = Join-Path $Root "Directory.Packages.props"
+        if (Test-Path $packagesProps) {
+            $winAppSdkLine = Select-String -Path $packagesProps -Pattern 'Include="Microsoft\.WindowsAppSDK"\s+Version="([^"]+)"' | Select-Object -First 1
+            if ($winAppSdkLine) {
+                $wasdkVer = $winAppSdkLine.Matches[0].Groups[1].Value
+                Write-Host "[OK] Windows App SDK (CPM)  : $wasdkVer" -ForegroundColor Green
+            }
+        }
+
+        $appDataRoot = Join-Path $env:LOCALAPPDATA "OmniForge"
+        if (Test-Path $appDataRoot) {
+            Write-Host "[OK] LocalAppData Dir       : $appDataRoot" -ForegroundColor Green
+        } else {
+            Write-Host "[INFO] LocalAppData Dir     : $appDataRoot (will be created on first launch)" -ForegroundColor DarkGray
+        }
+
+        $isccCmd = Get-Command iscc -ErrorAction SilentlyContinue
+        $isccFromPath = if ($isccCmd) { $isccCmd.Source } else { $null }
+        $isccCandidates = @(
+            $isccFromPath,
+            "$env:LOCALAPPDATA\Programs\Inno Setup 7\ISCC.exe",
+            "$env:ProgramFiles\Inno Setup 7\ISCC.exe",
+            "${env:ProgramFiles(x86)}\Inno Setup 7\ISCC.exe",
+            "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe",
+            "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+        ) | Where-Object { $_ -and (Test-Path $_) }
+        $isccPath = $isccCandidates | Select-Object -First 1
+        if ($isccPath) {
+            Write-Host "[OK] Inno Setup Compiler    : $isccPath" -ForegroundColor Green
+        } else {
+            Write-Host "[WARN] Inno Setup 7 (ISCC)  : Not found (required for .\forge package)" -ForegroundColor Yellow
+        }
 
         $skills = Get-ChildItem -Path (Join-Path $Root ".agents\skills") -Directory
         Write-Host "[OK] Installed Agent Skills : $($skills.Count) ($($skills.Name -join ', '))" -ForegroundColor Green
@@ -292,14 +330,17 @@ See https://antigravity.google/docs/skills/ for official Antigravity skill archi
         $isccFromPath = if ($isccCmd) { $isccCmd.Source } else { $null }
         $isccCandidates = @(
             $isccFromPath,
-            "$env:LOCALAPPDATA\Programs\Inno Setup 6\iscc.exe",
-            "${env:ProgramFiles(x86)}\Inno Setup 6\iscc.exe",
-            "$env:ProgramFiles\Inno Setup 6\iscc.exe"
+            "$env:LOCALAPPDATA\Programs\Inno Setup 7\ISCC.exe",
+            "$env:ProgramFiles\Inno Setup 7\ISCC.exe",
+            "${env:ProgramFiles(x86)}\Inno Setup 7\ISCC.exe",
+            "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe",
+            "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
         ) | Where-Object { $_ -and (Test-Path $_) }
 
         $isccPath = $isccCandidates | Select-Object -First 1
         if (-not $isccPath) {
-            Write-Host "[ERROR] Inno Setup compiler (iscc.exe) not found on system." -ForegroundColor Red
+            Write-Host "[ERROR] Inno Setup 7 compiler (ISCC.exe) not found on system." -ForegroundColor Red
             exit 1
         }
 

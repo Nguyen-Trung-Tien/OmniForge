@@ -45,9 +45,11 @@ Compression=lzma2/ultra64
 SolidCompression=yes
 WizardStyle=modern
 
-; Safe Application Closing during Upgrade
+; Safe Application Closing & Single-Instance Mutex Sync during Upgrade
+AppMutex=Global\OmniForge_SingleInstance_Mutex
 CloseApplications=yes
 CloseApplicationsFilter=*.exe
+RestartApplications=yes
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"

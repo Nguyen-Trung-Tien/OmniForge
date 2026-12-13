@@ -25,6 +25,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<DialogService>();
         services.AddSingleton<IDialogService>(sp => sp.GetRequiredService<DialogService>());
         services.AddSingleton<INotificationService, NotificationService>();
+        services.AddSingleton<NavigationService>();
+        services.AddSingleton<INavigationService>(sp => sp.GetRequiredService<NavigationService>());
         services.AddSingleton<LocalizationManager>();
 
         // 2. Shell Window & Core Pages

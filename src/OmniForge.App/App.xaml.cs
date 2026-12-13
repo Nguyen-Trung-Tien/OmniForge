@@ -6,20 +6,22 @@ using OmniForge.App.Extensions;
 using OmniForge.App.Helpers;
 using OmniForge.App.Modules.Dashboard;
 using OmniForge.App.Views;
+using OmniForge.App.Services;
+using OmniForge.Core.Common;
 using OmniForge.Core.Contracts;
 using OmniForge.Services;
-using OmniForge.Services.Navigation;
 
 namespace OmniForge.App;
 
 /// <summary>
 /// Provides application-specific behavior, hosts the DI IoC container,
-/// and implements global crash telemetry and fault-isolated exception dialogs.
+/// enforces single-instance execution, and implements global crash telemetry and fault-isolated exception dialogs.
 /// </summary>
 public partial class App : Application
 {
     private Window? _window;
     private readonly ILogger<App> _logger;
+    private readonly ISingleInstanceService _singleInstanceService;
     private int _isErrorDialogShowing;
 
     /// <summary>
@@ -59,11 +61,12 @@ public partial class App : Application
 
         Services = ConfigureServices();
         _logger = Services.GetRequiredService<ILogger<App>>();
+        _singleInstanceService = Services.GetRequiredService<ISingleInstanceService>();
 
         var locService = Services.GetRequiredService<ILocalizationService>();
         LocalizationManager.Current?.AttachService(locService);
 
-        _logger.LogInformation("OmniForge Utility Suite host initialized.");
+        _logger.LogInformation("OmniForge Utility Suite host initialized (CorrelationId: {CorrelationId}).", CorrelationContext.CurrentId);
     }
 
     /// <summary>
@@ -75,6 +78,10 @@ public partial class App : Application
 
         // 1. Core & Infrastructure Services (ToolRegistry, FileSystem, LocalSettings, SettingsService, Navigation, Logging)
         services.AddOmniForgeServices();
+        if (Program.ActiveSingleInstance is not null)
+        {
+            services.AddSingleton<ISingleInstanceService>(Program.ActiveSingleInstance);
+        }
 
         // 2. Application Presentation Layer & Auto-Discovered Modules
         services.AddAppServices();
@@ -105,8 +112,50 @@ public partial class App : Application
     /// </summary>
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
+        var storageLifecycle = Services.GetRequiredService<IStorageLifecycleService>();
+        _ = InitializeStorageAsync(storageLifecycle);
+
         _window = Services.GetRequiredService<MainWindow>();
+        _window.Closed += OnMainWindowClosed;
         _window.Activate();
+    }
+
+    private async Task InitializeStorageAsync(IStorageLifecycleService storageLifecycle)
+    {
+        try
+        {
+            await storageLifecycle.InitializeAsync().ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogCritical(ex, "Failed to initialize SQLite WAL storage on startup.");
+        }
+    }
+
+    private async void OnMainWindowClosed(object sender, WindowEventArgs args)
+    {
+        try
+        {
+            var storageLifecycle = Services.GetRequiredService<IStorageLifecycleService>();
+            await storageLifecycle.CheckpointAndCloseAsync().ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to checkpoint SQLite WAL on window close.");
+        }
+        finally
+        {
+            FlushAndDisposeInfrastructure();
+        }
+    }
+
+    private void FlushAndDisposeInfrastructure()
+    {
+        _singleInstanceService.Dispose();
+        if (Services is IDisposable disposableProvider)
+        {
+            disposableProvider.Dispose();
+        }
     }
 
     private void OnUnhandledException(object sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs e)
@@ -120,7 +169,12 @@ public partial class App : Application
     {
         if (e.ExceptionObject is Exception ex)
         {
-            _logger.LogCritical(ex, "AppDomain Unhandled Exception: {Message}", ex.Message);
+            _logger.LogCritical(ex, "AppDomain Unhandled Exception (IsTerminating={IsTerminating}): {Message}", e.IsTerminating, ex.Message);
+            if (e.IsTerminating)
+            {
+                FlushAndDisposeInfrastructure();
+                return;
+            }
             DisplayUnhandledErrorDialog(ex, "AppDomain Unhandled Exception");
         }
     }

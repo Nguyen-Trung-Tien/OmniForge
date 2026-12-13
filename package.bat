@@ -21,12 +21,12 @@ echo %CYAN%%BOLD%===============================================================
 echo.
 
 :: 1. Check for .NET SDK
-echo %GRAY%[1/5]%RESET% Verifying .NET 9.0 SDK installation...
+echo %GRAY%[1/5]%RESET% Verifying .NET 10.0 SDK installation...
 where dotnet >nul 2>&1
 if %errorlevel% neq 0 (
     echo.
     echo %RED%%BOLD%[ERROR] .NET SDK was not found in your system PATH.%RESET%
-    echo %YELLOW%Please download and install .NET 9.0 SDK from:%RESET%
+    echo %YELLOW%Please download and install .NET 10.0 SDK from:%RESET%
     echo https://dotnet.microsoft.com/download
     echo.
     pause
@@ -36,17 +36,35 @@ if %errorlevel% neq 0 (
 for /f "delims=" %%V in ('dotnet --version 2^>nul') do set "DOTNET_VERSION=%%V"
 echo   %GREEN%[  OK  ]%RESET% .NET SDK Version: %WHITE%!DOTNET_VERSION!%RESET%
 
-:: 2. Locate Inno Setup Compiler (ISCC.exe)
-echo %GRAY%[2/5]%RESET% Locating Inno Setup 6 compiler (ISCC.exe)...
+:: 2. Locate Inno Setup 7 Compiler (ISCC.exe)
+echo %GRAY%[2/5]%RESET% Locating Inno Setup 7 compiler (ISCC.exe)...
 set "ISCC="
 
-if exist "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" (
-    set "ISCC=%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe"
+where iscc >nul 2>&1
+if %errorlevel% equ 0 (
+    for /f "delims=" %%I in ('where iscc 2^>nul') do (
+        set "ISCC=%%I"
+        goto :FoundISCC
+    )
+)
+
+if exist "%ProgramFiles%\Inno Setup 7\ISCC.exe" (
+    set "ISCC=%ProgramFiles%\Inno Setup 7\ISCC.exe"
     goto :FoundISCC
 )
 
-if exist "C:\Users\%USERNAME%\AppData\Local\Programs\Inno Setup 6\ISCC.exe" (
-    set "ISCC=C:\Users\%USERNAME%\AppData\Local\Programs\Inno Setup 6\ISCC.exe"
+if exist "%ProgramFiles(x86)%\Inno Setup 7\ISCC.exe" (
+    set "ISCC=%ProgramFiles(x86)%\Inno Setup 7\ISCC.exe"
+    goto :FoundISCC
+)
+
+if exist "%LOCALAPPDATA%\Programs\Inno Setup 7\ISCC.exe" (
+    set "ISCC=%LOCALAPPDATA%\Programs\Inno Setup 7\ISCC.exe"
+    goto :FoundISCC
+)
+
+if exist "%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe" (
+    set "ISCC=%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe"
     goto :FoundISCC
 )
 
@@ -60,19 +78,11 @@ if exist "%ProgramFiles%\Inno Setup 6\ISCC.exe" (
     goto :FoundISCC
 )
 
-where iscc >nul 2>&1
-if %errorlevel% equ 0 (
-    for /f "delims=" %%I in ('where iscc 2^>nul') do (
-        set "ISCC=%%I"
-        goto :FoundISCC
-    )
-)
-
 :FoundISCC
 if "%ISCC%"=="" (
     echo.
-    echo %RED%%BOLD%[ERROR] Inno Setup 6 Compiler [ISCC.exe] was not found.%RESET%
-    echo %YELLOW%Please download and install Inno Setup 6 from:%RESET%
+    echo %RED%%BOLD%[ERROR] Inno Setup 7 Compiler [ISCC.exe] was not found.%RESET%
+    echo %YELLOW%Please download and install Inno Setup 7 from:%RESET%
     echo https://jrsoftware.org/isdl.php
     echo.
     pause
