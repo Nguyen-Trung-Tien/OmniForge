@@ -32,6 +32,7 @@ public sealed partial class LuckyWheelPage : Page, IDisposable
     private readonly List<ConfettiParticle> _confetti = [];
     private DateTime _lastFrameTime = DateTime.UtcNow;
     private bool _isRenderLoopActive;
+    private bool _isCleanedUp;
 
     public LuckyWheelPage()
     {
@@ -44,6 +45,7 @@ public sealed partial class LuckyWheelPage : Page, IDisposable
 
     private void OnPageLoaded(object sender, RoutedEventArgs e)
     {
+        _isCleanedUp = false;
         ViewModel.WheelAngleUpdated += OnWheelAngleUpdated;
         ViewModel.DividerTickOccurred += OnDividerTickOccurred;
         ViewModel.SpinCompleted += OnSpinCompleted;
@@ -64,6 +66,9 @@ public sealed partial class LuckyWheelPage : Page, IDisposable
 
     private void CleanupWin2DAndViewModel()
     {
+        if (_isCleanedUp) return;
+        _isCleanedUp = true;
+
         StopRenderLoop();
 
         ViewModel.WheelAngleUpdated -= OnWheelAngleUpdated;
@@ -423,10 +428,7 @@ public sealed partial class LuckyWheelPage : Page, IDisposable
 
     public void Dispose()
     {
-        _labelFormat?.Dispose();
-        _centerHubFormat?.Dispose();
-        _labelFormat = null;
-        _centerHubFormat = null;
+        CleanupWin2DAndViewModel();
     }
 
     private sealed class ConfettiParticle

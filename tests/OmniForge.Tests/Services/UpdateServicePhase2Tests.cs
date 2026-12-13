@@ -88,6 +88,7 @@ public sealed class UpdateServicePhase2Tests : IDisposable
         var service = new UpdateService(
             _settingsService,
             _fileSystemService,
+            currentVersion: "0.1.0-alpha",
             updatesDirectory: _tempDir,
             backgroundTaskRunner: runner,
             processStarter: _ => true);
@@ -114,6 +115,7 @@ public sealed class UpdateServicePhase2Tests : IDisposable
         var service = new UpdateService(
             _settingsService,
             _fileSystemService,
+            currentVersion: "0.1.0-alpha",
             updatesDirectory: _tempDir,
             storageLifecycleService: storageStub,
             singleInstanceService: mutexStub,

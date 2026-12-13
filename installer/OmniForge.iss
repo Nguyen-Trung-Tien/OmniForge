@@ -3,7 +3,7 @@
 ; =====================================================================
 
 #define MyAppName "OmniForge Utility Suite"
-#define MyAppVersion "0.1.0-alpha"
+#define MyAppVersion "1.0.0"
 #define MyAppPublisher "OmniForge Contributors"
 #define MyAppURL "https://github.com/OmniForge/OmniForge"
 #define MyAppExeName "OmniForge.App.exe"

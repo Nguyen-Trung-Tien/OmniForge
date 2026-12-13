@@ -53,11 +53,17 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
-# Step 5: Run Automated Test Suite (Unit + Integration + NetArchTest)
+# Step 5: Run Automated Test Suite (Unit + Integration + NetArchTest + App ViewModel Tests)
 Write-Host "`n>>> Step 5: Running xUnit & NetArchTest Verification Suite..." -ForegroundColor Yellow
 dotnet test "$solutionRoot\tests\OmniForge.Tests\OmniForge.Tests.csproj" -c Debug --no-build --nologo --verbosity normal
 if ($LASTEXITCODE -ne 0) {
-    Write-Host "[FAILED] Test suite failed." -ForegroundColor Red
+    Write-Host "[FAILED] OmniForge.Tests suite failed." -ForegroundColor Red
+    exit $LASTEXITCODE
+}
+
+dotnet test "$solutionRoot\tests\OmniForge.App.Tests\OmniForge.App.Tests.csproj" -c Debug -p:Platform=x64 --no-build --nologo --verbosity normal
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "[FAILED] OmniForge.App.Tests suite failed." -ForegroundColor Red
     exit $LASTEXITCODE
 }
 

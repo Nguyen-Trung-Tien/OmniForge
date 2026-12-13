@@ -9,7 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [1.0.0] - 2026-12-13
+
 ### Added
+- **Phase 5 Release Hardening & WinUI 3 ViewModel Test Suite (`OmniForge.App.Tests`)**:
+  - Added dedicated `net10.0-windows10.0.19041.0` test project verifying concrete ViewModel 5-state transitions, `IDirtyStateAware` guards, and `NetArchTest` code-behind/SQLite boundary enforcement.
+  - Added global `Ctrl+,` Settings keyboard accelerator in `MainWindow.xaml.cs` and integrated `OmniForge.App.Tests` into `.\forge verify`.
 - **Unified Reusable Modal, Alert & Toast Notification System (`IDialogService` / `INotificationService`)**:
   - Added `IDialogService`, `INotificationService`, and `DialogModels` in `OmniForge.Core` with theme-synchronized `DialogService` and `NotificationService` in `OmniForge.App`.
   - Built reusable XAML modal views (`AlertDialogContent`, `InputPromptDialogContent`, `ErrorDetailsDialogContent`, `SmartImportDialogContent`, `LuckyWheelWinnerDialogContent`, and `CommandPaletteDialogContent`).
@@ -66,6 +73,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Removed unused wrapper `src/OmniForge.Services/AppSettingsService.cs` and its redundant registration in DI, unifying under `ISettingsService`.
 
 ### Fixed
+- **Settings Nested ScrollViewer & Win2D Lifecycle Idempotency**:
+  - Removed nested `<ScrollViewer>` in `SettingsPage.xaml` Release Notes expander to enforce zero double-scroll.
+  - Added idempotent cleanup guard in `LuckyWheelPage.xaml.cs` so `OnNavigatedFrom`, `Unloaded`, and `Dispose()` never double-release Win2D resources.
+  - Updated `DashboardToolItemViewModel`, `DashboardHistoryItemViewModel`, and `LogEntryViewModel` to inherit from `ObservableObject`.
 - **Startup Module Activation Error Banner Race Condition**:
   - Fixed startup race condition where `MainWindowViewModel` attempted to restore and navigate to the initial module inside its constructor before `NavigationService` was initialized with the host WinUI 3 `Frame`.
   - Moved initial module selection restoration to an explicit `RestoreInitialSelectionAsync` invocation in `MainWindow.xaml.cs` after `navService.Initialize(ContentFrame)` is complete.

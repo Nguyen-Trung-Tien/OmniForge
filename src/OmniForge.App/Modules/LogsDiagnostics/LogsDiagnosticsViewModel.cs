@@ -7,7 +7,7 @@ using OmniForge.Core.Models;
 
 namespace OmniForge.App.Modules.LogsDiagnostics;
 
-public sealed class LogEntryViewModel
+public sealed partial class LogEntryViewModel : ObservableObject
 {
     public string Timestamp { get; }
     public string Level { get; }

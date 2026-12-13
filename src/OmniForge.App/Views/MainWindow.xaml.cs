@@ -95,6 +95,18 @@ public sealed partial class MainWindow : Window
         // Trigger initial item binding and restore last module navigation
         ViewModel.RefreshNavigationItems();
         _ = ViewModel.RestoreInitialSelectionAsync();
+
+        var settingsAccelerator = new Microsoft.UI.Xaml.Input.KeyboardAccelerator
+        {
+            Key = (Windows.System.VirtualKey)188,
+            Modifiers = Windows.System.VirtualKeyModifiers.Control
+        };
+        settingsAccelerator.Invoked += (_, args) =>
+        {
+            ViewModel.NavigateSettingsCommand.Execute(null);
+            args.Handled = true;
+        };
+        RootGrid.KeyboardAccelerators.Add(settingsAccelerator);
     }
 
     private void OnRootElementActualThemeChanged(FrameworkElement sender, object args)

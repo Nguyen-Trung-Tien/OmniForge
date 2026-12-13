@@ -30,7 +30,7 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
     // --- Appearance & System Preferences ---
 
     [ObservableProperty]
-    public partial string AppVersion { get; set; } = "0.1.0-alpha";
+    public partial string AppVersion { get; set; } = "1.0.0";
 
     [ObservableProperty]
     public partial bool EnableMicaAlt { get; set; } = true;

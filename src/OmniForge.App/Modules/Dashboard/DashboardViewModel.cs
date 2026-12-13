@@ -10,7 +10,7 @@ using OmniForge.Core.Modules.Checksum;
 
 namespace OmniForge.App.Modules.Dashboard;
 
-public sealed class DashboardToolItemViewModel
+public sealed partial class DashboardToolItemViewModel : ObservableObject
 {
     private readonly ILocalizationService? _loc;
     public IToolModule Module { get; }
@@ -34,7 +34,7 @@ public sealed class DashboardToolItemViewModel
     }
 }
 
-public sealed class DashboardHistoryItemViewModel
+public sealed partial class DashboardHistoryItemViewModel : ObservableObject
 {
     public string Id { get; }
     public string ModuleId { get; }

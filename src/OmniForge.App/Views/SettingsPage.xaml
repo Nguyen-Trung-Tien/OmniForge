@@ -175,14 +175,15 @@
                             <Expander Header="{x:Bind ViewModel.UpdatesReleaseNotesLabel, Mode=OneWay}"
                                       HorizontalAlignment="Stretch"
                                       Visibility="{x:Bind ViewModel.HasReleaseNotes, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                                <ScrollViewer MaxHeight="220" VerticalScrollBarVisibility="Auto">
-                                    <TextBox Text="{x:Bind ViewModel.ReleaseNotesText, Mode=OneWay}"
-                                             IsReadOnly="True"
-                                             TextWrapping="Wrap"
-                                             Style="{StaticResource MonospaceCodeTextBoxStyle}"
-                                             BorderThickness="0"
-                                             Background="Transparent" />
-                                </ScrollViewer>
+                                <TextBox Text="{x:Bind ViewModel.ReleaseNotesText, Mode=OneWay}"
+                                         IsReadOnly="True"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         MaxHeight="220"
+                                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                         Style="{StaticResource MonospaceCodeTextBoxStyle}"
+                                         BorderThickness="0"
+                                         Background="Transparent" />
                             </Expander>
                         </StackPanel>
                     </Border>

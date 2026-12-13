@@ -25,7 +25,7 @@ public sealed class UpdateService : IUpdateService
     public const string FeedUrlSettingKey = "Update.FeedUrl";
 
     public const string DefaultGitHubRepoFeed = "https://api.github.com/repos/OmniForge/OmniForge/releases";
-    public const string DefaultCurrentVersion = "0.1.0-alpha";
+    public const string DefaultCurrentVersion = "1.0.0";
 
     private readonly ISettingsService _settingsService;
     private readonly IFileSystemService _fileSystemService;

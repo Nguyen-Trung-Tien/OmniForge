@@ -63,6 +63,13 @@ public sealed class SqliteStorageTests : IDisposable
         }
 
         await lifecycle.CheckpointAndCloseAsync();
+
+        // Verify PRAGMA wal_checkpoint(TRUNCATE) truncated the WAL file cleanly
+        var walPath = _dbPath + "-wal";
+        if (File.Exists(walPath))
+        {
+            Assert.Equal(0L, new FileInfo(walPath).Length);
+        }
     }
 
     [Fact]

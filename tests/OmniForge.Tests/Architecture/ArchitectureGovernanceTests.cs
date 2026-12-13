@@ -20,7 +20,9 @@ public sealed class ArchitectureGovernanceTests
                 "OmniForge.Services",
                 "OmniForge.App",
                 "Microsoft.UI.Xaml",
-                "Microsoft.WindowsAppSDK")
+                "Microsoft.WindowsAppSDK",
+                "Microsoft.Data.Sqlite",
+                "SQLitePCLRaw")
             .GetResult();
 
         Assert.True(result.IsSuccessful, $"OmniForge.Core violated Clean Architecture dependency rules: {string.Join(", ", result.FailingTypeNames ?? [])}");
