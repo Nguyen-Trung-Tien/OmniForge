@@ -1,0 +1,19 @@
+---
+description: OmniForge Utility Suite canonical workspace rules and architecture governance
+globs: "**/*"
+alwaysApply: true
+---
+
+# OmniForge Governance Entrypoint
+
+All changes in this repository must strictly follow `.agents/AGENTS.md` and `.agents/rules/`:
+- `.agents/rules/00-architecture.md`
+- `.agents/rules/01-code-standards-threading.md`
+- `.agents/rules/02-desktop-ui-anti-slop.md`
+- `.agents/rules/03-security-permissions.md`
+- `.agents/rules/04-git-quality-gates.md`
+
+Key invariants:
+- `.NET 10 LTS` + WinUI 3 + `CommunityToolkit.Mvvm` + `Microsoft.Data.Sqlite` (WAL) + `Win2D`.
+- Respect the 4-Tier File Permission Matrix in `.agents/rules/03-security-permissions.md`.
+- Run `.\forge verify` after code changes.

@@ -1,0 +1,4 @@
+<!-- Example .resw entry for ERROR_CODES -->
+<data name="Error_IO_FILE_NOT_FOUND" xml:space="preserve">
+  <value>Không tìm thấy tệp được chỉ định.</value>
+</data>

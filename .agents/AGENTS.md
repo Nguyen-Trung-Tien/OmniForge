@@ -177,5 +177,22 @@ Whenever a new skill is created:
 - **Mandate**: Whenever a non-trivial runtime error, architecture race condition, platform quirk, or unique technical issue is diagnosed and resolved, the agent **MUST** package the solution into a dedicated skill via `issue-skill-distiller` (or `.\forge distill-issue <Name>`).
 - This guarantees continuous, autonomous agent evolution: future agent runs can immediately identify similar issues, apply verified runbooks, and avoid repeating root-cause investigations.
 
+---
+
+## 8. Brownfield Upgrade Governance Addendum (`.NET 10 LTS` & Hybrid Storage)
+
+1. **Canonical Numbered Rules (`.agents/rules/`):**
+   - `00-architecture.md` — 3-layer Clean Architecture & `IToolModule` auto-discovery.
+   - `01-code-standards-threading.md` — `.NET 10 LTS`, `Nullable=enable`, `TreatWarningsAsErrors=true`, async/cancellation, `Result<T, AppError>`.
+   - `02-desktop-ui-anti-slop.md` — `Modern Minimalism UI` + `MicaAlt` shell only, HEX tokens, `Segoe UI Variable` + `Cascadia Mono`, `tabular-nums`, 0 Emoji, `.resw` i18n (`vi-VN` default / `en-US`).
+   - `03-security-permissions.md` — `FileSystemGuard`, Windows DPAPI (`ISecretStorePort`), `NuGetAudit` + CPM, and the **4-Tier File Permission Matrix**.
+   - `04-git-quality-gates.md` — Conventional Commits and `.\forge verify` (static arch + build + `NuGetAudit` + `i18n:check` + tests).
+2. **Hybrid `LOCAL_EMBEDDED` Storage:**
+   - **SQLite WAL** (`Microsoft.Data.Sqlite` + `SQLitePCLRaw.bundle_e_sqlite3`) exclusively for Undo Journals, Tool Presets/History, and `task_history` / append-only `audit_logs`.
+   - **JSON (`settings.json`)** for lightweight preferences with `schemaVersion` + `.corrupt.{timestamp}.bak` auto-recovery.
+3. **Additional Phase 0 Skills:** `db-migration-safe`, `i18n-sync`, `desktop-qa-memory-audit` (added alongside the 17 existing skills).
+4. **Multi-IDE Entrypoints:** Synchronized via `CLAUDE.md`, `.cursor/rules/00-agents-rule.mdc`, and `.github/copilot-instructions.md`.
+
+
 
 
