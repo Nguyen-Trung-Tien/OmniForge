@@ -2,6 +2,7 @@ using OmniForge.Core.Common;
 using OmniForge.Core.Contracts;
 using OmniForge.Core.Models;
 using OmniForge.Core.Modules.FolderCreator;
+using OmniForge.Services.Security;
 
 namespace OmniForge.App.Modules.BatchFolder;
 
@@ -40,6 +41,18 @@ public interface IBatchFolderService
     /// Parses folder names from raw text lines, supporting delimiters and optional sanitization.
     /// </summary>
     Result<IReadOnlyList<string>> ParseFolderListFromText(string rawText, bool sanitize = true);
+
+    /// <summary>
+    /// Validates planned paths against <see cref="FileSystemGuard"/> to block path traversal.
+    /// </summary>
+    Result ValidatePlannedPaths(string rootDirectory, IReadOnlyList<FolderItemNode> items);
+
+    /// <summary>
+    /// Safely removes newly created empty directories in reverse order.
+    /// </summary>
+    Task<Result<int>> UndoCreatedFoldersAsync(
+        IReadOnlyList<string> createdFolderPaths,
+        CancellationToken cancellationToken = default);
 }
 
 /// <summary>
@@ -87,6 +100,74 @@ public sealed class BatchFolderService : IBatchFolderService
     public Result<IReadOnlyList<string>> ParseFolderListFromText(string rawText, bool sanitize = true)
     {
         return FolderParser.ParseLinesFromText(rawText, sanitize);
+    }
+
+    /// <inheritdoc />
+    public Result ValidatePlannedPaths(string rootDirectory, IReadOnlyList<FolderItemNode> items)
+    {
+        if (string.IsNullOrWhiteSpace(rootDirectory))
+        {
+            return Result.Success();
+        }
+
+        var rootCheck = FileSystemGuard.ValidatePath(rootDirectory);
+        if (rootCheck.IsFailure)
+        {
+            return Result.Failure(rootCheck.Error);
+        }
+
+        foreach (var item in items)
+        {
+            var check = FileSystemGuard.ValidatePath(item.FullPath, rootCheck.Value);
+            if (check.IsFailure)
+            {
+                return Result.Failure(check.Error);
+            }
+        }
+
+        return Result.Success();
+    }
+
+    /// <inheritdoc />
+    public async Task<Result<int>> UndoCreatedFoldersAsync(
+        IReadOnlyList<string> createdFolderPaths,
+        CancellationToken cancellationToken = default)
+    {
+        if (createdFolderPaths is null || createdFolderPaths.Count == 0)
+        {
+            return Result.Success(0);
+        }
+
+        return await Task.Run(() =>
+        {
+            int removed = 0;
+            // Reverse order (deepest child directories first)
+            for (int i = createdFolderPaths.Count - 1; i >= 0; i--)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var path = createdFolderPaths[i];
+                if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
+                {
+                    continue;
+                }
+
+                try
+                {
+                    // Only delete if empty so pre-existing user files are never touched
+                    if (!Directory.EnumerateFileSystemEntries(path).Any())
+                    {
+                        Directory.Delete(path, recursive: false);
+                        removed++;
+                    }
+                }
+                catch
+                {
+                    // Best-effort per folder; continue rolling back remaining empty folders
+                }
+            }
+
+            return Result.Success(removed);
+        }, cancellationToken).ConfigureAwait(false);
     }
 }
 

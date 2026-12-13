@@ -9,6 +9,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Navigation;
 using OmniForge.Core.Modules.LuckyWheel;
 using Windows.UI;
 
@@ -50,7 +51,18 @@ public sealed partial class LuckyWheelPage : Page, IDisposable
         StartRenderLoop();
     }
 
+    protected override void OnNavigatedFrom(NavigationEventArgs e)
+    {
+        base.OnNavigatedFrom(e);
+        CleanupWin2DAndViewModel();
+    }
+
     private void OnPageUnloaded(object sender, RoutedEventArgs e)
+    {
+        CleanupWin2DAndViewModel();
+    }
+
+    private void CleanupWin2DAndViewModel()
     {
         StopRenderLoop();
 
@@ -58,10 +70,20 @@ public sealed partial class LuckyWheelPage : Page, IDisposable
         ViewModel.DividerTickOccurred -= OnDividerTickOccurred;
         ViewModel.SpinCompleted -= OnSpinCompleted;
 
+        if (WheelCanvas is not null)
+        {
+            WheelCanvas.CreateResources -= WheelCanvas_CreateResources;
+            WheelCanvas.Draw -= WheelCanvas_Draw;
+            WheelCanvas.PointerPressed -= WheelCanvas_PointerPressed;
+            WheelCanvas.RemoveFromVisualTree();
+        }
+
         _labelFormat?.Dispose();
         _centerHubFormat?.Dispose();
         _labelFormat = null;
         _centerHubFormat = null;
+
+        ViewModel.Dispose();
     }
 
     private void StartRenderLoop()

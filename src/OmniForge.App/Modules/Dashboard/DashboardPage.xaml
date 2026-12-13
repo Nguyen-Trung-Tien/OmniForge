@@ -6,315 +6,341 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:controls="using:OmniForge.App.Controls"
-    xmlns:contracts="using:OmniForge.Core.Contracts"
+    xmlns:primitives="using:OmniForge.App.Controls.Primitives"
+    xmlns:shared="using:OmniForge.App.Controls.Shared"
     xmlns:vm="using:OmniForge.App.Modules.Dashboard"
     mc:Ignorable="d">
+
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator Key="F5" Invoked="RefreshAccelerator_Invoked" />
+    </Page.KeyboardAccelerators>
 
     <ScrollViewer x:Name="RootScrollViewer" Style="{StaticResource PageScrollViewerStyle}">
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="ResponsiveStates">
-                <VisualState x:Name="WideState">
+                <VisualState x:Name="ExpandedState">
                     <VisualState.StateTriggers>
-                        <AdaptiveTrigger MinWindowWidth="980" />
+                        <AdaptiveTrigger MinWindowWidth="1008" />
                     </VisualState.StateTriggers>
                 </VisualState>
-                <VisualState x:Name="NarrowState">
+                <VisualState x:Name="CompactState">
                     <VisualState.StateTriggers>
                         <AdaptiveTrigger MinWindowWidth="0" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
                         <Setter Target="RootScrollViewer.Padding" Value="{StaticResource OmniCompactPagePadding}" />
-                        <Setter Target="StatusCol1.Width" Value="0" />
-                        <Setter Target="HighlightsCard.(Grid.Row)" Value="1" />
-                        <Setter Target="HighlightsCard.(Grid.Column)" Value="0" />
-                        <Setter Target="FilterCol0.Width" Value="*" />
-                        <Setter Target="FilterCol1.Width" Value="0" />
-                        <Setter Target="FilterCol2.Width" Value="0" />
-                        <Setter Target="FilterBox.(Grid.Row)" Value="1" />
-                        <Setter Target="FilterBox.(Grid.Column)" Value="0" />
-                        <Setter Target="FilterBox.(Grid.ColumnSpan)" Value="3" />
-                        <Setter Target="FilterBox.Margin" Value="0,10,0,0" />
+                        <Setter Target="BentoRightColumn.Width" Value="0" />
+                        <Setter Target="RightColumnStack.(Grid.Row)" Value="1" />
+                        <Setter Target="RightColumnStack.(Grid.Column)" Value="0" />
                     </VisualState.Setters>
                 </VisualState>
             </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
 
-        <StackPanel Style="{StaticResource PageRootStackPanelStyle}">
-            <controls:ToolHeaderControl
+        <StackPanel Style="{StaticResource PageRootStackPanelStyle}" Spacing="20">
+            <shared:PageHeader
                 Title="{x:Bind ViewModel.PageTitle, Mode=OneWay}"
                 Subtitle="{x:Bind ViewModel.PageSubtitle, Mode=OneWay}"
-                HasError="{x:Bind ViewModel.HasError, Mode=TwoWay}"
-                ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=TwoWay}" />
+                IconGlyph="&#xE80F;"
+                HasError="{x:Bind ViewModel.HasError, Mode=OneWay}"
+                ErrorCode="{x:Bind ViewModel.ErrorCode, Mode=OneWay}"
+                ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                CorrelationId="{x:Bind ViewModel.CorrelationId, Mode=OneWay}">
+                <shared:PageHeader.HeaderActions>
+                    <Button Command="{x:Bind ViewModel.RefreshDashboardCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon FontFamily="{StaticResource FluentIconsFontFamily}" Glyph="&#xE72C;" FontSize="13" />
+                            <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[Common_Refresh]}" />
+                        </StackPanel>
+                    </Button>
+                </shared:PageHeader.HeaderActions>
+            </shared:PageHeader>
 
-            <!-- System Architecture & Active Modules Overview -->
+            <!-- Asymmetric 8/4 Bento Grid -->
             <Grid ColumnSpacing="16" RowSpacing="16">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition x:Name="StatusCol0" Width="*" />
-                    <ColumnDefinition x:Name="StatusCol1" Width="*" />
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition x:Name="BentoRightColumn" Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Quick Workspace Actions Card -->
-                <controls:SectionCardControl
-                    Grid.Row="0"
-                    Grid.Column="0"
-                    VerticalAlignment="Stretch"
-                    Title="{x:Bind ViewModel.SystemStatusTitle, Mode=OneWay}"
-                    Subtitle="{x:Bind ViewModel.SystemStatusSubtitle, Mode=OneWay}"
-                    IconGlyph="&#xE9D9;">
-                    <StackPanel Spacing="12">
-                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                            <Border Style="{StaticResource StatusBadgeBorderStyle}">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <FontIcon Glyph="&#xE73E;" FontSize="12" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
-                                    <TextBlock Text="{x:Bind ViewModel.RegisteredToolsLabel, Mode=OneWay}"
-                                               Style="{ThemeResource CaptionTextBlockStyle}"
-                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                    <TextBlock Text="{x:Bind ViewModel.RegisteredModuleCount, Mode=OneWay}"
-                                               Style="{ThemeResource BodyStrongTextBlockStyle}"
-                                               Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                <!-- 8-Column Left: Hero Quick-Launch + Recent Task History -->
+                <StackPanel Grid.Row="0" Grid.Column="0" Spacing="16">
+                    <!-- Hero Quick-Launch -->
+                    <primitives:BentoCard
+                        Title="{x:Bind ViewModel.AvailableUtilitiesTitle, Mode=OneWay}"
+                        Subtitle="{x:Bind ViewModel.AvailableUtilitiesSubtitle, Mode=OneWay}"
+                        IconGlyph="&#xE71D;">
+                        <primitives:BentoCard.HeaderAction>
+                            <TextBox Width="220"
+                                     PlaceholderText="{x:Bind ViewModel.FilterPlaceholder, Mode=OneWay}"
+                                     Text="{x:Bind ViewModel.FilterQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        </primitives:BentoCard.HeaderAction>
+                        <primitives:BentoCard.CardContent>
+                            <StackPanel Spacing="12">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Content="{Binding Source={StaticResource Loc}, Path=[Dashboard_Category_All]}"
+                                            Padding="12,5"
+                                            FontSize="12"
+                                            Command="{x:Bind ViewModel.FilterByCategoryCommand}"
+                                            CommandParameter="All" />
+                                    <Button Content="{Binding Source={StaticResource Loc}, Path=[Dashboard_Category_Files]}"
+                                            Padding="12,5"
+                                            FontSize="12"
+                                            Command="{x:Bind ViewModel.FilterByCategoryCommand}"
+                                            CommandParameter="Files" />
+                                    <Button Content="{Binding Source={StaticResource Loc}, Path=[Dashboard_Category_Dev]}"
+                                            Padding="12,5"
+                                            FontSize="12"
+                                            Command="{x:Bind ViewModel.FilterByCategoryCommand}"
+                                            CommandParameter="Dev" />
+                                    <Button Content="{Binding Source={StaticResource Loc}, Path=[Dashboard_Category_Extras]}"
+                                            Padding="12,5"
+                                            FontSize="12"
+                                            Command="{x:Bind ViewModel.FilterByCategoryCommand}"
+                                            CommandParameter="Extras" />
                                 </StackPanel>
-                            </Border>
-                            <Button Style="{ThemeResource SubtleButtonStyle}"
-                                    Padding="10,4"
-                                    Command="{x:Bind ViewModel.RefreshStatisticsCommand}">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <FontIcon Glyph="&#xE72C;" FontSize="12" />
-                                    <TextBlock Text="Refresh" />
-                                </StackPanel>
-                            </Button>
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button Style="{ThemeResource AccentButtonStyle}"
-                                    Command="{x:Bind ViewModel.LaunchByIdCommand}"
-                                    CommandParameter="filetools">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <FontIcon Glyph="&#xE8B7;" FontSize="13" />
-                                    <TextBlock Text="Disk &amp; Files" FontWeight="SemiBold" />
-                                </StackPanel>
-                            </Button>
-                            <Button Command="{x:Bind ViewModel.LaunchByIdCommand}"
-                                    CommandParameter="batchrename">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <FontIcon Glyph="&#xE8AC;" FontSize="13" />
-                                    <TextBlock Text="Batch Rename" />
-                                </StackPanel>
-                            </Button>
-                            <Button Command="{x:Bind ViewModel.LaunchByIdCommand}"
-                                    CommandParameter="checksum">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <FontIcon Glyph="&#xE8D7;" FontSize="13" />
-                                    <TextBlock Text="Checksum" />
-                                </StackPanel>
-                            </Button>
-                        </StackPanel>
-                    </StackPanel>
-                </controls:SectionCardControl>
 
-                <!-- Smart Drop Zone Card -->
-                <Border x:Name="HighlightsCard"
-                        Grid.Row="0"
-                        Grid.Column="1"
-                        VerticalAlignment="Stretch"
-                        Style="{StaticResource FluentCardBorderStyle}"
+                                <shared:FilteredEmptyState
+                                    ClearFilterCommand="{x:Bind ViewModel.ClearFilterCommand}"
+                                    Visibility="{x:Bind ViewModel.IsFilteredToolsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                                <ItemsRepeater ItemsSource="{x:Bind ViewModel.AvailableTools, Mode=OneWay}">
+                                    <ItemsRepeater.Layout>
+                                        <UniformGridLayout MinItemWidth="260"
+                                                           MinRowSpacing="10"
+                                                           MinColumnSpacing="10"
+                                                           ItemsStretch="Fill" />
+                                    </ItemsRepeater.Layout>
+                                    <ItemsRepeater.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:DashboardToolItemViewModel">
+                                            <Button HorizontalAlignment="Stretch"
+                                                    HorizontalContentAlignment="Stretch"
+                                                    Padding="14,12"
+                                                    CornerRadius="8"
+                                                    Background="{ThemeResource SurfaceL2Brush}"
+                                                    BorderBrush="{ThemeResource BorderSubtleBrush}"
+                                                    BorderThickness="1"
+                                                    Command="{x:Bind LaunchCommand}">
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <FontIcon Grid.Column="0"
+                                                              FontFamily="{StaticResource FluentIconsFontFamily}"
+                                                              Glyph="{x:Bind IconGlyph}"
+                                                              FontSize="18"
+                                                              Foreground="{ThemeResource BrandAccentBrush}"
+                                                              VerticalAlignment="Center" />
+                                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                                        <TextBlock Text="{x:Bind DisplayName}"
+                                                                   Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                                                   TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Text="{x:Bind Description}"
+                                                                   Style="{ThemeResource CaptionTextBlockStyle}"
+                                                                   Foreground="{ThemeResource TextSecondaryBrush}"
+                                                                   MaxLines="2"
+                                                                   TextWrapping="Wrap" />
+                                                    </StackPanel>
+                                                    <FontIcon Grid.Column="2"
+                                                              FontFamily="{StaticResource FluentIconsFontFamily}"
+                                                              Glyph="&#xE76C;"
+                                                              FontSize="12"
+                                                              Foreground="{ThemeResource TextSecondaryBrush}"
+                                                              VerticalAlignment="Center" />
+                                                </Grid>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsRepeater.ItemTemplate>
+                                </ItemsRepeater>
+                            </StackPanel>
+                        </primitives:BentoCard.CardContent>
+                    </primitives:BentoCard>
+
+                    <!-- Recent Task History (SQLite) -->
+                    <primitives:BentoCard
+                        Title="{Binding Source={StaticResource Loc}, Path=[Dashboard_RecentJobs_Title]}"
+                        Subtitle="{Binding Source={StaticResource Loc}, Path=[Dashboard_RecentJobs_Subtitle]}"
+                        IconGlyph="&#xE81C;">
+                        <primitives:BentoCard.CardContent>
+                            <StackPanel Spacing="10">
+                                <!-- Loading State -->
+                                <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.IsLoadingHistory, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <primitives:SkeletonBlock BlockHeight="36" />
+                                    <primitives:SkeletonBlock BlockHeight="36" />
+                                    <primitives:SkeletonBlock BlockHeight="36" />
+                                </StackPanel>
+
+                                <!-- Empty State -->
+                                <shared:EmptyState
+                                    IconGlyph="&#xE81C;"
+                                    Title="{Binding Source={StaticResource Loc}, Path=[Dashboard_RecentJobs_EmptyTitle]}"
+                                    Description="{Binding Source={StaticResource Loc}, Path=[Dashboard_RecentJobs_EmptyDesc]}"
+                                    ActionText="{Binding Source={StaticResource Loc}, Path=[Dashboard_RecentJobs_EmptyCta]}"
+                                    ActionCommand="{x:Bind ViewModel.LaunchByIdCommand}"
+                                    Visibility="{x:Bind ViewModel.IsHistoryEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                                <!-- Populated State -->
+                                <ItemsRepeater ItemsSource="{x:Bind ViewModel.RecentTasks, Mode=OneWay}"
+                                               Visibility="{x:Bind ViewModel.HasHistoryItems, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <ItemsRepeater.Layout>
+                                        <StackLayout Spacing="6" />
+                                    </ItemsRepeater.Layout>
+                                    <ItemsRepeater.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:DashboardHistoryItemViewModel">
+                                            <Button HorizontalAlignment="Stretch"
+                                                    HorizontalContentAlignment="Stretch"
+                                                    Padding="12,8"
+                                                    Background="{ThemeResource SurfaceL2Brush}"
+                                                    BorderBrush="{ThemeResource BorderSubtleBrush}"
+                                                    BorderThickness="1"
+                                                    Command="{x:Bind OpenCommand}">
+                                                <Grid ColumnSpacing="12">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0"
+                                                               Text="{x:Bind ModuleId}"
+                                                               Style="{StaticResource MonoCodeTextBlockStyle}"
+                                                               VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="1"
+                                                               Text="{x:Bind Status}"
+                                                               Style="{StaticResource TabularCaptionTextBlockStyle}"
+                                                               Foreground="{ThemeResource TextSecondaryBrush}"
+                                                               VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="2"
+                                                               Text="{x:Bind DurationText}"
+                                                               Style="{StaticResource TabularCaptionTextBlockStyle}"
+                                                               VerticalAlignment="Center" />
+                                                    <TextBlock Grid.Column="3"
+                                                               Text="{x:Bind CreatedText}"
+                                                               Style="{StaticResource TabularCaptionTextBlockStyle}"
+                                                               Foreground="{ThemeResource TextSecondaryBrush}"
+                                                               VerticalAlignment="Center" />
+                                                </Grid>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsRepeater.ItemTemplate>
+                                </ItemsRepeater>
+                            </StackPanel>
+                        </primitives:BentoCard.CardContent>
+                    </primitives:BentoCard>
+                </StackPanel>
+
+                <!-- 4-Column Right: System Telemetry + Quick Hash Dropzone -->
+                <StackPanel x:Name="RightColumnStack" Grid.Row="0" Grid.Column="1" Spacing="16">
+                    <!-- System Telemetry -->
+                    <primitives:BentoCard
+                        Title="{Binding Source={StaticResource Loc}, Path=[Dashboard_Telemetry_Title]}"
+                        Subtitle="{Binding Source={StaticResource Loc}, Path=[Dashboard_Telemetry_Subtitle]}"
+                        IconGlyph="&#xE9D9;">
+                        <primitives:BentoCard.CardContent>
+                            <StackPanel Spacing="10">
+                                <Grid>
+                                    <TextBlock Text="{x:Bind ViewModel.RegisteredToolsLabel, Mode=OneWay}"
+                                               Foreground="{ThemeResource TextSecondaryBrush}" />
+                                    <TextBlock Text="{x:Bind ViewModel.RegisteredModuleCount, Mode=OneWay}"
+                                               Style="{StaticResource TabularBodyTextBlockStyle}"
+                                               FontWeight="SemiBold"
+                                               HorizontalAlignment="Right" />
+                                </Grid>
+                                <Grid>
+                                    <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[Dashboard_Telemetry_ActiveJobs]}"
+                                               Foreground="{ThemeResource TextSecondaryBrush}" />
+                                    <TextBlock Text="{x:Bind ViewModel.ActiveJobCount, Mode=OneWay}"
+                                               Style="{StaticResource TabularBodyTextBlockStyle}"
+                                               FontWeight="SemiBold"
+                                               HorizontalAlignment="Right" />
+                                </Grid>
+                                <Grid>
+                                    <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[Dashboard_Telemetry_Memory]}"
+                                               Foreground="{ThemeResource TextSecondaryBrush}" />
+                                    <TextBlock Text="{x:Bind ViewModel.WorkingSetText, Mode=OneWay}"
+                                               Style="{StaticResource TabularBodyTextBlockStyle}"
+                                               FontWeight="SemiBold"
+                                               HorizontalAlignment="Right" />
+                                </Grid>
+                                <Grid>
+                                    <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[Dashboard_Telemetry_OsVersion]}"
+                                               Foreground="{ThemeResource TextSecondaryBrush}" />
+                                    <TextBlock Text="{x:Bind ViewModel.OsVersionText, Mode=OneWay}"
+                                               Style="{StaticResource TabularCaptionTextBlockStyle}"
+                                               HorizontalAlignment="Right"
+                                               TextTrimming="CharacterEllipsis" />
+                                </Grid>
+                            </StackPanel>
+                        </primitives:BentoCard.CardContent>
+                    </primitives:BentoCard>
+
+                    <!-- Quick Hash Dropzone -->
+                    <primitives:BentoCard
+                        Title="{Binding Source={StaticResource Loc}, Path=[Dashboard_QuickHash_Title]}"
+                        Subtitle="{Binding Source={StaticResource Loc}, Path=[Dashboard_QuickHash_Desc]}"
+                        IconGlyph="&#xE8D7;"
                         AllowDrop="True"
                         DragOver="SmartDropZone_DragOver"
                         Drop="SmartDropZone_Drop">
-                    <StackPanel Spacing="8" VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <FontIcon Glyph="&#xE896;"
-                                  FontSize="28"
-                                  Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                  HorizontalAlignment="Center" />
-                        <TextBlock Text="Smart Drop Zone"
-                                   Style="{ThemeResource BodyStrongTextBlockStyle}"
-                                   HorizontalAlignment="Center" />
-                        <TextBlock Text="Drop a folder to analyze disk/duplicates, 1 file to verify checksum, or multiple files to batch rename."
-                                   Style="{ThemeResource CaptionTextBlockStyle}"
-                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                   TextAlignment="Center"
-                                   TextWrapping="Wrap"
-                                   MaxWidth="360" />
-                    </StackPanel>
-                </Border>
-            </Grid>
-
-            <!-- Quick Filter & Workspace Status Bar with Category Segments & Tour -->
-            <Border Style="{StaticResource FluentCardBorderStyle}" Padding="16,12">
-                <Grid ColumnSpacing="16" RowSpacing="12">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition x:Name="FilterCol0" Width="Auto" />
-                        <ColumnDefinition x:Name="FilterCol1" Width="*" />
-                        <ColumnDefinition x:Name="FilterCol2" Width="280" />
-                    </Grid.ColumnDefinitions>
-
-                    <StackPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
-                        <FontIcon Glyph="&#xE71D;"
-                                  FontSize="20"
-                                  Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                  VerticalAlignment="Center" />
-
-                        <StackPanel VerticalAlignment="Center" Spacing="2">
-                            <TextBlock Text="{x:Bind ViewModel.AvailableUtilitiesTitle, Mode=OneWay}"
-                                       Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                            <TextBlock Text="{x:Bind ViewModel.AvailableUtilitiesSubtitle, Mode=OneWay}"
-                                       Style="{ThemeResource CaptionTextBlockStyle}"
-                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
-                    </StackPanel>
-
-                    <StackPanel Grid.Row="0" Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                        <TextBox x:Name="FilterBox"
-                                 Width="230"
-                                 PlaceholderText="{x:Bind ViewModel.FilterPlaceholder, Mode=OneWay}"
-                                 Text="{x:Bind ViewModel.FilterQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                 VerticalAlignment="Center" />
-                        <Button ToolTipService.ToolTip="Feature Tour &amp; Shortcuts"
-                                Padding="8"
-                                Command="{x:Bind ViewModel.StartTourCommand}">
-                            <FontIcon Glyph="&#xE897;" FontSize="14" />
-                        </Button>
-                    </StackPanel>
-
-                    <!-- Interactive Category Filter Chips -->
-                    <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="8">
-                        <Button Content="All Tools"
-                                Padding="12,5"
-                                FontSize="12"
-                                Command="{x:Bind ViewModel.FilterByCategoryCommand}"
-                                CommandParameter="All" />
-                        <Button Content="Files &amp; Storage"
-                                Padding="12,5"
-                                FontSize="12"
-                                Command="{x:Bind ViewModel.FilterByCategoryCommand}"
-                                CommandParameter="Files" />
-                        <Button Content="Developer &amp; Security"
-                                Padding="12,5"
-                                FontSize="12"
-                                Command="{x:Bind ViewModel.FilterByCategoryCommand}"
-                                CommandParameter="Dev" />
-                        <Button Content="Extras"
-                                Padding="12,5"
-                                FontSize="12"
-                                Command="{x:Bind ViewModel.FilterByCategoryCommand}"
-                                CommandParameter="Extras" />
-                    </StackPanel>
-                </Grid>
-            </Border>
-
-            <!-- Product Tour / Coach Marks Tip for First-Time Users -->
-            <TeachingTip x:Name="DashboardTutorialTip"
-                         Target="{x:Bind FilterBox}"
-                         Title="Fast Tool Search &amp; Launch"
-                         Subtitle="Quickly filter utilities by typing keywords (e.g. 'rename', 'hash', 'json') or switch categories using the filters above."
-                         IsOpen="{x:Bind ViewModel.IsTourOpen, Mode=TwoWay}"
-                         PreferredPlacement="Bottom"
-                         PlacementMargin="0,8,0,0">
-                <TeachingTip.IconSource>
-                    <FontIconSource Glyph="&#xE71D;" />
-                </TeachingTip.IconSource>
-            </TeachingTip>
-
-            <!-- Quick Launch Available Modules Grid -->
-            <GridView ItemsSource="{x:Bind ViewModel.AvailableTools, Mode=OneWay}"
-                      SelectionMode="None"
-                      IsItemClickEnabled="False">
-                <GridView.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <ItemsWrapGrid Orientation="Horizontal" MaximumRowsOrColumns="3" ItemWidth="310" />
-                    </ItemsPanelTemplate>
-                </GridView.ItemsPanel>
-                <GridView.ItemContainerStyle>
-                    <Style TargetType="GridViewItem">
-                        <Setter Property="Margin" Value="0,0,16,16" />
-                        <Setter Property="Padding" Value="0" />
-                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                        <Setter Property="VerticalContentAlignment" Value="Stretch" />
-                    </Style>
-                </GridView.ItemContainerStyle>
-                <GridView.ItemTemplate>
-                    <DataTemplate x:DataType="vm:DashboardToolItemViewModel">
-                        <Border
-                            Padding="16,14"
-                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                            BorderThickness="1"
-                            CornerRadius="8">
-                            <Grid ColumnSpacing="12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-
-                                <Border Grid.Column="0"
-                                        Width="40"
-                                        Height="40"
-                                        CornerRadius="8"
-                                        Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                                        VerticalAlignment="Center">
-                                    <FontIcon Glyph="{x:Bind IconGlyph}"
-                                              FontSize="18"
-                                              Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
-                                              HorizontalAlignment="Center"
-                                              VerticalAlignment="Center" />
-                                </Border>
-
-                                <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
-                                    <!-- Eyebrow Category Badge -->
-                                    <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                                            CornerRadius="4"
-                                            Padding="6,1"
-                                            HorizontalAlignment="Left">
-                                        <TextBlock Text="{x:Bind Category}"
-                                                   FontSize="10"
-                                                   FontWeight="Medium"
-                                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                    </Border>
-
-                                    <!-- Full Tool Display Name -->
-                                    <TextBlock Text="{x:Bind DisplayName}"
-                                               Style="{ThemeResource BodyStrongTextBlockStyle}"
-                                               TextTrimming="CharacterEllipsis" />
-
-                                    <!-- Tool Description -->
-                                    <TextBlock Text="{x:Bind Description}"
-                                               Style="{ThemeResource CaptionTextBlockStyle}"
-                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                               TextWrapping="Wrap"
-                                               MaxLines="2"
-                                               TextTrimming="CharacterEllipsis" />
-                                </StackPanel>
-
-                                <Button Grid.Column="2"
-                                        Command="{x:Bind LaunchCommand}"
-                                        Padding="12,6"
-                                        VerticalAlignment="Center">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <TextBlock Text="{x:Bind LaunchText}" FontWeight="SemiBold" />
-                                        <FontIcon Glyph="&#xE72A;" FontSize="11" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                        <primitives:BentoCard.CardContent>
+                            <StackPanel Spacing="12">
+                                <Button Style="{ThemeResource AccentButtonStyle}"
+                                        HorizontalAlignment="Stretch"
+                                        Command="{x:Bind ViewModel.PickQuickHashFileCommand}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <FontIcon FontFamily="{StaticResource FluentIconsFontFamily}" Glyph="&#xE8E5;" FontSize="14" />
+                                        <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[Dashboard_QuickHash_PickFile]}" />
                                     </StackPanel>
                                 </Button>
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </GridView.ItemTemplate>
-            </GridView>
 
-            <!-- Status & Timing Footer -->
-            <controls:StatusFooterControl
-                IsBusy="{x:Bind ViewModel.IsBusy, Mode=OneWay}"
-                IsIndeterminate="{x:Bind ViewModel.IsIndeterminate, Mode=OneWay}"
-                ProgressPercent="{x:Bind ViewModel.ProgressPercent, Mode=OneWay}"
-                StatusMessage="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                DurationText="{x:Bind ViewModel.LastDurationText, Mode=OneWay}" />
+                                <shared:ProgressBanner
+                                    StatusText="{x:Bind ViewModel.QuickHashStatusText, Mode=OneWay}"
+                                    ProgressValue="{x:Bind ViewModel.QuickHashProgress, Mode=OneWay}"
+                                    IsIndeterminate="False"
+                                    CancelCommand="{x:Bind ViewModel.CancelQuickHashCommand}"
+                                    Visibility="{x:Bind ViewModel.IsQuickHashing, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                                <StackPanel Spacing="8"
+                                            Visibility="{x:Bind ViewModel.HasQuickHashResult, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <TextBlock Text="{x:Bind ViewModel.QuickHashFileName, Mode=OneWay}"
+                                               Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <Border Background="{ThemeResource SurfaceL2Brush}"
+                                            BorderBrush="{ThemeResource BorderSubtleBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="6"
+                                            Padding="10,8">
+                                        <TextBlock Text="{x:Bind ViewModel.QuickHashResult, Mode=OneWay}"
+                                                   Style="{StaticResource MonoCodeTextBlockStyle}"
+                                                   IsTextSelectionEnabled="True"
+                                                   TextWrapping="Wrap" />
+                                    </Border>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Button Command="{x:Bind ViewModel.CopyQuickHashCommand}">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <FontIcon FontFamily="{StaticResource FluentIconsFontFamily}" Glyph="&#xE8C8;" FontSize="12" />
+                                                <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[Dashboard_QuickHash_CopyHash]}" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Command="{x:Bind ViewModel.OpenInChecksumCommand}">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <FontIcon FontFamily="{StaticResource FluentIconsFontFamily}" Glyph="&#xE8A7;" FontSize="12" />
+                                                <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[Dashboard_QuickHash_OpenInChecksum]}" />
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                </StackPanel>
+                            </StackPanel>
+                        </primitives:BentoCard.CardContent>
+                    </primitives:BentoCard>
+                </StackPanel>
+            </Grid>
         </StackPanel>
     </ScrollViewer>
 </Page>

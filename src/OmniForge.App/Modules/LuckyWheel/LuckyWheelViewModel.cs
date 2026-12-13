@@ -1,6 +1,8 @@
+using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Globalization;
+using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using OmniForge.App.Controls.Dialogs;
@@ -16,14 +18,38 @@ namespace OmniForge.App.Modules.LuckyWheel;
 /// physics spin calculation, smart Excel/TXT/CSV importing, audio tick events,
 /// winner history, and celebratory victory presentation.
 /// </summary>
-public partial class LuckyWheelViewModel : ToolViewModelBase
+public sealed record LuckyWheelPresetItem(string Label, double Weight, string ColorHex, bool IsEnabled);
+public sealed record LuckyWheelPresetPayload(List<LuckyWheelPresetItem> Items);
+
+public partial class LuckyWheelViewModel : ToolViewModelBase, IDirtyStateAware, IDisposable
 {
+    private const string ModuleKey = "luckywheel";
+
     private readonly ILuckyWheelService _wheelService;
     private readonly IClipboardService _clipboardService;
     private readonly IFilePickerService _filePickerService;
     private readonly ILocalizationService? _localizationService;
     private readonly IDialogService? _dialogService;
     private readonly INotificationService? _notificationService;
+    private readonly IToolPresetRepository? _presetRepository;
+    private readonly IDispatcherService? _dispatcherService;
+
+    private bool _hasUnsavedChanges;
+    private bool _isLoadingPreset;
+    private bool _disposed;
+
+    public ObservableCollection<ToolPresetRecord> SavedPresets { get; } = [];
+
+    [ObservableProperty]
+    public partial ToolPresetRecord? SelectedSavedPreset { get; set; }
+
+    [ObservableProperty]
+    public partial string? ErrorCode { get; set; }
+
+    [ObservableProperty]
+    public partial string? CorrelationId { get; set; }
+
+    public bool HasUnsavedChanges => _hasUnsavedChanges;
 
     private double _spinStartAngle;
     private double _spinTargetAngle;
@@ -252,7 +278,9 @@ public partial class LuckyWheelViewModel : ToolViewModelBase
         IFilePickerService filePickerService,
         ILocalizationService? localizationService = null,
         IDialogService? dialogService = null,
-        INotificationService? notificationService = null)
+        INotificationService? notificationService = null,
+        IToolPresetRepository? presetRepository = null,
+        IDispatcherService? dispatcherService = null)
     {
         _wheelService = wheelService ?? throw new ArgumentNullException(nameof(wheelService));
         _clipboardService = clipboardService ?? throw new ArgumentNullException(nameof(clipboardService));
@@ -260,6 +288,8 @@ public partial class LuckyWheelViewModel : ToolViewModelBase
         _localizationService = localizationService;
         _dialogService = dialogService;
         _notificationService = notificationService;
+        _presetRepository = presetRepository;
+        _dispatcherService = dispatcherService;
 
         if (_localizationService is not null)
         {
@@ -270,7 +300,116 @@ public partial class LuckyWheelViewModel : ToolViewModelBase
         Items.CollectionChanged += OnItemsCollectionChanged;
 
         // Load initial default preset
+        _isLoadingPreset = true;
         LoadPreset("Decision Maker");
+        _isLoadingPreset = false;
+        _hasUnsavedChanges = false;
+
+        _ = LoadSavedPresetsAsync();
+    }
+
+    private async Task LoadSavedPresetsAsync()
+    {
+        if (_presetRepository is null) return;
+        var res = await _presetRepository.ListByModuleAsync(ModuleKey);
+        if (res.IsSuccess)
+        {
+            void Apply()
+            {
+                SavedPresets.Clear();
+                foreach (var p in res.Value) SavedPresets.Add(p);
+            }
+            if (_dispatcherService is not null) _dispatcherService.TryEnqueue(Apply);
+            else Apply();
+        }
+    }
+
+    partial void OnSelectedSavedPresetChanged(ToolPresetRecord? value)
+    {
+        if (value is null || IsSpinning) return;
+        try
+        {
+            var payload = JsonSerializer.Deserialize<LuckyWheelPresetPayload>(value.PayloadJson);
+            if (payload is null) return;
+            _isLoadingPreset = true;
+            Items.Clear();
+            foreach (var item in payload.Items)
+            {
+                Items.Add(new WheelItemViewModel(new WheelItem(item.Label, item.Weight, item.ColorHex, item.IsEnabled)));
+            }
+            _isLoadingPreset = false;
+            _hasUnsavedChanges = false;
+        }
+        catch (Exception ex)
+        {
+            _isLoadingPreset = false;
+            ErrorCode = ErrorCodes.VALIDATION_INVALID_JSON_XML;
+            ErrorMessage = ex.Message;
+            CorrelationId = CorrelationContext.CurrentId;
+        }
+    }
+
+    [RelayCommand]
+    public async Task SaveCustomPresetAsync()
+    {
+        if (_presetRepository is null) return;
+
+        string name = SelectedSavedPreset?.Name ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(name) && _dialogService is not null)
+        {
+            var prompted = await _dialogService.ShowInputPromptAsync(
+                "Save Wheel Preset",
+                "Enter a name for this wheel configuration:",
+                initialValue: $"Wheel {SavedPresets.Count + 1}");
+            if (string.IsNullOrWhiteSpace(prompted)) return;
+            name = prompted.Trim();
+        }
+        else if (string.IsNullOrWhiteSpace(name))
+        {
+            name = $"Wheel {SavedPresets.Count + 1}";
+        }
+
+        var payload = JsonSerializer.Serialize(new LuckyWheelPresetPayload(
+            Items.Select(i => new LuckyWheelPresetItem(i.Text, i.Weight, i.ColorHex, i.IsEnabled)).ToList()));
+
+        var res = SelectedSavedPreset is not null && string.Equals(SelectedSavedPreset.Name, name, StringComparison.OrdinalIgnoreCase)
+            ? await _presetRepository.UpdateWithOptimisticLockAsync(SelectedSavedPreset with { PayloadJson = payload, UpdatedUtc = DateTimeOffset.UtcNow })
+            : await _presetRepository.CreateAsync(new ToolPresetRecord(Guid.NewGuid().ToString("N"), ModuleKey, name, payload, false, DateTimeOffset.UtcNow));
+
+        if (res.IsFailure)
+        {
+            ErrorCode = res.Error.Code;
+            ErrorMessage = res.Error.Code;
+            CorrelationId = CorrelationContext.CurrentId;
+            return;
+        }
+
+        _hasUnsavedChanges = false;
+        await LoadSavedPresetsAsync();
+        SelectedSavedPreset = SavedPresets.FirstOrDefault(p => p.Id == res.Value.Id);
+    }
+
+    public async Task<bool> TrySaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        await SaveCustomPresetAsync();
+        return !_hasUnsavedChanges;
+    }
+
+    public void DiscardUnsavedChanges()
+    {
+        _hasUnsavedChanges = false;
+    }
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        if (_localizationService is not null)
+        {
+            _localizationService.LanguageChanged -= OnLanguageChanged;
+        }
+        Items.CollectionChanged -= OnItemsCollectionChanged;
+        GC.SuppressFinalize(this);
     }
 
     private void OnLanguageChanged(object? sender, AppLanguage newLanguage)
@@ -291,6 +430,10 @@ public partial class LuckyWheelViewModel : ToolViewModelBase
 
     private void OnItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
+        if (!_isLoadingPreset)
+        {
+            _hasUnsavedChanges = true;
+        }
         if (e.NewItems is not null)
         {
             foreach (WheelItemViewModel item in e.NewItems)

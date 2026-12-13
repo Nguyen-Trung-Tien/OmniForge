@@ -1,5 +1,8 @@
+using System.Collections.ObjectModel;
+using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using OmniForge.App.Controls.Shared;
 using OmniForge.Core.Common;
 using OmniForge.Core.Contracts;
 using OmniForge.Core.Models;
@@ -7,10 +10,37 @@ using OmniForge.Core.Modules.TextInspector;
 
 namespace OmniForge.App.Modules.TextInspector;
 
-public partial class TextInspectorViewModel : ToolViewModelBase
+public sealed record TextInspectorPresetPayload(int ModeIndex, string InputText, string SecondaryInputText);
+
+public partial class TextInspectorViewModel : ToolViewModelBase, IDirtyStateAware, IDisposable
 {
+    private const string ModuleKey = "textinspector";
+
     private readonly ITextInspectorService _textService;
     private readonly IClipboardService? _clipboardService;
+    private readonly IBackgroundTaskRunner? _backgroundTaskRunner;
+    private readonly IToolPresetRepository? _presetRepository;
+    private readonly IDialogService? _dialogService;
+    private readonly ILocalizationService? _localizationService;
+    private readonly INotificationService? _notificationService;
+    private readonly IDispatcherService? _dispatcherService;
+
+    private bool _hasUnsavedChanges;
+    private bool _isLoadingPreset;
+    private bool _disposed;
+
+    public ObservableCollection<ToolPresetRecord> Presets { get; } = [];
+
+    [ObservableProperty]
+    public partial ToolPresetRecord? SelectedPreset { get; set; }
+
+    [ObservableProperty]
+    public partial string? ErrorCode { get; set; }
+
+    [ObservableProperty]
+    public partial string? CorrelationId { get; set; }
+
+    public bool HasUnsavedChanges => _hasUnsavedChanges;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasInput))]
@@ -77,10 +107,212 @@ public partial class TextInspectorViewModel : ToolViewModelBase
 
     public TextInspectorViewModel(
         ITextInspectorService textService,
-        IClipboardService? clipboardService = null)
+        IClipboardService? clipboardService = null,
+        IBackgroundTaskRunner? backgroundTaskRunner = null,
+        IToolPresetRepository? presetRepository = null,
+        IDialogService? dialogService = null,
+        ILocalizationService? localizationService = null,
+        INotificationService? notificationService = null,
+        IDispatcherService? dispatcherService = null)
     {
         _textService = textService ?? throw new ArgumentNullException(nameof(textService));
         _clipboardService = clipboardService;
+        _backgroundTaskRunner = backgroundTaskRunner;
+        _presetRepository = presetRepository;
+        _dialogService = dialogService;
+        _localizationService = localizationService;
+        _notificationService = notificationService;
+        _dispatcherService = dispatcherService;
+
+        _ = LoadPresetsAsync();
+    }
+
+    private string Loc(string key, string fallback)
+    {
+        var val = _localizationService?.GetString(key);
+        return string.IsNullOrEmpty(val) || val.StartsWith('[') ? fallback : val;
+    }
+
+    private async Task LoadPresetsAsync()
+    {
+        if (_presetRepository is null) return;
+        var res = await _presetRepository.ListByModuleAsync(ModuleKey);
+        if (res.IsSuccess)
+        {
+            Enqueue(() =>
+            {
+                Presets.Clear();
+                foreach (var p in res.Value) Presets.Add(p);
+            });
+        }
+    }
+
+    partial void OnInputTextChanged(string value)
+    {
+        if (!_isLoadingPreset && !string.IsNullOrEmpty(value))
+        {
+            _hasUnsavedChanges = true;
+        }
+    }
+
+    partial void OnSelectedPresetChanged(ToolPresetRecord? value)
+    {
+        if (value is null) return;
+        try
+        {
+            var payload = JsonSerializer.Deserialize<TextInspectorPresetPayload>(value.PayloadJson);
+            if (payload is null) return;
+            _isLoadingPreset = true;
+            SelectedModeIndex = payload.ModeIndex;
+            InputText = payload.InputText;
+            SecondaryInputText = payload.SecondaryInputText;
+            _isLoadingPreset = false;
+            _hasUnsavedChanges = false;
+        }
+        catch (Exception ex)
+        {
+            _isLoadingPreset = false;
+            ErrorCode = ErrorCodes.VALIDATION_INVALID_JSON_XML;
+            ErrorMessage = ex.Message;
+            CorrelationId = CorrelationContext.CurrentId;
+        }
+    }
+
+    [RelayCommand]
+    public async Task SavePresetAsync()
+    {
+        if (_presetRepository is null) return;
+
+        string name = SelectedPreset?.Name ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(name) && _dialogService is not null)
+        {
+            var prompted = await _dialogService.ShowInputPromptAsync(
+                Loc(LocalizationKeys.TextInspector_SavePreset, "Save Preset"),
+                Loc(LocalizationKeys.TextInspector_PresetPrompt, "Enter a name for this payload preset:"),
+                initialValue: $"Payload {Presets.Count + 1}");
+            if (string.IsNullOrWhiteSpace(prompted)) return;
+            name = prompted.Trim();
+        }
+        else if (string.IsNullOrWhiteSpace(name))
+        {
+            name = $"Payload {Presets.Count + 1}";
+        }
+
+        var json = JsonSerializer.Serialize(new TextInspectorPresetPayload(SelectedModeIndex, InputText, SecondaryInputText));
+        Result<ToolPresetRecord> res;
+        if (SelectedPreset is not null && string.Equals(SelectedPreset.Name, name, StringComparison.OrdinalIgnoreCase))
+        {
+            res = await _presetRepository.UpdateWithOptimisticLockAsync(SelectedPreset with { PayloadJson = json, UpdatedUtc = DateTimeOffset.UtcNow });
+        }
+        else
+        {
+            res = await _presetRepository.CreateAsync(new ToolPresetRecord(Guid.NewGuid().ToString("N"), ModuleKey, name, json, false, DateTimeOffset.UtcNow));
+        }
+
+        if (res.IsFailure)
+        {
+            ErrorCode = res.Error.Code;
+            ErrorMessage = Loc(ErrorCodes.GetResourceKey(res.Error.Code), res.Error.Code);
+            CorrelationId = CorrelationContext.CurrentId;
+            return;
+        }
+
+        _hasUnsavedChanges = false;
+        await LoadPresetsAsync();
+        SelectedPreset = Presets.FirstOrDefault(p => p.Id == res.Value.Id);
+        _notificationService?.ShowToast(Loc(LocalizationKeys.TextInspector_SavePreset, "Preset Saved"), name, DialogSeverity.Success);
+    }
+
+    [RelayCommand]
+    private async Task DeletePresetAsync()
+    {
+        if (_presetRepository is null || SelectedPreset is null) return;
+        if (_dialogService is not null)
+        {
+            var confirm = new ConfirmDialogService(_dialogService);
+            if (!await confirm.ConfirmDangerAsync(Loc(LocalizationKeys.TextInspector_DeletePreset, "Delete Preset"), SelectedPreset.Name)) return;
+        }
+
+        var res = await _presetRepository.DeleteAsync(SelectedPreset.Id);
+        if (res.IsSuccess)
+        {
+            SelectedPreset = null;
+            await LoadPresetsAsync();
+        }
+    }
+
+    private async Task<T?> ExecuteWithRunnerAsync<T>(
+        Func<CancellationToken, Task<Result<T>>> action,
+        string busyStatus,
+        string successStatus,
+        CancellationToken cancellationToken)
+    {
+        ErrorCode = null;
+        CorrelationId = null;
+
+        if (_backgroundTaskRunner is not null)
+        {
+            IsBusy = true;
+            IsIndeterminate = true;
+            StatusMessage = busyStatus;
+            ClearError();
+
+            var res = await _backgroundTaskRunner.RunAsync(
+                ModuleKey,
+                async (_, ct) => await action(ct),
+                cancellationToken: cancellationToken);
+
+            IsBusy = false;
+
+            if (res.IsFailure)
+            {
+                if (res.Error.Code != ErrorCodes.INTERNAL_CANCELLED)
+                {
+                    ErrorCode = res.Error.Code;
+                    ErrorMessage = string.IsNullOrWhiteSpace(res.Error.Message)
+                        ? Loc(ErrorCodes.GetResourceKey(res.Error.Code), res.Error.Code)
+                        : res.Error.Message;
+                    CorrelationId = CorrelationContext.CurrentId;
+                }
+                return default;
+            }
+
+            StatusMessage = successStatus;
+            return res.Value;
+        }
+
+        return await RunSafeAsync(action, busyStatus, successStatus, cancellationToken);
+    }
+
+    public async Task<bool> TrySaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        await SavePresetAsync();
+        return !_hasUnsavedChanges;
+    }
+
+    public void DiscardUnsavedChanges()
+    {
+        _hasUnsavedChanges = false;
+    }
+
+    private void Enqueue(Action action)
+    {
+        if (_dispatcherService is not null)
+        {
+            _dispatcherService.TryEnqueue(action);
+        }
+        else
+        {
+            action();
+        }
+    }
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        CancelCurrentOperationCommand.Execute(null);
+        GC.SuppressFinalize(this);
     }
 
 
@@ -90,7 +322,7 @@ public partial class TextInspectorViewModel : ToolViewModelBase
     {
         bool indented = mode != "minify";
 
-        var res = await RunSafeAsync(
+        var res = await ExecuteWithRunnerAsync(
             ct => _textService.FormatJsonAsync(InputText, indented, ct),
             busyStatus: indented ? "Formatting JSON..." : "Minifying JSON...",
             successStatus: indented ? "JSON formatted successfully." : "JSON minified.",
@@ -105,7 +337,7 @@ public partial class TextInspectorViewModel : ToolViewModelBase
     [RelayCommand]
     private async Task FormatXmlAsync(CancellationToken cancellationToken)
     {
-        var res = await RunSafeAsync(
+        var res = await ExecuteWithRunnerAsync(
             ct => _textService.FormatXmlAsync(InputText, ct),
             busyStatus: "Formatting XML...",
             successStatus: "XML formatted successfully.",

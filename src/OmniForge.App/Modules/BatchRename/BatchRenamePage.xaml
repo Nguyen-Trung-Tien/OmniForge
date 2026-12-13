@@ -6,9 +6,18 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:controls="using:OmniForge.App.Controls"
+    xmlns:primitives="using:OmniForge.App.Controls.Primitives"
+    xmlns:shared="using:OmniForge.App.Controls.Shared"
     xmlns:local="using:OmniForge.App.Modules.BatchRename"
+    xmlns:models="using:OmniForge.Core.Models"
     xmlns:batchops="using:OmniForge.Modules.BatchOps"
     mc:Ignorable="d">
+
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator Key="S" Modifiers="Control" Invoked="SavePresetAccelerator_Invoked" />
+        <KeyboardAccelerator Key="F5" Invoked="RefreshAccelerator_Invoked" />
+        <KeyboardAccelerator Key="Escape" Invoked="CancelAccelerator_Invoked" />
+    </Page.KeyboardAccelerators>
 
     <Grid x:Name="RootGrid" RowSpacing="12" Padding="{StaticResource OmniPagePadding}">
         <VisualStateManager.VisualStateGroups>
@@ -49,12 +58,15 @@
         </Grid.RowDefinitions>
 
         <!-- Tool Header -->
-        <controls:ToolHeaderControl
+        <shared:PageHeader
             Grid.Row="0"
             Title="{Binding Source={StaticResource Loc}, Path=[BatchRename_Title]}"
             Subtitle="{Binding Source={StaticResource Loc}, Path=[BatchRename_Subtitle]}"
-            HasError="{x:Bind ViewModel.HasError, Mode=TwoWay}"
-            ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=TwoWay}" />
+            IconGlyph="&#xE8AC;"
+            HasError="{x:Bind ViewModel.HasError, Mode=OneWay}"
+            ErrorCode="{x:Bind ViewModel.ErrorCode, Mode=OneWay}"
+            ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+            CorrelationId="{x:Bind ViewModel.CorrelationId, Mode=OneWay}" />
 
         <!-- Top Action Toolbar -->
         <Border Grid.Row="1" Style="{StaticResource FluentCardBorderStyle}" Padding="14,10">
@@ -84,10 +96,9 @@
                             <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[BatchRename_AddFolder]}" />
                         </StackPanel>
                     </Button>
-                    <CheckBox Content="Subfolders"
+                    <CheckBox Content="{Binding Source={StaticResource Loc}, Path=[BatchRename_Subfolders]}"
                               MinWidth="0"
                               IsChecked="{x:Bind ViewModel.IncludeSubfolders, Mode=TwoWay}"
-                              ToolTipService.ToolTip="Include files in nested subdirectories when adding folders"
                               VerticalAlignment="Center"
                               Margin="4,0,0,0" />
                 </StackPanel>
@@ -113,32 +124,12 @@
                         </StackPanel>
                     </Button>
 
-                    <SplitButton
-                        Command="{x:Bind ViewModel.RunRenameCommand}"
+                    <primitives:LoadingButton
+                        Text="{Binding Source={StaticResource Loc}, Path=[BatchRename_RunRename]}"
+                        IconGlyph="&#xE768;"
+                        IsLoading="{x:Bind ViewModel.IsBusy, Mode=OneWay}"
                         IsEnabled="{x:Bind ViewModel.CanRun, Mode=OneWay}"
-                        ToolTipService.ToolTip="Run the staged rename operation immediately (or choose backup options)">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE768;" FontSize="14" />
-                            <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[BatchRename_RunRename]}" FontWeight="SemiBold" />
-                        </StackPanel>
-                        <SplitButton.Flyout>
-                            <MenuFlyout Placement="BottomEdgeAlignedRight">
-                                <MenuFlyoutItem Text="Execute Rename Immediately"
-                                                Command="{x:Bind ViewModel.RunRenameCommand}">
-                                    <MenuFlyoutItem.Icon>
-                                        <FontIcon Glyph="&#xE768;" />
-                                    </MenuFlyoutItem.Icon>
-                                </MenuFlyoutItem>
-                                <MenuFlyoutItem Text="Undo Previous Rename Batch"
-                                                Command="{x:Bind ViewModel.UndoRenameCommand}"
-                                                IsEnabled="{x:Bind ViewModel.CanUndo, Mode=OneWay}">
-                                    <MenuFlyoutItem.Icon>
-                                        <FontIcon Glyph="&#xE7A7;" />
-                                    </MenuFlyoutItem.Icon>
-                                </MenuFlyoutItem>
-                            </MenuFlyout>
-                        </SplitButton.Flyout>
-                    </SplitButton>
+                        Command="{x:Bind ViewModel.RunRenameCommand}" />
                 </StackPanel>
             </Grid>
         </Border>
@@ -163,26 +154,55 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
-                    <!-- Rule Builder Header -->
-                    <Grid Grid.Row="0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
+                    <!-- Rule Builder Header + SQLite Presets -->
+                    <StackPanel Grid.Row="0" Spacing="8">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
 
-                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                            <TextBlock Text="Rename Rules Pipeline" FontWeight="SemiBold" FontSize="15" />
-                            <TextBlock Text="Applied in top-down sequence" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                        </StackPanel>
+                            <TextBlock Grid.Column="0"
+                                       Text="{Binding Source={StaticResource Loc}, Path=[BatchRename_RulesTitle]}"
+                                       FontWeight="SemiBold"
+                                       FontSize="15"
+                                       VerticalAlignment="Center" />
 
-                        <Button Grid.Column="1"
-                                Content="Clear Rules"
-                                Style="{ThemeResource SubtleButtonStyle}"
-                                FontSize="12"
-                                Padding="8,4"
-                                Command="{x:Bind ViewModel.ClearRulesCommand}"
-                                Visibility="{x:Bind ViewModel.HasRules, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                    </Grid>
+                            <Button Grid.Column="1"
+                                    Content="{Binding Source={StaticResource Loc}, Path=[BatchRename_ClearList]}"
+                                    Style="{ThemeResource SubtleButtonStyle}"
+                                    FontSize="12"
+                                    Padding="8,4"
+                                    Command="{x:Bind ViewModel.ClearRulesCommand}"
+                                    Visibility="{x:Bind ViewModel.HasRules, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                        </Grid>
+
+                        <Grid ColumnSpacing="6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox Grid.Column="0"
+                                      HorizontalAlignment="Stretch"
+                                      PlaceholderText="{Binding Source={StaticResource Loc}, Path=[BatchRename_PresetLabel]}"
+                                      ItemsSource="{x:Bind ViewModel.Presets, Mode=OneWay}"
+                                      SelectedItem="{x:Bind ViewModel.SelectedPreset, Mode=TwoWay}"
+                                      DisplayMemberPath="Name" />
+                            <Button Grid.Column="1"
+                                    Padding="8,6"
+                                    ToolTipService.ToolTip="{Binding Source={StaticResource Loc}, Path=[BatchRename_SavePreset]}"
+                                    Command="{x:Bind ViewModel.SavePresetCommand}">
+                                <FontIcon FontFamily="{StaticResource FluentIconsFontFamily}" Glyph="&#xE74E;" FontSize="13" />
+                            </Button>
+                            <Button Grid.Column="2"
+                                    Padding="8,6"
+                                    ToolTipService.ToolTip="{Binding Source={StaticResource Loc}, Path=[BatchRename_DeletePreset]}"
+                                    Command="{x:Bind ViewModel.DeletePresetCommand}">
+                                <FontIcon FontFamily="{StaticResource FluentIconsFontFamily}" Glyph="&#xE74D;" FontSize="13" />
+                            </Button>
+                        </Grid>
+                    </StackPanel>
 
                     <!-- 1-Click Quick Add Rule Chips -->
                     <Border Grid.Row="1"
@@ -370,41 +390,50 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
-                    <!-- Preview Section Header & Badges -->
-                    <Grid Grid.Row="0">
+                    <!-- Preview Section Header & Filter -->
+                    <Grid Grid.Row="0" ColumnSpacing="8">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                            <TextBlock Text="Staged Files &amp; Live Preview" FontWeight="SemiBold" FontSize="15" />
+                            <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[BatchRename_PreviewTitle]}" FontWeight="SemiBold" FontSize="15" />
 
                             <Border Style="{StaticResource StatusBadgeBorderStyle}">
-                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <TextBlock Text="Total:" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="12" />
-                                    <TextBlock Text="{x:Bind ViewModel.TotalFilesCount, Mode=OneWay}" FontWeight="SemiBold" FontSize="12" />
-                                </StackPanel>
+                                <TextBlock Text="{x:Bind ViewModel.TotalFilesCount, Mode=OneWay}" Style="{StaticResource TabularCaptionTextBlockStyle}" FontWeight="SemiBold" />
                             </Border>
 
                             <Border Style="{StaticResource StatusBadgeBorderStyle}">
                                 <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <FontIcon Glyph="&#xE73E;" FontSize="11" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
-                                    <TextBlock Text="{x:Bind ViewModel.ChangedFilesCount, Mode=OneWay}" FontWeight="SemiBold" FontSize="12" />
-                                    <TextBlock Text="will change" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <FontIcon FontFamily="{StaticResource FluentIconsFontFamily}" Glyph="&#xE73E;" FontSize="11" Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
+                                    <TextBlock Text="{x:Bind ViewModel.ChangedFilesCount, Mode=OneWay}" Style="{StaticResource TabularCaptionTextBlockStyle}" FontWeight="SemiBold" />
                                 </StackPanel>
                             </Border>
                         </StackPanel>
 
+                        <CheckBox Grid.Column="1"
+                                  Content="{Binding Source={StaticResource Loc}, Path=[BatchRename_OnlyChanged]}"
+                                  IsChecked="{x:Bind ViewModel.ShowOnlyChanged, Mode=TwoWay}"
+                                  MinWidth="0"
+                                  VerticalAlignment="Center" />
+
+                        <TextBox Grid.Column="2"
+                                 Width="170"
+                                 PlaceholderText="{Binding Source={StaticResource Loc}, Path=[BatchRename_FilterPlaceholder]}"
+                                 Text="{x:Bind ViewModel.PreviewFilterQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 VerticalAlignment="Center" />
+
                         <Border
-                            Grid.Column="1"
+                            Grid.Column="3"
                             Style="{StaticResource StatusBadgeBorderStyle}"
                             Background="{ThemeResource SystemFillColorCautionBackgroundBrush}"
                             Visibility="{x:Bind ViewModel.HasConflicts, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                             <StackPanel Orientation="Horizontal" Spacing="4">
-                                <FontIcon Glyph="&#xE783;" FontSize="12" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
-                                <TextBlock Text="{x:Bind ViewModel.ConflictCount, Mode=OneWay}" FontWeight="SemiBold" FontSize="12" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
-                                <TextBlock Text="collision(s)" FontSize="12" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                                <FontIcon FontFamily="{StaticResource FluentIconsFontFamily}" Glyph="&#xE783;" FontSize="12" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                                <TextBlock Text="{x:Bind ViewModel.ConflictCount, Mode=OneWay}" Style="{StaticResource TabularCaptionTextBlockStyle}" FontWeight="SemiBold" Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
                             </StackPanel>
                         </Border>
                     </Grid>
@@ -427,11 +456,18 @@
                         Background="Transparent">
 
                         <!-- Empty State Placeholder -->
-                        <controls:EmptyStateControl
+                        <shared:EmptyState
                             IconGlyph="&#xE8AC;"
-                            Title="No files imported yet"
-                            Subtitle="Click 'Add Files', 'Add Folder', or drag and drop files and directories directly here."
-                            IsEmpty="{x:Bind ViewModel.IsEmpty, Mode=OneWay}" />
+                            Title="{Binding Source={StaticResource Loc}, Path=[BatchRename_EmptyTitle]}"
+                            Description="{Binding Source={StaticResource Loc}, Path=[BatchRename_EmptyDesc]}"
+                            ActionText="{Binding Source={StaticResource Loc}, Path=[BatchRename_AddFiles]}"
+                            ActionCommand="{x:Bind ViewModel.AddFilesCommand}"
+                            Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                        <!-- Filtered Empty State -->
+                        <shared:FilteredEmptyState
+                            ClearFilterCommand="{x:Bind ViewModel.ClearPreviewFilterCommand}"
+                            Visibility="{x:Bind ViewModel.IsFilteredEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
                         <!-- Staged Files Table Grid -->
                         <Grid Visibility="{x:Bind ViewModel.HasFiles, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
@@ -509,27 +545,30 @@
                                             <TextBlock
                                                 Grid.Column="1"
                                                 Text="{x:Bind OriginalFileName, Mode=OneTime}"
+                                                Style="{StaticResource MonoCodeTextBlockStyle}"
                                                 TextTrimming="CharacterEllipsis"
                                                 VerticalAlignment="Center" />
 
                                             <!-- Direction Arrow -->
                                             <FontIcon
                                                 Grid.Column="2"
+                                                FontFamily="{StaticResource FluentIconsFontFamily}"
                                                 Glyph="&#xE72A;"
                                                 FontSize="11"
                                                 VerticalAlignment="Center"
-                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                                Foreground="{ThemeResource TextSecondaryBrush}" />
 
                                             <!-- Proposed New Name & Inline Diagnostic Error -->
                                             <StackPanel Grid.Column="3" VerticalAlignment="Center" Spacing="2">
                                                 <TextBlock
                                                     Text="{x:Bind ProposedFileName, Mode=OneTime}"
+                                                    Style="{StaticResource MonoCodeTextBlockStyle}"
                                                     FontWeight="SemiBold"
-                                                    Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                    Foreground="{ThemeResource BrandAccentBrush}"
                                                     TextTrimming="CharacterEllipsis" />
                                                 <TextBlock
                                                     Text="{x:Bind ValidationError, Mode=OneTime}"
-                                                    Style="{ThemeResource CaptionTextBlockStyle}"
+                                                    Style="{StaticResource TabularCaptionTextBlockStyle}"
                                                     Foreground="{ThemeResource SystemFillColorCriticalBrush}"
                                                     TextWrapping="Wrap"
                                                     Visibility="{x:Bind HasValidationError, Mode=OneTime, Converter={StaticResource BoolToVisibilityConverter}}" />
@@ -539,14 +578,16 @@
                                             <TextBlock
                                                 Grid.Column="4"
                                                 Text="{x:Bind Extension, Mode=OneTime}"
-                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Style="{StaticResource MonoCodeTextBlockStyle}"
+                                                Foreground="{ThemeResource TextSecondaryBrush}"
                                                 VerticalAlignment="Center" />
 
                                             <!-- File Size -->
                                             <TextBlock
                                                 Grid.Column="5"
                                                 Text="{x:Bind FormattedSize, Mode=OneTime}"
-                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Style="{StaticResource TabularCaptionTextBlockStyle}"
+                                                Foreground="{ThemeResource TextSecondaryBrush}"
                                                 TextAlignment="Right"
                                                 VerticalAlignment="Center" />
 
@@ -597,14 +638,13 @@
             </Border>
         </Grid>
 
-        <!-- Status & Progress Footer -->
-        <controls:StatusFooterControl
+        <!-- Status & Progress Banner -->
+        <shared:ProgressBanner
             Grid.Row="3"
-            IsBusy="{x:Bind ViewModel.IsBusy, Mode=OneWay}"
+            StatusText="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+            ProgressValue="{x:Bind ViewModel.ProgressPercent, Mode=OneWay}"
             IsIndeterminate="{x:Bind ViewModel.IsIndeterminate, Mode=OneWay}"
-            ProgressPercent="{x:Bind ViewModel.ProgressPercent, Mode=OneWay}"
-            StatusMessage="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-            DurationText="{x:Bind ViewModel.LastDurationText, Mode=OneWay}"
-            CancelCommand="{x:Bind ViewModel.CancelCurrentOperationCommand}" />
+            CancelCommand="{x:Bind ViewModel.CancelCurrentOperationCommand}"
+            Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
     </Grid>
 </Page>

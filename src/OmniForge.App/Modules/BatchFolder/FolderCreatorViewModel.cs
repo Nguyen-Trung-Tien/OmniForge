@@ -2,10 +2,12 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.Text;
+using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.UI.Xaml.Controls;
 using OmniForge.App.Controls.Dialogs;
+using OmniForge.App.Controls.Shared;
 using OmniForge.Core.Common;
 using OmniForge.Core.Contracts;
 using OmniForge.Core.Models;
@@ -18,18 +20,36 @@ namespace OmniForge.App.Modules.BatchFolder;
 /// Manages input parsing, real-time debounced preview, collision resolution,
 /// folder selection, and asynchronous creation with fault isolation.
 /// </summary>
-public partial class FolderCreatorViewModel : ToolViewModelBase, IDisposable
+public sealed record FolderTemplatePresetPayload(
+    string RawInputText,
+    FolderInputMode InputMode,
+    FolderConflictResolution ConflictResolution,
+    int StartSequence);
+
+public partial class FolderCreatorViewModel : ToolViewModelBase, IDirtyStateAware, IDisposable
 {
+    private const string ModuleKey = "batchfolder";
+
     private readonly IBatchFolderService _folderService;
     private readonly IFilePickerService _filePickerService;
     private readonly IDispatcherService _dispatcherService;
     private readonly IClipboardService? _clipboardService;
     private readonly IDialogService? _dialogService;
     private readonly INotificationService? _notificationService;
+    private readonly IFileSystemService? _fileSystemService;
+    private readonly IUndoJournalRepository? _undoJournalRepository;
+    private readonly IToolPresetRepository? _presetRepository;
+    private readonly ITaskHistoryRepository? _taskHistoryRepository;
+    private readonly IBackgroundTaskRunner? _backgroundTaskRunner;
+    private readonly ILocalizationService? _localizationService;
 
     private CancellationTokenSource? _debounceCts;
     private IReadOnlyList<FolderItemNode> _lastPlannedItems = [];
     private int _lastLineCount = 1;
+    private string? _activeUndoJournalId;
+    private int _activeUndoCount;
+    private bool _hasUnsavedChanges;
+    private bool _isLoadingPreset;
 
     public void Dispose()
     {
@@ -41,10 +61,29 @@ public partial class FolderCreatorViewModel : ToolViewModelBase, IDisposable
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanCreate))]
-    [NotifyPropertyChangedFor(nameof(RootDirectoryExists))]
     public partial string RootDirectory { get; set; } = string.Empty;
 
-    public bool RootDirectoryExists => !string.IsNullOrWhiteSpace(RootDirectory) && Directory.Exists(RootDirectory);
+    [ObservableProperty]
+    public partial bool RootDirectoryExists { get; set; }
+
+    public ObservableCollection<ToolPresetRecord> Presets { get; } = [];
+
+    [ObservableProperty]
+    public partial ToolPresetRecord? SelectedPreset { get; set; }
+
+    [ObservableProperty]
+    public partial string? ErrorCode { get; set; }
+
+    [ObservableProperty]
+    public partial string? CorrelationId { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanUndo))]
+    public partial string UndoStatusText { get; set; } = "Undo Last";
+
+    public bool CanUndo => !string.IsNullOrEmpty(_activeUndoJournalId) && IsNotBusy;
+
+    public bool HasUnsavedChanges => _hasUnsavedChanges;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanCreate))]
@@ -183,7 +222,13 @@ public partial class FolderCreatorViewModel : ToolViewModelBase, IDisposable
         IDispatcherService dispatcherService,
         IClipboardService? clipboardService = null,
         IDialogService? dialogService = null,
-        INotificationService? notificationService = null)
+        INotificationService? notificationService = null,
+        IFileSystemService? fileSystemService = null,
+        IUndoJournalRepository? undoJournalRepository = null,
+        IToolPresetRepository? presetRepository = null,
+        ITaskHistoryRepository? taskHistoryRepository = null,
+        IBackgroundTaskRunner? backgroundTaskRunner = null,
+        ILocalizationService? localizationService = null)
     {
         _folderService = folderService ?? throw new ArgumentNullException(nameof(folderService));
         _filePickerService = filePickerService ?? throw new ArgumentNullException(nameof(filePickerService));
@@ -191,14 +236,182 @@ public partial class FolderCreatorViewModel : ToolViewModelBase, IDisposable
         _clipboardService = clipboardService;
         _dialogService = dialogService;
         _notificationService = notificationService;
+        _fileSystemService = fileSystemService;
+        _undoJournalRepository = undoJournalRepository;
+        _presetRepository = presetRepository;
+        _taskHistoryRepository = taskHistoryRepository;
+        _backgroundTaskRunner = backgroundTaskRunner;
+        _localizationService = localizationService;
+
+        UndoStatusText = Loc(LocalizationKeys.BatchFolder_Undo, "Undo Last");
 
         // Default to a safe user Documents subfolder
         string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
         RootDirectory = Path.Combine(docs, "OmniForge_Folders");
 
         // Load default template for immediate user feedback
+        _isLoadingPreset = true;
         LoadTemplate("project");
+        _isLoadingPreset = false;
+        _hasUnsavedChanges = false;
         UpdateSeriesPreviewSample();
+
+        _ = LoadInitialSqlDataAsync();
+    }
+
+    private string Loc(string key, string fallback)
+    {
+        var val = _localizationService?.GetString(key);
+        return string.IsNullOrEmpty(val) || val.StartsWith('[') ? fallback : val;
+    }
+
+    private async Task LoadInitialSqlDataAsync()
+    {
+        if (_presetRepository is not null)
+        {
+            var res = await _presetRepository.ListByModuleAsync(ModuleKey);
+            if (res.IsSuccess)
+            {
+                _dispatcherService.TryEnqueue(() =>
+                {
+                    Presets.Clear();
+                    foreach (var p in res.Value) Presets.Add(p);
+                });
+            }
+        }
+
+        if (_undoJournalRepository is not null)
+        {
+            var recent = await _undoJournalRepository.ListRecentAsync(ModuleKey, limit: 1);
+            if (recent.IsSuccess && recent.Value.Count > 0 &&
+                string.Equals(recent.Value[0].Status, "Applied", StringComparison.OrdinalIgnoreCase))
+            {
+                var detail = await _undoJournalRepository.GetJournalWithEntriesAsync(recent.Value[0].Id);
+                if (detail.IsSuccess && detail.Value is { } pair && pair.Entries.Count > 0)
+                {
+                    _dispatcherService.TryEnqueue(() =>
+                    {
+                        _activeUndoJournalId = pair.Journal.Id;
+                        _activeUndoCount = pair.Entries.Count;
+                        UndoStatusText = $"{Loc(LocalizationKeys.BatchFolder_Undo, "Undo Last")} ({_activeUndoCount})";
+                        OnPropertyChanged(nameof(CanUndo));
+                    });
+                }
+            }
+        }
+    }
+
+    partial void OnSelectedPresetChanged(ToolPresetRecord? value)
+    {
+        if (value is null) return;
+        try
+        {
+            var payload = JsonSerializer.Deserialize<FolderTemplatePresetPayload>(value.PayloadJson);
+            if (payload is null) return;
+            _isLoadingPreset = true;
+            RawInputText = payload.RawInputText;
+            InputMode = payload.InputMode;
+            ConflictResolution = payload.ConflictResolution;
+            StartSequence = payload.StartSequence;
+            _isLoadingPreset = false;
+            _hasUnsavedChanges = false;
+        }
+        catch (Exception ex)
+        {
+            _isLoadingPreset = false;
+            ErrorCode = ErrorCodes.VALIDATION_INVALID_JSON_XML;
+            ErrorMessage = ex.Message;
+            CorrelationId = CorrelationContext.CurrentId;
+        }
+    }
+
+    [RelayCommand]
+    public async Task SavePresetAsync()
+    {
+        if (_presetRepository is null) return;
+
+        string name = SelectedPreset?.Name ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(name) && _dialogService is not null)
+        {
+            var prompted = await _dialogService.ShowInputPromptAsync(
+                Loc(LocalizationKeys.BatchFolder_SavePreset, "Save Preset"),
+                Loc(LocalizationKeys.BatchFolder_PresetNamePrompt, "Enter a name for this folder template preset:"),
+                initialValue: $"Template {Presets.Count + 1}");
+            if (string.IsNullOrWhiteSpace(prompted)) return;
+            name = prompted.Trim();
+        }
+        else if (string.IsNullOrWhiteSpace(name))
+        {
+            name = $"Template {Presets.Count + 1}";
+        }
+
+        var payload = JsonSerializer.Serialize(new FolderTemplatePresetPayload(RawInputText, InputMode, ConflictResolution, StartSequence));
+        Result<ToolPresetRecord> result;
+        if (SelectedPreset is not null && string.Equals(SelectedPreset.Name, name, StringComparison.OrdinalIgnoreCase))
+        {
+            result = await _presetRepository.UpdateWithOptimisticLockAsync(SelectedPreset with { PayloadJson = payload, UpdatedUtc = DateTimeOffset.UtcNow });
+        }
+        else
+        {
+            result = await _presetRepository.CreateAsync(new ToolPresetRecord(Guid.NewGuid().ToString("N"), ModuleKey, name, payload, false, DateTimeOffset.UtcNow));
+        }
+
+        if (result.IsFailure)
+        {
+            ErrorCode = result.Error.Code;
+            ErrorMessage = Loc(ErrorCodes.GetResourceKey(result.Error.Code), result.Error.Code);
+            CorrelationId = CorrelationContext.CurrentId;
+            return;
+        }
+
+        _hasUnsavedChanges = false;
+        var list = await _presetRepository.ListByModuleAsync(ModuleKey);
+        if (list.IsSuccess)
+        {
+            _dispatcherService.TryEnqueue(() =>
+            {
+                Presets.Clear();
+                foreach (var p in list.Value) Presets.Add(p);
+                SelectedPreset = Presets.FirstOrDefault(p => p.Id == result.Value.Id);
+            });
+        }
+    }
+
+    [RelayCommand]
+    private async Task DeletePresetAsync()
+    {
+        if (_presetRepository is null || SelectedPreset is null) return;
+        if (_dialogService is not null)
+        {
+            var confirm = new ConfirmDialogService(_dialogService);
+            if (!await confirm.ConfirmDangerAsync(Loc(LocalizationKeys.BatchFolder_DeletePreset, "Delete Preset"), SelectedPreset.Name)) return;
+        }
+
+        var res = await _presetRepository.DeleteAsync(SelectedPreset.Id);
+        if (res.IsSuccess)
+        {
+            SelectedPreset = null;
+            var list = await _presetRepository.ListByModuleAsync(ModuleKey);
+            if (list.IsSuccess)
+            {
+                _dispatcherService.TryEnqueue(() =>
+                {
+                    Presets.Clear();
+                    foreach (var p in list.Value) Presets.Add(p);
+                });
+            }
+        }
+    }
+
+    public async Task<bool> TrySaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        await SavePresetAsync();
+        return !_hasUnsavedChanges;
+    }
+
+    public void DiscardUnsavedChanges()
+    {
+        _hasUnsavedChanges = false;
     }
 
     partial void OnIsVisualTreeViewChanged(bool value)
@@ -234,8 +447,28 @@ public partial class FolderCreatorViewModel : ToolViewModelBase, IDisposable
 
     partial void OnRootDirectoryChanged(string value)
     {
-        OnPropertyChanged(nameof(RootDirectoryExists));
+        _ = RefreshRootDirectoryExistsAsync(value);
         TriggerDebouncedPreview();
+    }
+
+    private async Task RefreshRootDirectoryExistsAsync(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            RootDirectoryExists = false;
+            return;
+        }
+
+        if (_fileSystemService is not null)
+        {
+            var res = await _fileSystemService.DirectoryExistsAsync(path);
+            _dispatcherService.TryEnqueue(() => RootDirectoryExists = res.IsSuccess && res.Value);
+        }
+        else
+        {
+            bool exists = await Task.Run(() => Directory.Exists(path)).ConfigureAwait(false);
+            _dispatcherService.TryEnqueue(() => RootDirectoryExists = exists);
+        }
     }
 
     partial void OnSearchFilterTextChanged(string value) => TriggerDebouncedPreview();
@@ -280,6 +513,10 @@ public partial class FolderCreatorViewModel : ToolViewModelBase, IDisposable
 
     partial void OnRawInputTextChanged(string value)
     {
+        if (!_isLoadingPreset)
+        {
+            _hasUnsavedChanges = true;
+        }
         UpdateLineNumbers(value);
         TriggerDebouncedPreview();
     }
@@ -542,7 +779,7 @@ public partial class FolderCreatorViewModel : ToolViewModelBase, IDisposable
     }
 
     [RelayCommand]
-    private void OpenRootFolder()
+    private async Task OpenRootFolderAsync()
     {
         if (string.IsNullOrWhiteSpace(RootDirectory))
         {
@@ -551,10 +788,13 @@ public partial class FolderCreatorViewModel : ToolViewModelBase, IDisposable
 
         try
         {
-            if (!Directory.Exists(RootDirectory))
+            await Task.Run(() =>
             {
-                Directory.CreateDirectory(RootDirectory);
-            }
+                if (!Directory.Exists(RootDirectory))
+                {
+                    Directory.CreateDirectory(RootDirectory);
+                }
+            });
 
             Process.Start(new ProcessStartInfo
             {
@@ -752,7 +992,21 @@ public partial class FolderCreatorViewModel : ToolViewModelBase, IDisposable
 
         if (ImportTabIndex == 0) // File Tab
         {
-            if (string.IsNullOrWhiteSpace(ImportFilePath) || !File.Exists(ImportFilePath))
+            bool fileExists = false;
+            if (!string.IsNullOrWhiteSpace(ImportFilePath))
+            {
+                if (_fileSystemService is not null)
+                {
+                    var res = await _fileSystemService.FileExistsAsync(ImportFilePath);
+                    fileExists = res.IsSuccess && res.Value;
+                }
+                else
+                {
+                    fileExists = await Task.Run(() => File.Exists(ImportFilePath));
+                }
+            }
+
+            if (!fileExists)
             {
                 ErrorMessage = "Please select a valid Excel or text file first.";
                 return;
@@ -871,49 +1125,179 @@ public partial class FolderCreatorViewModel : ToolViewModelBase, IDisposable
     }
 
     [RelayCommand(CanExecute = nameof(CanCreate))]
-    private void CreateFolders()
+    private async Task CreateFoldersAsync()
     {
         if (_lastPlannedItems.Count == 0)
         {
-            ErrorMessage = "No folders planned for creation.";
+            ErrorCode = ErrorCodes.VALIDATION_EMPTY_INPUT;
+            ErrorMessage = Loc(ErrorCodes.GetResourceKey(ErrorCodes.VALIDATION_EMPTY_INPUT), "No folders planned for creation.");
+            CorrelationId = CorrelationContext.CurrentId;
             return;
         }
 
-        RequestConfirmation(
-            title: "Confirm Batch Folder Creation",
-            message: $"Create {TotalFoldersCount} folder(s) ({NewFoldersCount} new, {ExistingFoldersCount} existing) inside '{RootDirectory}'?",
-            onConfirmedAction: ExecuteCreateFoldersConfirmedAsync);
+        var pathGuard = _folderService.ValidatePlannedPaths(RootDirectory, _lastPlannedItems);
+        if (pathGuard.IsFailure)
+        {
+            ErrorCode = pathGuard.Error.Code;
+            ErrorMessage = Loc(ErrorCodes.GetResourceKey(pathGuard.Error.Code), pathGuard.Error.Code);
+            CorrelationId = CorrelationContext.CurrentId;
+            return;
+        }
+
+        if (_dialogService is not null)
+        {
+            var confirm = new ConfirmDialogService(_dialogService);
+            string title = Loc(LocalizationKeys.BatchFolder_ConfirmCreateTitle, "Confirm Batch Folder Creation");
+            string msg = string.Format(
+                CultureInfo.InvariantCulture,
+                Loc(LocalizationKeys.BatchFolder_ConfirmCreateMsg, "Create {0} folder(s) ({1} new, {2} existing) inside '{3}'?"),
+                TotalFoldersCount,
+                NewFoldersCount,
+                ExistingFoldersCount,
+                RootDirectory);
+
+            bool ok = await confirm.ConfirmAsync(
+                title,
+                msg,
+                Loc(LocalizationKeys.BatchFolder_BtnCreate, "Create Folders"),
+                Loc(LocalizationKeys.Common_Cancel, "Cancel"));
+            if (!ok) return;
+        }
+
+        await ExecuteCreateFoldersConfirmedAsync(CancellationToken.None);
     }
 
     private async Task ExecuteCreateFoldersConfirmedAsync(CancellationToken cancellationToken)
     {
         HasExecutionSummary = false;
         ExecutionResultSummary = string.Empty;
+        ErrorCode = null;
+        CorrelationId = null;
 
-        var progress = new Progress<BatchProgressReport>(report =>
+        var planned = _lastPlannedItems.Where(i => i.Status is FolderItemStatus.PlannedNew or FolderItemStatus.SuffixAppended).Select(i => i.FullPath).ToList();
+        var sw = Stopwatch.StartNew();
+
+        Result<FolderExecutionSummary>? execResult = null;
+        if (_backgroundTaskRunner is not null)
         {
-            ReportProgress(report.Percentage, $"Processing: {report.CurrentItemName} ({report.ProcessedItems}/{report.TotalItems})");
-        });
-
-        var summary = await RunSafeAsync(
-            ct => _folderService.ExecuteCreationAsync(_lastPlannedItems, progress, ct),
-            busyStatus: "Creating directories asynchronously...",
-            successStatus: "Batch folder creation completed.",
-            cancellationToken: cancellationToken);
-
-        if (summary is not null)
+            IsBusy = true;
+            IsIndeterminate = false;
+            execResult = await _backgroundTaskRunner.RunAsync(
+                ModuleKey,
+                async (taskProgress, ct) =>
+                {
+                    var progress = new Progress<BatchProgressReport>(report =>
+                    {
+                        ReportProgress(report.Percentage, $"{report.CurrentItemName} ({report.ProcessedItems}/{report.TotalItems})");
+                        taskProgress.Report(new TaskProgressReport(string.Empty, ModuleKey, report.Percentage, report.ProcessedItems, report.TotalItems, report.CurrentItemName));
+                    });
+                    return await _folderService.ExecuteCreationAsync(_lastPlannedItems, progress, ct);
+                },
+                cancellationToken: cancellationToken);
+            IsBusy = false;
+        }
+        else
         {
+            var progress = new Progress<BatchProgressReport>(report =>
+            {
+                ReportProgress(report.Percentage, $"Processing: {report.CurrentItemName} ({report.ProcessedItems}/{report.TotalItems})");
+            });
+
+            var summaryVal = await RunSafeAsync(
+                ct => _folderService.ExecuteCreationAsync(_lastPlannedItems, progress, ct),
+                busyStatus: "Creating directories asynchronously...",
+                successStatus: "Batch folder creation completed.",
+                cancellationToken: cancellationToken);
+            if (summaryVal is not null)
+            {
+                execResult = Result.Success(summaryVal);
+            }
+        }
+
+        sw.Stop();
+
+        if (_taskHistoryRepository is not null)
+        {
+            await _taskHistoryRepository.RecordAsync(new TaskHistoryRecord(
+                Guid.NewGuid().ToString("N"),
+                ModuleKey,
+                CorrelationContext.CurrentId,
+                execResult is { IsSuccess: true } ? "Succeeded" : "Failed",
+                execResult is { IsSuccess: true } ? execResult.Value.CreatedCount : 0,
+                sw.ElapsedMilliseconds,
+                execResult is { IsFailure: true } ? execResult.Error.Code : null,
+                DateTimeOffset.UtcNow), cancellationToken);
+        }
+
+        if (execResult is { IsFailure: true })
+        {
+            ErrorCode = execResult.Error.Code;
+            ErrorMessage = Loc(ErrorCodes.GetResourceKey(execResult.Error.Code), execResult.Error.Code);
+            CorrelationId = CorrelationContext.CurrentId;
+            return;
+        }
+
+        if (execResult is { IsSuccess: true })
+        {
+            var summary = execResult.Value;
             HasExecutionSummary = true;
             string elapsedText = ByteSizeFormatter.FormatDuration(summary.Elapsed);
-            ExecutionResultSummary = $"Successfully created {summary.CreatedCount} folders, skipped {summary.SkippedCount}, with {summary.FailedCount} errors in {elapsedText}.";
+            ExecutionResultSummary = $"Created {summary.CreatedCount}, skipped {summary.SkippedCount}, failed {summary.FailedCount} ({elapsedText}).";
             SuccessMessage = ExecutionResultSummary;
+
+            if (_undoJournalRepository is not null && planned.Count > 0 && summary.CreatedCount > 0)
+            {
+                string journalId = Guid.NewGuid().ToString("N");
+                var journal = new UndoJournalRecord(journalId, ModuleKey, $"Created {summary.CreatedCount} folder(s)", "Applied", DateTimeOffset.UtcNow);
+                var entries = planned.Select((p, idx) => new UndoEntryRecord(0, journalId, idx, "CreateDir", RootDirectory, p, "Applied")).ToList();
+                await _undoJournalRepository.CreateJournalWithEntriesAsync(journal, entries, cancellationToken);
+                _activeUndoJournalId = journalId;
+                _activeUndoCount = entries.Count;
+                UndoStatusText = $"{Loc(LocalizationKeys.BatchFolder_Undo, "Undo Last")} ({_activeUndoCount})";
+                OnPropertyChanged(nameof(CanUndo));
+            }
 
             if (summary.Errors.Count > 0)
             {
-                ErrorMessage = $"Encountered {summary.Errors.Count} errors:\n" + string.Join("\n", summary.Errors.Take(5));
+                ErrorCode = ErrorCodes.OS_PERM_DENIED;
+                ErrorMessage = string.Join("\n", summary.Errors.Take(5));
+                CorrelationId = CorrelationContext.CurrentId;
             }
 
-            // Refresh preview against the updated file system state
+            _hasUnsavedChanges = false;
+            TriggerDebouncedPreview();
+        }
+    }
+
+    [RelayCommand]
+    private async Task UndoFoldersAsync()
+    {
+        if (string.IsNullOrEmpty(_activeUndoJournalId) || _undoJournalRepository is null) return;
+
+        if (_dialogService is not null)
+        {
+            var confirm = new ConfirmDialogService(_dialogService);
+            bool ok = await confirm.ConfirmDangerAsync(
+                Loc(LocalizationKeys.BatchFolder_ConfirmUndoTitle, "Confirm Undo Folder Creation"),
+                string.Format(CultureInfo.InvariantCulture, Loc(LocalizationKeys.BatchFolder_ConfirmUndoMsg, "Remove {0} newly created empty folder(s)?"), _activeUndoCount),
+                Loc(LocalizationKeys.BatchFolder_Undo, "Undo Last"),
+                Loc(LocalizationKeys.Common_Cancel, "Cancel"));
+            if (!ok) return;
+        }
+
+        var loaded = await _undoJournalRepository.GetJournalWithEntriesAsync(_activeUndoJournalId);
+        if (loaded.IsFailure || loaded.Value is not { } pair) return;
+
+        var paths = pair.Entries.Select(e => e.TargetPath).ToList();
+        var undoRes = await _folderService.UndoCreatedFoldersAsync(paths);
+        if (undoRes.IsSuccess)
+        {
+            var statuses = pair.Entries.ToDictionary(e => e.Id, _ => "RolledBack");
+            await _undoJournalRepository.UpdateJournalAndEntriesStatusAsync(_activeUndoJournalId, "RolledBack", DateTimeOffset.UtcNow, statuses);
+            _activeUndoJournalId = null;
+            _activeUndoCount = 0;
+            UndoStatusText = Loc(LocalizationKeys.BatchFolder_Undo, "Undo Last");
+            OnPropertyChanged(nameof(CanUndo));
             TriggerDebouncedPreview();
         }
     }

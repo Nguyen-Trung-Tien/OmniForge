@@ -1059,4 +1059,235 @@
   <data name="Nav_LogsDiagnostics_Desc" xml:space="preserve">
     <value>Xem nhật ký hệ thống, mã truy vết và xuất gói chẩn đoán.</value>
   </data>
+  <data name="Common_UnsavedChanges_Title" xml:space="preserve">
+    <value>Thay đổi chưa lưu</value>
+  </data>
+  <data name="Common_UnsavedChanges_Message" xml:space="preserve">
+    <value>Bạn đang có thay đổi chưa lưu trên trang này. Hủy thay đổi và rời đi?</value>
+  </data>
+  <data name="Common_DiscardChanges" xml:space="preserve">
+    <value>Hủy &amp; Rời đi</value>
+  </data>
+  <data name="Common_Stay" xml:space="preserve">
+    <value>Ở lại</value>
+  </data>
+  <data name="Dashboard_RecentJobs_Title" xml:space="preserve">
+    <value>Lịch sử tác vụ gần đây</value>
+  </data>
+  <data name="Dashboard_RecentJobs_Subtitle" xml:space="preserve">
+    <value>Các tác vụ mới nhất được lưu trong SQLite WAL cục bộ.</value>
+  </data>
+  <data name="Dashboard_RecentJobs_EmptyTitle" xml:space="preserve">
+    <value>Chưa có tác vụ nào gần đây</value>
+  </data>
+  <data name="Dashboard_RecentJobs_EmptyDesc" xml:space="preserve">
+    <value>Mở một công cụ ở trên hoặc thả tệp để ghi nhận tác vụ đầu tiên.</value>
+  </data>
+  <data name="Dashboard_RecentJobs_EmptyCta" xml:space="preserve">
+    <value>Mở Đổi tên hàng loạt</value>
+  </data>
+  <data name="Dashboard_Telemetry_Title" xml:space="preserve">
+    <value>Thông số hệ thống</value>
+  </data>
+  <data name="Dashboard_Telemetry_Subtitle" xml:space="preserve">
+    <value>Trạng thái tài nguyên và hàng đợi xử lý nền.</value>
+  </data>
+  <data name="Dashboard_Telemetry_ActiveJobs" xml:space="preserve">
+    <value>Tác vụ nền đang chạy</value>
+  </data>
+  <data name="Dashboard_Telemetry_Memory" xml:space="preserve">
+    <value>Bộ nhớ đang dùng</value>
+  </data>
+  <data name="Dashboard_Telemetry_OsVersion" xml:space="preserve">
+    <value>Nền tảng</value>
+  </data>
+  <data name="Dashboard_QuickHash_Title" xml:space="preserve">
+    <value>Kiểm tra nhanh SHA-256</value>
+  </data>
+  <data name="Dashboard_QuickHash_Desc" xml:space="preserve">
+    <value>Kéo thả hoặc chọn tệp để băm SHA-256 ngay, hoặc thả thư mục/nhiều tệp để chuyển nhanh.</value>
+  </data>
+  <data name="Dashboard_QuickHash_PickFile" xml:space="preserve">
+    <value>Chọn tệp để băm</value>
+  </data>
+  <data name="Dashboard_QuickHash_OpenInChecksum" xml:space="preserve">
+    <value>Mở trong Checksum Lab</value>
+  </data>
+  <data name="Dashboard_QuickHash_CopyHash" xml:space="preserve">
+    <value>Sao chép SHA-256</value>
+  </data>
+  <data name="Dashboard_Category_All" xml:space="preserve">
+    <value>Tất cả</value>
+  </data>
+  <data name="Dashboard_Category_Files" xml:space="preserve">
+    <value>Tệp &amp; Lưu trữ</value>
+  </data>
+  <data name="Dashboard_Category_Dev" xml:space="preserve">
+    <value>Lập trình &amp; Bảo mật</value>
+  </data>
+  <data name="Dashboard_Category_Extras" xml:space="preserve">
+    <value>Tiện ích khác</value>
+  </data>
+  <data name="BatchRename_Subfolders" xml:space="preserve">
+    <value>Thư mục con</value>
+  </data>
+  <data name="BatchRename_RulesTitle" xml:space="preserve">
+    <value>Quy tắc đổi tên</value>
+  </data>
+  <data name="BatchRename_PreviewTitle" xml:space="preserve">
+    <value>Xem trước thay đổi</value>
+  </data>
+  <data name="BatchRename_EmptyTitle" xml:space="preserve">
+    <value>Chưa có tệp nào</value>
+  </data>
+  <data name="BatchRename_EmptyDesc" xml:space="preserve">
+    <value>Kéo thả tệp vào đây hoặc chọn tệp/thư mục để xem trước quy tắc đổi tên.</value>
+  </data>
+  <data name="BatchRename_PresetLabel" xml:space="preserve">
+    <value>Mẫu quy tắc</value>
+  </data>
+  <data name="BatchRename_SavePreset" xml:space="preserve">
+    <value>Lưu mẫu</value>
+  </data>
+  <data name="BatchRename_DeletePreset" xml:space="preserve">
+    <value>Xóa mẫu</value>
+  </data>
+  <data name="BatchRename_PresetNamePrompt" xml:space="preserve">
+    <value>Nhập tên cho mẫu quy tắc đổi tên:</value>
+  </data>
+  <data name="BatchRename_ConfirmRenameTitle" xml:space="preserve">
+    <value>Xác nhận đổi tên hàng loạt</value>
+  </data>
+  <data name="BatchRename_ConfirmRenameMsg" xml:space="preserve">
+    <value>Đổi tên {0} trên tổng số {1} tệp? Thao tác sẽ được ghi vào SQLite Undo Journal.</value>
+  </data>
+  <data name="BatchRename_ConfirmUndoTitle" xml:space="preserve">
+    <value>Xác nhận hoàn tác</value>
+  </data>
+  <data name="BatchRename_ConfirmUndoMsg" xml:space="preserve">
+    <value>Khôi phục {0} tệp đã đổi tên về tên gốc ban đầu?</value>
+  </data>
+  <data name="BatchRename_ConfirmClearMsg" xml:space="preserve">
+    <value>Xóa toàn bộ {0} tệp khỏi danh sách xem trước?</value>
+  </data>
+  <data name="BatchRename_FilterPlaceholder" xml:space="preserve">
+    <value>Lọc kết quả...</value>
+  </data>
+  <data name="BatchRename_OnlyChanged" xml:space="preserve">
+    <value>Chỉ tệp thay đổi</value>
+  </data>
+  <data name="BatchRename_Undo" xml:space="preserve">
+    <value>Hoàn tác</value>
+  </data>
+  <data name="BatchRename_CopyPath" xml:space="preserve">
+    <value>Sao chép đường dẫn</value>
+  </data>
+  <data name="BatchRename_OpenLocation" xml:space="preserve">
+    <value>Mở thư mục chứa</value>
+  </data>
+  <data name="BatchRename_RemoveFile" xml:space="preserve">
+    <value>Xóa khỏi danh sách</value>
+  </data>
+  <data name="BatchFolder_PresetLabel" xml:space="preserve">
+    <value>Mẫu cấu trúc</value>
+  </data>
+  <data name="BatchFolder_SavePreset" xml:space="preserve">
+    <value>Lưu mẫu</value>
+  </data>
+  <data name="BatchFolder_DeletePreset" xml:space="preserve">
+    <value>Xóa mẫu</value>
+  </data>
+  <data name="BatchFolder_PresetNamePrompt" xml:space="preserve">
+    <value>Nhập tên cho mẫu cấu trúc thư mục:</value>
+  </data>
+  <data name="BatchFolder_Undo" xml:space="preserve">
+    <value>Hoàn tác</value>
+  </data>
+  <data name="BatchFolder_ConfirmCreateTitle" xml:space="preserve">
+    <value>Xác nhận tạo thư mục hàng loạt</value>
+  </data>
+  <data name="BatchFolder_ConfirmCreateMsg" xml:space="preserve">
+    <value>Tạo {0} thư mục ({1} mới, {2} đã có) tại '{3}'?</value>
+  </data>
+  <data name="BatchFolder_ConfirmUndoTitle" xml:space="preserve">
+    <value>Xác nhận hoàn tác tạo thư mục</value>
+  </data>
+  <data name="BatchFolder_ConfirmUndoMsg" xml:space="preserve">
+    <value>Xóa {0} thư mục rỗng vừa tạo? Các tệp hiện có của người dùng sẽ không bị xóa.</value>
+  </data>
+  <data name="Checksum_Algorithms" xml:space="preserve">
+    <value>Thuật toán băm</value>
+  </data>
+  <data name="Checksum_ExportSha256" xml:space="preserve">
+    <value>Xuất .sha256</value>
+  </data>
+  <data name="Checksum_EmptyTitle" xml:space="preserve">
+    <value>Chưa có kết quả băm</value>
+  </data>
+  <data name="Checksum_EmptyDesc" xml:space="preserve">
+    <value>Kéo thả tệp vào đây hoặc chọn tệp để tính mã băm streaming.</value>
+  </data>
+  <data name="Checksum_CopyUpper" xml:space="preserve">
+    <value>Sao chép CHỮ HOA</value>
+  </data>
+  <data name="Checksum_HistoryTitle" xml:space="preserve">
+    <value>Lịch sử kiểm tra</value>
+  </data>
+  <data name="TextInspector_PresetLabel" xml:space="preserve">
+    <value>Mẫu payload</value>
+  </data>
+  <data name="TextInspector_SavePreset" xml:space="preserve">
+    <value>Lưu mẫu</value>
+  </data>
+  <data name="TextInspector_DeletePreset" xml:space="preserve">
+    <value>Xóa mẫu</value>
+  </data>
+  <data name="TextInspector_PresetPrompt" xml:space="preserve">
+    <value>Nhập tên cho mẫu payload này:</value>
+  </data>
+  <data name="Settings_Updates_ActiveJobsConfirmTitle" xml:space="preserve">
+    <value>Đang có tác vụ nền hoạt động</value>
+  </data>
+  <data name="Settings_Updates_ActiveJobsConfirmMsg" xml:space="preserve">
+    <value>Đang có {0} tác vụ nền chạy. Hủy các tác vụ này, cài đặt bản cập nhật và khởi động lại?</value>
+  </data>
+  <data name="Settings_Updates_ManualDownload" xml:space="preserve">
+    <value>Tải xuống thủ công</value>
+  </data>
+  <data name="Logs_Title" xml:space="preserve">
+    <value>Nhật ký &amp; Chẩn đoán</value>
+  </data>
+  <data name="Logs_Subtitle" xml:space="preserve">
+    <value>Xem nhật ký JSONL, lọc theo mã truy vết (correlationId) và mở thư mục chẩn đoán.</value>
+  </data>
+  <data name="Logs_FilterPlaceholder" xml:space="preserve">
+    <value>Tìm nội dung hoặc correlationId...</value>
+  </data>
+  <data name="Logs_Severity_All" xml:space="preserve">
+    <value>Tất cả mức</value>
+  </data>
+  <data name="Logs_Severity_Info" xml:space="preserve">
+    <value>Thông tin</value>
+  </data>
+  <data name="Logs_Severity_Warning" xml:space="preserve">
+    <value>Cảnh báo</value>
+  </data>
+  <data name="Logs_Severity_Error" xml:space="preserve">
+    <value>Lỗi</value>
+  </data>
+  <data name="Logs_OpenLogsFolder" xml:space="preserve">
+    <value>Mở thư mục Logs</value>
+  </data>
+  <data name="Logs_OpenBackupsFolder" xml:space="preserve">
+    <value>Mở thư mục Backups</value>
+  </data>
+  <data name="Logs_EmptyTitle" xml:space="preserve">
+    <value>Chưa có bản ghi nhật ký nào</value>
+  </data>
+  <data name="Logs_EmptyDesc" xml:space="preserve">
+    <value>Nhật ký JSONL có cấu trúc sẽ hiển thị tại đây khi bạn sử dụng OmniForge.</value>
+  </data>
+  <data name="Logs_CopyEntry" xml:space="preserve">
+    <value>Sao chép bản ghi</value>
+  </data>
 </root>

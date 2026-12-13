@@ -37,8 +37,12 @@ public sealed class ReplaceRule : IRenameRule
         UseRegex = useRegex;
     }
 
-    public string Apply(string originalName, int index, FileMetadata metadata)
+    public string Apply(string originalName, int index, FileMetadata metadata) =>
+        TryApply(originalName, index, metadata, out _);
+
+    public string TryApply(string originalName, int index, FileMetadata metadata, out string? errorCode)
     {
+        errorCode = null;
         if (!IsEnabled || string.IsNullOrEmpty(SearchPattern))
         {
             return originalName;
@@ -58,12 +62,12 @@ public sealed class ReplaceRule : IRenameRule
             }
             catch (ArgumentException)
             {
-                // Invalid regex pattern supplied by user: gracefully return unchanged
+                errorCode = OmniForge.Core.Common.ErrorCodes.REGEX_INVALID_PATTERN;
                 return originalName;
             }
             catch (RegexMatchTimeoutException)
             {
-                // Catastrophic backtracking ReDoS protection
+                errorCode = OmniForge.Core.Common.ErrorCodes.REGEX_TIMEOUT;
                 return originalName;
             }
         }

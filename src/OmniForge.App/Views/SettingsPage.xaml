@@ -6,6 +6,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:controls="using:OmniForge.App.Controls"
+    xmlns:shared="using:OmniForge.App.Controls.Shared"
     xmlns:models="using:OmniForge.Core.Models"
     xmlns:vm="using:OmniForge.App.ViewModels"
     mc:Ignorable="d">
@@ -48,9 +49,10 @@
         </VisualStateManager.VisualStateGroups>
 
         <StackPanel Style="{StaticResource PageRootStackPanelStyle}">
-            <controls:ToolHeaderControl
+            <shared:PageHeader
                 Title="{x:Bind ViewModel.TitleText, Mode=OneWay}"
-                Subtitle="{x:Bind ViewModel.SubtitleText, Mode=OneWay}" />
+                Subtitle="{x:Bind ViewModel.SubtitleText, Mode=OneWay}"
+                IconGlyph="&#xE713;" />
 
             <!-- Application Updates Section Card -->
             <controls:SectionCardControl
@@ -122,6 +124,9 @@
                                     Command="{x:Bind ViewModel.CheckForUpdatesCommand}"
                                     Style="{ThemeResource SubtleButtonStyle}" />
                         </InfoBar.ActionButton>
+                        <HyperlinkButton Content="{Binding Source={StaticResource Loc}, Path=[Settings_Updates_ManualDownload]}"
+                                         NavigateUri="{x:Bind ViewModel.ManualDownloadUrl, Mode=OneWay}"
+                                         Margin="0,0,0,8" />
                     </InfoBar>
 
                     <!-- Update Available Notification Card -->

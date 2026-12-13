@@ -1,16 +1,15 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using OmniForge.App.Modules.Checksum;
 using OmniForge.Core.Common;
 using OmniForge.Core.Contracts;
 using OmniForge.Core.Models;
+using OmniForge.Core.Modules.Checksum;
 
 namespace OmniForge.App.Modules.Dashboard;
 
-/// <summary>
-/// Presentation wrapper for modular tools displayed on the Dashboard quick launch grid.
-/// Exposes strongly-typed compiled commands and localized titles/descriptions.
-/// </summary>
 public sealed class DashboardToolItemViewModel
 {
     private readonly ILocalizationService? _loc;
@@ -35,13 +34,49 @@ public sealed class DashboardToolItemViewModel
     }
 }
 
-public partial class DashboardViewModel : ToolViewModelBase
+public sealed class DashboardHistoryItemViewModel
+{
+    public string Id { get; }
+    public string ModuleId { get; }
+    public string Status { get; }
+    public int ItemsProcessed { get; }
+    public string DurationText { get; }
+    public string CreatedText { get; }
+    public string? ErrorCode { get; }
+    public bool IsSuccess => string.IsNullOrEmpty(ErrorCode) && string.Equals(Status, "Succeeded", StringComparison.OrdinalIgnoreCase);
+    public IRelayCommand OpenCommand { get; }
+
+    public DashboardHistoryItemViewModel(TaskHistoryRecord record, Action<string> onOpen)
+    {
+        Id = record.Id;
+        ModuleId = record.ModuleId;
+        Status = record.Status;
+        ItemsProcessed = record.ItemsProcessed;
+        DurationText = $"{record.DurationMs} ms";
+        CreatedText = record.CreatedUtc.ToLocalTime().ToString("HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
+        ErrorCode = record.ErrorCode;
+        OpenCommand = new RelayCommand(() => onOpen(record.ModuleId));
+    }
+}
+
+public partial class DashboardViewModel : ToolViewModelBase, IDisposable
 {
     private readonly IToolRegistryService _toolRegistry;
-    private readonly INavigationService? _navigationService;
     private readonly ILocalizationService _localizationService;
     private readonly IDispatcherService _dispatcherService;
+    private readonly ITaskHistoryRepository? _taskHistoryRepository;
+    private readonly IBackgroundTaskRunner? _backgroundTaskRunner;
+    private readonly IChecksumService? _checksumService;
+    private readonly IFileSystemService? _fileSystemService;
+    private readonly IFilePickerService? _filePickerService;
+    private readonly IClipboardService? _clipboardService;
+    private readonly INotificationService? _notificationService;
+    private readonly INavigationService? _navigationService;
     private readonly IWorkspaceHandoffService? _handoffService;
+
+    private CancellationTokenSource? _quickHashCts;
+    private string? _lastQuickHashFilePath;
+    private bool _disposed;
 
     [ObservableProperty]
     public partial string PageTitle { get; set; } = string.Empty;
@@ -50,31 +85,7 @@ public partial class DashboardViewModel : ToolViewModelBase
     public partial string PageSubtitle { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string SystemStatusTitle { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string SystemStatusSubtitle { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string WelcomeMessage { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string RegisteredToolsLabel { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string HighlightsTitle { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string HighlightsSubtitle { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string Highlight1 { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string Highlight2 { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string Highlight3 { get; set; } = string.Empty;
+    public partial string FilterPlaceholder { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial string AvailableUtilitiesTitle { get; set; } = string.Empty;
@@ -83,21 +94,65 @@ public partial class DashboardViewModel : ToolViewModelBase
     public partial string AvailableUtilitiesSubtitle { get; set; } = string.Empty;
 
     [ObservableProperty]
+    public partial string RegisteredToolsLabel { get; set; } = string.Empty;
+
+    [ObservableProperty]
     public partial int RegisteredModuleCount { get; set; }
+
+    [ObservableProperty]
+    public partial int ActiveJobCount { get; set; }
+
+    [ObservableProperty]
+    public partial string WorkingSetText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string OsVersionText { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial string FilterQuery { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string FilterPlaceholder { get; set; } = "Filter tools by name or category...";
-
-    [ObservableProperty]
     public partial string SelectedCategory { get; set; } = "All";
 
     [ObservableProperty]
-    public partial bool IsTourOpen { get; set; }
+    public partial bool IsFilteredToolsEmpty { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsLoadingHistory { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsHistoryEmpty { get; set; }
+
+    [ObservableProperty]
+    public partial bool HasHistoryItems { get; set; }
+
+    [ObservableProperty]
+    public partial string? ErrorCode { get; set; }
+
+    [ObservableProperty]
+    public partial string? CorrelationId { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsQuickHashing { get; set; }
+
+    [ObservableProperty]
+    public partial double QuickHashProgress { get; set; }
+
+    [ObservableProperty]
+    public partial string QuickHashStatusText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string QuickHashFileName { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasQuickHashResult))]
+    public partial string QuickHashResult { get; set; } = string.Empty;
+
+    public bool HasQuickHashResult => !string.IsNullOrEmpty(QuickHashResult);
 
     public ObservableCollection<DashboardToolItemViewModel> AvailableTools { get; } = [];
+
+    public ObservableCollection<DashboardHistoryItemViewModel> RecentTasks { get; } = [];
 
     public IReadOnlyList<IToolModule> Modules => _toolRegistry.Modules;
 
@@ -106,59 +161,87 @@ public partial class DashboardViewModel : ToolViewModelBase
         ILocalizationService localizationService,
         IDispatcherService dispatcherService,
         INavigationService? navigationService = null,
-        IWorkspaceHandoffService? handoffService = null)
+        IWorkspaceHandoffService? handoffService = null,
+        ITaskHistoryRepository? taskHistoryRepository = null,
+        IBackgroundTaskRunner? backgroundTaskRunner = null,
+        IChecksumService? checksumService = null,
+        IFileSystemService? fileSystemService = null,
+        IFilePickerService? filePickerService = null,
+        IClipboardService? clipboardService = null,
+        INotificationService? notificationService = null)
     {
         _toolRegistry = toolRegistry ?? throw new ArgumentNullException(nameof(toolRegistry));
         _localizationService = localizationService ?? throw new ArgumentNullException(nameof(localizationService));
         _dispatcherService = dispatcherService ?? throw new ArgumentNullException(nameof(dispatcherService));
         _navigationService = navigationService;
         _handoffService = handoffService;
+        _taskHistoryRepository = taskHistoryRepository;
+        _backgroundTaskRunner = backgroundTaskRunner;
+        _checksumService = checksumService;
+        _fileSystemService = fileSystemService;
+        _filePickerService = filePickerService;
+        _clipboardService = clipboardService;
+        _notificationService = notificationService;
 
         UpdateLocalizedStrings();
-        RegisteredModuleCount = _toolRegistry.Modules.Count;
+        RefreshTelemetry();
         PopulateAvailableTools();
 
-        _toolRegistry.ModulesChanged += (_, _) => _dispatcherService.TryEnqueue(() =>
+        _toolRegistry.ModulesChanged += OnModulesChanged;
+        _localizationService.LanguageChanged += OnLanguageChanged;
+        if (_backgroundTaskRunner is not null)
+        {
+            _backgroundTaskRunner.ActiveJobCountChanged += OnActiveJobCountChanged;
+        }
+
+        _ = LoadHistoryAsync();
+    }
+
+    private void OnModulesChanged(object? sender, EventArgs e)
+    {
+        _dispatcherService.TryEnqueue(() =>
         {
             RegisteredModuleCount = _toolRegistry.Modules.Count;
             OnPropertyChanged(nameof(Modules));
             PopulateAvailableTools();
         });
+    }
 
-        _localizationService.LanguageChanged += (_, _) => _dispatcherService.TryEnqueue(() =>
+    private void OnLanguageChanged(object? sender, AppLanguage e)
+    {
+        _dispatcherService.TryEnqueue(() =>
         {
             UpdateLocalizedStrings();
             PopulateAvailableTools();
         });
     }
 
+    private void OnActiveJobCountChanged(object? sender, int count)
+    {
+        _dispatcherService.TryEnqueue(() => ActiveJobCount = count);
+    }
+
     private void UpdateLocalizedStrings()
     {
         PageTitle = _localizationService.GetString(LocalizationKeys.Dashboard_Title);
         PageSubtitle = _localizationService.GetString(LocalizationKeys.Dashboard_Subtitle);
-        SystemStatusTitle = _localizationService.GetString(LocalizationKeys.Dashboard_Status_Title);
-        SystemStatusSubtitle = _localizationService.GetString(LocalizationKeys.Dashboard_Status_Subtitle);
-        WelcomeMessage = _localizationService.GetString(LocalizationKeys.Dashboard_Welcome);
-        RegisteredToolsLabel = _localizationService.GetString(LocalizationKeys.Dashboard_RegisteredTools);
-        HighlightsTitle = _localizationService.GetString(LocalizationKeys.Dashboard_Highlights_Title);
-        HighlightsSubtitle = _localizationService.GetString(LocalizationKeys.Dashboard_Highlights_Subtitle);
-        Highlight1 = _localizationService.GetString(LocalizationKeys.Dashboard_Highlight1);
-        Highlight2 = _localizationService.GetString(LocalizationKeys.Dashboard_Highlight2);
-        Highlight3 = _localizationService.GetString(LocalizationKeys.Dashboard_Highlight3);
         AvailableUtilitiesTitle = _localizationService.GetString(LocalizationKeys.Dashboard_Available_Title);
         AvailableUtilitiesSubtitle = _localizationService.GetString(LocalizationKeys.Dashboard_Available_Subtitle);
+        RegisteredToolsLabel = _localizationService.GetString(LocalizationKeys.Dashboard_RegisteredTools);
         FilterPlaceholder = _localizationService.GetString(LocalizationKeys.Common_SearchPlaceholder);
     }
 
-    partial void OnFilterQueryChanged(string value)
+    private void RefreshTelemetry()
     {
-        PopulateAvailableTools();
+        RegisteredModuleCount = _toolRegistry.Modules.Count;
+        ActiveJobCount = _backgroundTaskRunner?.ActiveJobCount ?? 0;
+        WorkingSetText = ByteSizeFormatter.FormatBytes(Environment.WorkingSet);
+        OsVersionText = Environment.OSVersion.VersionString;
     }
 
-    partial void OnSelectedCategoryChanged(string value)
-    {
-        PopulateAvailableTools();
-    }
+    partial void OnFilterQueryChanged(string value) => PopulateAvailableTools();
+
+    partial void OnSelectedCategoryChanged(string value) => PopulateAvailableTools();
 
     [RelayCommand]
     private void FilterByCategory(string? category)
@@ -167,9 +250,10 @@ public partial class DashboardViewModel : ToolViewModelBase
     }
 
     [RelayCommand]
-    private void StartTour()
+    private void ClearFilter()
     {
-        IsTourOpen = true;
+        FilterQuery = string.Empty;
+        SelectedCategory = "All";
     }
 
     private void PopulateAvailableTools()
@@ -198,15 +282,58 @@ public partial class DashboardViewModel : ToolViewModelBase
                 AvailableTools.Add(itemVm);
             }
         }
+
+        IsFilteredToolsEmpty = AvailableTools.Count == 0;
     }
 
     [RelayCommand]
-    private void RefreshStatistics()
+    public async Task RefreshDashboardAsync()
     {
-        RegisteredModuleCount = _toolRegistry.Modules.Count;
-        OnPropertyChanged(nameof(Modules));
+        RefreshTelemetry();
         PopulateAvailableTools();
-        StatusMessage = $"Refreshed ({RegisteredModuleCount} active modules).";
+        await LoadHistoryAsync();
+    }
+
+    [RelayCommand]
+    private async Task LoadHistoryAsync()
+    {
+        if (_taskHistoryRepository is null)
+        {
+            IsLoadingHistory = false;
+            IsHistoryEmpty = true;
+            HasHistoryItems = false;
+            return;
+        }
+
+        IsLoadingHistory = true;
+        ErrorCode = null;
+        CorrelationId = null;
+        ClearError();
+
+        var result = await _taskHistoryRepository.QueryAsync(limit: 8);
+        _dispatcherService.TryEnqueue(() =>
+        {
+            IsLoadingHistory = false;
+            RecentTasks.Clear();
+
+            if (result.IsFailure)
+            {
+                ErrorCode = result.Error.Code;
+                ErrorMessage = _localizationService.GetString(ErrorCodes.GetResourceKey(result.Error.Code));
+                CorrelationId = CorrelationContext.CurrentId;
+                IsHistoryEmpty = false;
+                HasHistoryItems = false;
+                return;
+            }
+
+            foreach (var record in result.Value)
+            {
+                RecentTasks.Add(new DashboardHistoryItemViewModel(record, LaunchById));
+            }
+
+            IsHistoryEmpty = RecentTasks.Count == 0;
+            HasHistoryItems = RecentTasks.Count > 0;
+        });
     }
 
     [RelayCommand]
@@ -222,33 +349,177 @@ public partial class DashboardViewModel : ToolViewModelBase
     private void LaunchById(string? idFragment)
     {
         if (string.IsNullOrWhiteSpace(idFragment)) return;
+        var normalized = idFragment.Split('.')[0];
         var module = _toolRegistry.Modules.FirstOrDefault(m =>
-            m.IsEnabled && m.Id.Contains(idFragment, StringComparison.OrdinalIgnoreCase));
+            m.IsEnabled &&
+            (m.Id.Equals(idFragment, StringComparison.OrdinalIgnoreCase) ||
+             m.Id.Contains(normalized, StringComparison.OrdinalIgnoreCase)));
         LaunchModule(module);
     }
 
-    public void HandleDroppedPaths(IReadOnlyList<string> paths)
+    [RelayCommand]
+    private async Task PickQuickHashFileAsync()
+    {
+        if (_filePickerService is null) return;
+        var pickResult = await _filePickerService.PickSingleFileAsync(["*"]);
+        if (pickResult.IsSuccess && !string.IsNullOrWhiteSpace(pickResult.Value))
+        {
+            await ComputeQuickHashAsync(pickResult.Value);
+        }
+    }
+
+    [RelayCommand]
+    private void CancelQuickHash()
+    {
+        _quickHashCts?.Cancel();
+    }
+
+    [RelayCommand]
+    private void CopyQuickHash()
+    {
+        if (string.IsNullOrEmpty(QuickHashResult) || _clipboardService is null) return;
+        _clipboardService.CopyText(QuickHashResult);
+        _notificationService?.ShowToast(
+            _localizationService.GetString(LocalizationKeys.Dashboard_QuickHash_CopyHash),
+            QuickHashFileName,
+            DialogSeverity.Success);
+    }
+
+    [RelayCommand]
+    private void OpenInChecksum()
+    {
+        if (!string.IsNullOrWhiteSpace(_lastQuickHashFilePath))
+        {
+            _handoffService?.SetPendingFiles([_lastQuickHashFilePath]);
+        }
+        LaunchById("checksum");
+    }
+
+    public async Task HandleDroppedPathsAsync(IReadOnlyList<string> paths)
     {
         if (paths is null || paths.Count == 0) return;
 
-        // If a single directory is dropped -> open FileTools (Disk Analyzer / Explorer)
-        if (paths.Count == 1 && Directory.Exists(paths[0]))
+        if (paths.Count == 1)
         {
-            _handoffService?.SetPendingFolder(paths[0]);
-            LaunchById("filetools");
+            var dirRes = _fileSystemService is not null
+                ? await _fileSystemService.DirectoryExistsAsync(paths[0])
+                : Result.Success(false);
+            bool isDir = dirRes.IsSuccess && dirRes.Value;
+
+            if (isDir)
+            {
+                _handoffService?.SetPendingFolder(paths[0]);
+                LaunchById("filetools");
+                return;
+            }
+
+            await ComputeQuickHashAsync(paths[0]);
             return;
         }
 
-        // If a single file is dropped -> open Checksum Lab
-        if (paths.Count == 1 && File.Exists(paths[0]))
+        _handoffService?.SetPendingFiles(paths);
+        LaunchById("batchrename");
+    }
+
+    private async Task ComputeQuickHashAsync(string filePath)
+    {
+        if (_checksumService is null)
         {
-            _handoffService?.SetPendingFiles(paths);
+            _handoffService?.SetPendingFiles([filePath]);
             LaunchById("checksum");
             return;
         }
 
-        // Multiple items -> open Batch Rename
-        _handoffService?.SetPendingFiles(paths);
-        LaunchById("batchrename");
+        _quickHashCts?.Cancel();
+        _quickHashCts?.Dispose();
+        _quickHashCts = new CancellationTokenSource();
+        var token = _quickHashCts.Token;
+
+        _lastQuickHashFilePath = filePath;
+        QuickHashFileName = Path.GetFileName(filePath);
+        QuickHashResult = string.Empty;
+        QuickHashProgress = 0;
+        QuickHashStatusText = QuickHashFileName;
+        IsQuickHashing = true;
+        ErrorCode = null;
+        CorrelationId = null;
+        ClearError();
+
+        var sw = Stopwatch.StartNew();
+        var progress = (IProgress<double>)new Progress<double>(pct =>
+        {
+            _dispatcherService.TryEnqueue(() => QuickHashProgress = pct);
+        });
+
+        Result<FileHashResult> hashResult;
+        if (_backgroundTaskRunner is not null)
+        {
+            hashResult = await _backgroundTaskRunner.RunAsync(
+                "dashboard.quickhash",
+                async (taskProgress, ct) =>
+                {
+                    var bridged = new Progress<double>(p =>
+                    {
+                        progress.Report(p);
+                        taskProgress.Report(new TaskProgressReport(string.Empty, "dashboard.quickhash", p, 0, 100, QuickHashFileName));
+                    });
+                    return await _checksumService.ComputeFileHashAsync(filePath, SupportedHashAlgorithm.Sha256, bridged, ct);
+                },
+                cancellationToken: token);
+        }
+        else
+        {
+            hashResult = await _checksumService.ComputeFileHashAsync(filePath, SupportedHashAlgorithm.Sha256, progress, token);
+        }
+
+        sw.Stop();
+
+        if (_taskHistoryRepository is not null && !token.IsCancellationRequested)
+        {
+            await _taskHistoryRepository.RecordAsync(new TaskHistoryRecord(
+                Guid.NewGuid().ToString("N"),
+                "dashboard.quickhash",
+                CorrelationContext.CurrentId,
+                hashResult.IsSuccess ? "Succeeded" : "Failed",
+                hashResult.IsSuccess ? 1 : 0,
+                sw.ElapsedMilliseconds,
+                hashResult.IsFailure ? hashResult.Error.Code : null,
+                DateTimeOffset.UtcNow));
+        }
+
+        _dispatcherService.TryEnqueue(() =>
+        {
+            IsQuickHashing = false;
+            if (hashResult.IsSuccess)
+            {
+                QuickHashResult = hashResult.Value.HexDigest;
+                QuickHashProgress = 100;
+            }
+            else if (hashResult.Error.Code != ErrorCodes.INTERNAL_CANCELLED)
+            {
+                ErrorCode = hashResult.Error.Code;
+                ErrorMessage = _localizationService.GetString(ErrorCodes.GetResourceKey(hashResult.Error.Code));
+                CorrelationId = CorrelationContext.CurrentId;
+            }
+        });
+
+        await LoadHistoryAsync();
+    }
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+
+        _toolRegistry.ModulesChanged -= OnModulesChanged;
+        _localizationService.LanguageChanged -= OnLanguageChanged;
+        if (_backgroundTaskRunner is not null)
+        {
+            _backgroundTaskRunner.ActiveJobCountChanged -= OnActiveJobCountChanged;
+        }
+
+        _quickHashCts?.Cancel();
+        _quickHashCts?.Dispose();
+        GC.SuppressFinalize(this);
     }
 }

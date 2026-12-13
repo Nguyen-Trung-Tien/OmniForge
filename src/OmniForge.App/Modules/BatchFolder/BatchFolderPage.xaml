@@ -6,9 +6,17 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:controls="using:OmniForge.App.Controls"
+    xmlns:primitives="using:OmniForge.App.Controls.Primitives"
+    xmlns:shared="using:OmniForge.App.Controls.Shared"
     xmlns:extensions="using:OmniForge.App.Extensions"
     xmlns:local="using:OmniForge.App.Modules.BatchFolder"
     mc:Ignorable="d">
+
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator Key="S" Modifiers="Control" Invoked="SavePresetAccelerator_Invoked" />
+        <KeyboardAccelerator Key="F5" Invoked="RefreshAccelerator_Invoked" />
+        <KeyboardAccelerator Key="Escape" Invoked="CancelAccelerator_Invoked" />
+    </Page.KeyboardAccelerators>
 
     <Grid>
         <!-- Main Scrollable / Responsive Content Grid -->
@@ -49,12 +57,35 @@
             </Grid.RowDefinitions>
 
             <!-- Row 0: Tool Header -->
-            <controls:ToolHeaderControl
+            <shared:PageHeader
                 Grid.Row="0"
                 Title="{Binding Source={StaticResource Loc}, Path=[BatchFolder_Title]}"
                 Subtitle="{Binding Source={StaticResource Loc}, Path=[BatchFolder_Subtitle]}"
-                HasError="{x:Bind ViewModel.HasError, Mode=TwoWay}"
-                ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=TwoWay}" />
+                IconGlyph="&#xE8F4;"
+                HasError="{x:Bind ViewModel.HasError, Mode=OneWay}"
+                ErrorCode="{x:Bind ViewModel.ErrorCode, Mode=OneWay}"
+                ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                CorrelationId="{x:Bind ViewModel.CorrelationId, Mode=OneWay}">
+                <shared:PageHeader.HeaderActions>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <ComboBox Width="180"
+                                  PlaceholderText="{Binding Source={StaticResource Loc}, Path=[BatchFolder_PresetLabel]}"
+                                  ItemsSource="{x:Bind ViewModel.Presets, Mode=OneWay}"
+                                  SelectedItem="{x:Bind ViewModel.SelectedPreset, Mode=TwoWay}"
+                                  DisplayMemberPath="Name" />
+                        <Button Padding="8,6"
+                                ToolTipService.ToolTip="{Binding Source={StaticResource Loc}, Path=[BatchFolder_SavePreset]}"
+                                Command="{x:Bind ViewModel.SavePresetCommand}">
+                            <FontIcon FontFamily="{StaticResource FluentIconsFontFamily}" Glyph="&#xE74E;" FontSize="13" />
+                        </Button>
+                        <Button Padding="8,6"
+                                ToolTipService.ToolTip="{Binding Source={StaticResource Loc}, Path=[BatchFolder_DeletePreset]}"
+                                Command="{x:Bind ViewModel.DeletePresetCommand}">
+                            <FontIcon FontFamily="{StaticResource FluentIconsFontFamily}" Glyph="&#xE74D;" FontSize="13" />
+                        </Button>
+                    </StackPanel>
+                </shared:PageHeader.HeaderActions>
+            </shared:PageHeader>
 
             <!-- Row 1: Target Destination & Settings Card -->
             <Border Grid.Row="1" Style="{StaticResource FluentCardBorderStyle}" Padding="16,12">
@@ -747,61 +778,63 @@
                                 </ScrollViewer>
 
                                 <!-- Empty State Display -->
-                                <controls:EmptyStateControl
+                                <shared:EmptyState
                                     IconGlyph="&#xE8F4;"
                                     Title="{Binding Source={StaticResource Loc}, Path=[BatchFolder_EmptyTitle]}"
-                                    Subtitle="{Binding Source={StaticResource Loc}, Path=[BatchFolder_EmptySubtitle]}"
-                                    IsEmpty="{x:Bind ViewModel.IsPreviewEmpty, Mode=OneWay}" />
+                                    Description="{Binding Source={StaticResource Loc}, Path=[BatchFolder_EmptySubtitle]}"
+                                    Visibility="{x:Bind ViewModel.IsPreviewEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                             </Grid>
                         </Border>
                     </Grid>
                 </Border>
             </Grid>
 
-            <!-- Row 3: Bottom Action Bar & Status/Progress Reporting -->
+            <!-- Row 3: Bottom Action Bar & ProgressBanner -->
             <Border Grid.Row="3" Style="{StaticResource FluentCardBorderStyle}" Padding="14,10">
-                <Grid ColumnSpacing="16">
+                <Grid ColumnSpacing="12">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
 
-                    <!-- Create Folders Primary Button -->
-                    <Button
+                    <!-- Create Folders Primary LoadingButton -->
+                    <primitives:LoadingButton
                         Grid.Column="0"
-                        Style="{ThemeResource AccentButtonStyle}"
-                        Command="{x:Bind ViewModel.CreateFoldersCommand}"
-                        IsEnabled="{x:Bind ViewModel.CanCreate, Mode=OneWay}">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE8F4;" FontSize="14" />
-                            <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[BatchFolder_BtnCreate]}" FontWeight="SemiBold" />
+                        Text="{Binding Source={StaticResource Loc}, Path=[BatchFolder_BtnCreate]}"
+                        IconGlyph="&#xE8F4;"
+                        IsLoading="{x:Bind ViewModel.IsBusy, Mode=OneWay}"
+                        IsEnabled="{x:Bind ViewModel.CanCreate, Mode=OneWay}"
+                        Command="{x:Bind ViewModel.CreateFoldersCommand}" />
+
+                    <!-- Undo Last Button -->
+                    <Button Grid.Column="1"
+                            Command="{x:Bind ViewModel.UndoFoldersCommand}"
+                            IsEnabled="{x:Bind ViewModel.CanUndo, Mode=OneWay}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon FontFamily="{StaticResource FluentIconsFontFamily}" Glyph="&#xE7A7;" FontSize="13" />
+                            <TextBlock Text="{x:Bind ViewModel.UndoStatusText, Mode=OneWay}" />
                         </StackPanel>
-                        <Button.KeyboardAccelerators>
-                            <KeyboardAccelerator Key="Enter" Modifiers="Control" />
-                        </Button.KeyboardAccelerators>
                     </Button>
 
                     <!-- Refresh Preview Secondary Button -->
                     <Button
-                        Grid.Column="1"
+                        Grid.Column="2"
                         Command="{x:Bind ViewModel.RefreshPreviewCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <FontIcon Glyph="&#xE72C;" FontSize="13" />
+                            <FontIcon FontFamily="{StaticResource FluentIconsFontFamily}" Glyph="&#xE72C;" FontSize="13" />
                             <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[BatchFolder_BtnRefresh]}" />
                         </StackPanel>
                     </Button>
 
-                    <!-- Standardized StatusFooterControl -->
-                    <controls:StatusFooterControl
-                        Grid.Column="2"
-                        VerticalAlignment="Center"
-                        IsBusy="{x:Bind ViewModel.IsBusy, Mode=OneWay}"
+                    <shared:ProgressBanner
+                        Grid.Column="3"
+                        StatusText="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                        ProgressValue="{x:Bind ViewModel.ProgressPercent, Mode=OneWay}"
                         IsIndeterminate="{x:Bind ViewModel.IsIndeterminate, Mode=OneWay}"
-                        ProgressPercent="{x:Bind ViewModel.ProgressPercent, Mode=OneWay}"
-                        StatusMessage="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                        DurationText="{x:Bind ViewModel.LastDurationText, Mode=OneWay}"
-                        CancelCommand="{x:Bind ViewModel.CancelCurrentOperationCommand}" />
+                        CancelCommand="{x:Bind ViewModel.CancelCurrentOperationCommand}"
+                        Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                 </Grid>
             </Border>
         </Grid>

@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using Windows.ApplicationModel.DataTransfer;
 
@@ -28,6 +29,24 @@ public sealed partial class ChecksumPage : Page
         }
     }
 
+    protected override void OnNavigatedFrom(NavigationEventArgs e)
+    {
+        base.OnNavigatedFrom(e);
+        ViewModel.Dispose();
+    }
+
+    private void ComputeAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        ViewModel.ComputeHashCommand.Execute(null);
+        args.Handled = true;
+    }
+
+    private void CancelAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        ViewModel.CancelCurrentOperationCommand.Execute(null);
+        args.Handled = true;
+    }
+
     private void OnDragOver(object sender, DragEventArgs e)
     {
         e.AcceptedOperation = DataPackageOperation.Copy;
@@ -49,7 +68,7 @@ public sealed partial class ChecksumPage : Page
         }
         catch (Exception ex)
         {
-            ViewModel.ErrorMessage = $"Error reading dropped file: {ex.Message}";
+            ViewModel.ErrorMessage = $"Error dropping file: {ex.Message}";
         }
     }
 }

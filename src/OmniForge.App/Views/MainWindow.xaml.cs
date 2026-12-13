@@ -32,6 +32,7 @@ public sealed partial class MainWindow : Window
     private bool _isMicaEnabled = true;
     private bool _isWindowActive = true;
     private string _currentThemeSetting = "Default";
+    private bool _isForceClosing;
 
     public MainWindowViewModel ViewModel { get; }
 
@@ -70,8 +71,14 @@ public sealed partial class MainWindow : Window
                 {
                     page.RequestedTheme = root.RequestedTheme;
                 }
+
+                var dirtyAware = ContentFrame.Content as IDirtyStateAware
+                    ?? ContentFrame.Content?.GetType().GetProperty("ViewModel")?.GetValue(ContentFrame.Content) as IDirtyStateAware;
+                ViewModel.SetActiveDirtyStateAware(dirtyAware);
             };
         }
+
+        AppWindow.Closing += OnAppWindowClosing;
 
         if (Content is FrameworkElement rootElement)
         {
@@ -467,6 +474,22 @@ public sealed partial class MainWindow : Window
         if (args.SelectedItem is string selectedText)
         {
             ViewModel.AutoSuggestQuerySubmittedCommand.Execute(selectedText);
+        }
+    }
+
+    private async void OnAppWindowClosing(AppWindow sender, AppWindowClosingEventArgs args)
+    {
+        if (_isForceClosing || !ViewModel.HasUnsavedChangesOnActivePage)
+        {
+            return;
+        }
+
+        args.Cancel = true;
+        bool canLeave = await ViewModel.ConfirmLeaveCurrentPageAsync();
+        if (canLeave)
+        {
+            _isForceClosing = true;
+            Close();
         }
     }
 

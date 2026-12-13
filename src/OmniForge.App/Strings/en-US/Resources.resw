@@ -1059,4 +1059,235 @@
   <data name="Nav_LogsDiagnostics_Desc" xml:space="preserve">
     <value>Inspect system logs, correlation IDs, and export diagnostic bundles.</value>
   </data>
+  <data name="Common_UnsavedChanges_Title" xml:space="preserve">
+    <value>Unsaved Changes</value>
+  </data>
+  <data name="Common_UnsavedChanges_Message" xml:space="preserve">
+    <value>You have unsaved edits on this page. Discard changes and continue?</value>
+  </data>
+  <data name="Common_DiscardChanges" xml:space="preserve">
+    <value>Discard &amp; Leave</value>
+  </data>
+  <data name="Common_Stay" xml:space="preserve">
+    <value>Stay</value>
+  </data>
+  <data name="Dashboard_RecentJobs_Title" xml:space="preserve">
+    <value>Recent Task History</value>
+  </data>
+  <data name="Dashboard_RecentJobs_Subtitle" xml:space="preserve">
+    <value>Latest operations recorded in local SQLite WAL journal.</value>
+  </data>
+  <data name="Dashboard_RecentJobs_EmptyTitle" xml:space="preserve">
+    <value>No recent tasks yet</value>
+  </data>
+  <data name="Dashboard_RecentJobs_EmptyDesc" xml:space="preserve">
+    <value>Launch a utility above or drop a file to record your first task.</value>
+  </data>
+  <data name="Dashboard_RecentJobs_EmptyCta" xml:space="preserve">
+    <value>Open Batch Rename</value>
+  </data>
+  <data name="Dashboard_Telemetry_Title" xml:space="preserve">
+    <value>System Telemetry</value>
+  </data>
+  <data name="Dashboard_Telemetry_Subtitle" xml:space="preserve">
+    <value>Live runtime metrics and worker queue status.</value>
+  </data>
+  <data name="Dashboard_Telemetry_ActiveJobs" xml:space="preserve">
+    <value>Active Background Jobs</value>
+  </data>
+  <data name="Dashboard_Telemetry_Memory" xml:space="preserve">
+    <value>Process Working Set</value>
+  </data>
+  <data name="Dashboard_Telemetry_OsVersion" xml:space="preserve">
+    <value>Platform</value>
+  </data>
+  <data name="Dashboard_QuickHash_Title" xml:space="preserve">
+    <value>Quick Hash Dropzone</value>
+  </data>
+  <data name="Dashboard_QuickHash_Desc" xml:space="preserve">
+    <value>Drop or pick a file to compute SHA-256 inline, or drop a folder/batch to route directly.</value>
+  </data>
+  <data name="Dashboard_QuickHash_PickFile" xml:space="preserve">
+    <value>Pick File to Hash</value>
+  </data>
+  <data name="Dashboard_QuickHash_OpenInChecksum" xml:space="preserve">
+    <value>Open in Checksum Lab</value>
+  </data>
+  <data name="Dashboard_QuickHash_CopyHash" xml:space="preserve">
+    <value>Copy SHA-256</value>
+  </data>
+  <data name="Dashboard_Category_All" xml:space="preserve">
+    <value>All Tools</value>
+  </data>
+  <data name="Dashboard_Category_Files" xml:space="preserve">
+    <value>Files &amp; Storage</value>
+  </data>
+  <data name="Dashboard_Category_Dev" xml:space="preserve">
+    <value>Developer &amp; Security</value>
+  </data>
+  <data name="Dashboard_Category_Extras" xml:space="preserve">
+    <value>Extras</value>
+  </data>
+  <data name="BatchRename_Subfolders" xml:space="preserve">
+    <value>Subfolders</value>
+  </data>
+  <data name="BatchRename_RulesTitle" xml:space="preserve">
+    <value>Rename Pipeline</value>
+  </data>
+  <data name="BatchRename_PreviewTitle" xml:space="preserve">
+    <value>Live Diff Preview</value>
+  </data>
+  <data name="BatchRename_EmptyTitle" xml:space="preserve">
+    <value>No files staged</value>
+  </data>
+  <data name="BatchRename_EmptyDesc" xml:space="preserve">
+    <value>Drop files here or pick files/folders to preview rename rules.</value>
+  </data>
+  <data name="BatchRename_PresetLabel" xml:space="preserve">
+    <value>Presets</value>
+  </data>
+  <data name="BatchRename_SavePreset" xml:space="preserve">
+    <value>Save Preset</value>
+  </data>
+  <data name="BatchRename_DeletePreset" xml:space="preserve">
+    <value>Delete Preset</value>
+  </data>
+  <data name="BatchRename_PresetNamePrompt" xml:space="preserve">
+    <value>Enter a name for this rename rule preset:</value>
+  </data>
+  <data name="BatchRename_ConfirmRenameTitle" xml:space="preserve">
+    <value>Confirm Batch Rename</value>
+  </data>
+  <data name="BatchRename_ConfirmRenameMsg" xml:space="preserve">
+    <value>Rename {0} of {1} staged file(s)? Changes are recorded in the SQLite Undo Journal.</value>
+  </data>
+  <data name="BatchRename_ConfirmUndoTitle" xml:space="preserve">
+    <value>Confirm Undo Rename</value>
+  </data>
+  <data name="BatchRename_ConfirmUndoMsg" xml:space="preserve">
+    <value>Restore {0} renamed file(s) back to their original names?</value>
+  </data>
+  <data name="BatchRename_ConfirmClearMsg" xml:space="preserve">
+    <value>Remove all {0} staged file(s) from the list?</value>
+  </data>
+  <data name="BatchRename_FilterPlaceholder" xml:space="preserve">
+    <value>Filter preview...</value>
+  </data>
+  <data name="BatchRename_OnlyChanged" xml:space="preserve">
+    <value>Changed only</value>
+  </data>
+  <data name="BatchRename_Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="BatchRename_CopyPath" xml:space="preserve">
+    <value>Copy Path</value>
+  </data>
+  <data name="BatchRename_OpenLocation" xml:space="preserve">
+    <value>Open File Location</value>
+  </data>
+  <data name="BatchRename_RemoveFile" xml:space="preserve">
+    <value>Remove from List</value>
+  </data>
+  <data name="BatchFolder_PresetLabel" xml:space="preserve">
+    <value>Presets</value>
+  </data>
+  <data name="BatchFolder_SavePreset" xml:space="preserve">
+    <value>Save Preset</value>
+  </data>
+  <data name="BatchFolder_DeletePreset" xml:space="preserve">
+    <value>Delete Preset</value>
+  </data>
+  <data name="BatchFolder_PresetNamePrompt" xml:space="preserve">
+    <value>Enter a name for this folder template preset:</value>
+  </data>
+  <data name="BatchFolder_Undo" xml:space="preserve">
+    <value>Undo Last</value>
+  </data>
+  <data name="BatchFolder_ConfirmCreateTitle" xml:space="preserve">
+    <value>Confirm Batch Folder Creation</value>
+  </data>
+  <data name="BatchFolder_ConfirmCreateMsg" xml:space="preserve">
+    <value>Create {0} folder(s) ({1} new, {2} existing) inside '{3}'?</value>
+  </data>
+  <data name="BatchFolder_ConfirmUndoTitle" xml:space="preserve">
+    <value>Confirm Undo Folder Creation</value>
+  </data>
+  <data name="BatchFolder_ConfirmUndoMsg" xml:space="preserve">
+    <value>Remove {0} newly created empty folder(s)? Existing user files will not be deleted.</value>
+  </data>
+  <data name="Checksum_Algorithms" xml:space="preserve">
+    <value>Hash Algorithms</value>
+  </data>
+  <data name="Checksum_ExportSha256" xml:space="preserve">
+    <value>Export .sha256</value>
+  </data>
+  <data name="Checksum_EmptyTitle" xml:space="preserve">
+    <value>No checksum computed yet</value>
+  </data>
+  <data name="Checksum_EmptyDesc" xml:space="preserve">
+    <value>Drop a file here or browse to compute streaming zero-allocation hashes.</value>
+  </data>
+  <data name="Checksum_CopyUpper" xml:space="preserve">
+    <value>Copy UPPERCASE</value>
+  </data>
+  <data name="Checksum_HistoryTitle" xml:space="preserve">
+    <value>Recent Verifications</value>
+  </data>
+  <data name="TextInspector_PresetLabel" xml:space="preserve">
+    <value>Presets</value>
+  </data>
+  <data name="TextInspector_SavePreset" xml:space="preserve">
+    <value>Save Preset</value>
+  </data>
+  <data name="TextInspector_DeletePreset" xml:space="preserve">
+    <value>Delete Preset</value>
+  </data>
+  <data name="TextInspector_PresetPrompt" xml:space="preserve">
+    <value>Enter a name for this payload preset:</value>
+  </data>
+  <data name="Settings_Updates_ActiveJobsConfirmTitle" xml:space="preserve">
+    <value>Active Background Jobs Running</value>
+  </data>
+  <data name="Settings_Updates_ActiveJobsConfirmMsg" xml:space="preserve">
+    <value>{0} background job(s) are currently running. Cancel them, install the update, and restart OmniForge?</value>
+  </data>
+  <data name="Settings_Updates_ManualDownload" xml:space="preserve">
+    <value>Download Manually</value>
+  </data>
+  <data name="Logs_Title" xml:space="preserve">
+    <value>Logs &amp; Diagnostics</value>
+  </data>
+  <data name="Logs_Subtitle" xml:space="preserve">
+    <value>Inspect structured JSONL logs, filter by correlation ID, and open diagnostic folders.</value>
+  </data>
+  <data name="Logs_FilterPlaceholder" xml:space="preserve">
+    <value>Search message or correlationId...</value>
+  </data>
+  <data name="Logs_Severity_All" xml:space="preserve">
+    <value>All Levels</value>
+  </data>
+  <data name="Logs_Severity_Info" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="Logs_Severity_Warning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="Logs_Severity_Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="Logs_OpenLogsFolder" xml:space="preserve">
+    <value>Open Logs</value>
+  </data>
+  <data name="Logs_OpenBackupsFolder" xml:space="preserve">
+    <value>Open Backups</value>
+  </data>
+  <data name="Logs_EmptyTitle" xml:space="preserve">
+    <value>No log entries found</value>
+  </data>
+  <data name="Logs_EmptyDesc" xml:space="preserve">
+    <value>Structured JSONL logs will appear here as you use OmniForge.</value>
+  </data>
+  <data name="Logs_CopyEntry" xml:space="preserve">
+    <value>Copy Log Entry</value>
+  </data>
 </root>

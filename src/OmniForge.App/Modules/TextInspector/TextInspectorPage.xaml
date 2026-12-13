@@ -6,8 +6,14 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:controls="using:OmniForge.App.Controls"
+    xmlns:shared="using:OmniForge.App.Controls.Shared"
     xmlns:models="using:OmniForge.Core.Modules.TextInspector"
     mc:Ignorable="d">
+
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator Key="S" Modifiers="Control" Invoked="SavePresetAccelerator_Invoked" />
+        <KeyboardAccelerator Key="Escape" Invoked="CancelAccelerator_Invoked" />
+    </Page.KeyboardAccelerators>
 
     <Grid x:Name="RootGrid" RowSpacing="12" Padding="{StaticResource OmniPagePadding}">
         <VisualStateManager.VisualStateGroups>
@@ -47,12 +53,35 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <controls:ToolHeaderControl
+        <shared:PageHeader
             Grid.Row="0"
             Title="{Binding Source={StaticResource Loc}, Path=[TextInspector_Title]}"
             Subtitle="{Binding Source={StaticResource Loc}, Path=[TextInspector_Subtitle]}"
-            HasError="{x:Bind ViewModel.HasError, Mode=TwoWay}"
-            ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=TwoWay}" />
+            IconGlyph="&#xE943;"
+            HasError="{x:Bind ViewModel.HasError, Mode=OneWay}"
+            ErrorCode="{x:Bind ViewModel.ErrorCode, Mode=OneWay}"
+            ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+            CorrelationId="{x:Bind ViewModel.CorrelationId, Mode=OneWay}">
+            <shared:PageHeader.HeaderActions>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <ComboBox Width="170"
+                              PlaceholderText="{Binding Source={StaticResource Loc}, Path=[TextInspector_PresetLabel]}"
+                              ItemsSource="{x:Bind ViewModel.Presets, Mode=OneWay}"
+                              SelectedItem="{x:Bind ViewModel.SelectedPreset, Mode=TwoWay}"
+                              DisplayMemberPath="Name" />
+                    <Button Padding="8,6"
+                            ToolTipService.ToolTip="{Binding Source={StaticResource Loc}, Path=[TextInspector_SavePreset]}"
+                            Command="{x:Bind ViewModel.SavePresetCommand}">
+                        <FontIcon FontFamily="{StaticResource FluentIconsFontFamily}" Glyph="&#xE74E;" FontSize="13" />
+                    </Button>
+                    <Button Padding="8,6"
+                            ToolTipService.ToolTip="{Binding Source={StaticResource Loc}, Path=[TextInspector_DeletePreset]}"
+                            Command="{x:Bind ViewModel.DeletePresetCommand}">
+                        <FontIcon FontFamily="{StaticResource FluentIconsFontFamily}" Glyph="&#xE74D;" FontSize="13" />
+                    </Button>
+                </StackPanel>
+            </shared:PageHeader.HeaderActions>
+        </shared:PageHeader>
 
         <!-- Unified Toolbar: Mode Selector + Context Actions + Quick Utilities -->
         <Border Grid.Row="1" Style="{StaticResource FluentCardBorderStyle}" Padding="14,10">
@@ -316,11 +345,11 @@
                         Style="{StaticResource FluentCardBorderStyle}"
                         Padding="12">
                     <Grid>
-                        <controls:EmptyStateControl
+                        <shared:EmptyState
                             IconGlyph="&#xE8E2;"
                             Title="No diff results yet"
-                            Subtitle="Enter Original and Modified text above and click 'Compute Diff' or 'Sample' to inspect line differences."
-                            IsEmpty="{x:Bind ViewModel.IsDiffEmpty, Mode=OneWay}" />
+                            Description="Enter Original and Modified text above and click 'Compute Diff' or 'Sample' to inspect line differences."
+                            Visibility="{x:Bind ViewModel.IsDiffEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
                         <ListView ItemsSource="{x:Bind ViewModel.DiffResults, Mode=OneWay}"
                                   ItemContainerStyle="{StaticResource CompactDiffRowItemContainerStyle}"
@@ -371,14 +400,13 @@
             </Grid>
         </Grid>
 
-        <!-- Bottom Status Footer -->
-        <controls:StatusFooterControl
+        <!-- Bottom ProgressBanner -->
+        <shared:ProgressBanner
             Grid.Row="3"
-            IsBusy="{x:Bind ViewModel.IsBusy, Mode=OneWay}"
+            StatusText="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+            ProgressValue="{x:Bind ViewModel.ProgressPercent, Mode=OneWay}"
             IsIndeterminate="{x:Bind ViewModel.IsIndeterminate, Mode=OneWay}"
-            ProgressPercent="{x:Bind ViewModel.ProgressPercent, Mode=OneWay}"
-            StatusMessage="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-            DurationText="{x:Bind ViewModel.LastDurationText, Mode=OneWay}"
-            CancelCommand="{x:Bind ViewModel.CancelCurrentOperationCommand}" />
+            CancelCommand="{x:Bind ViewModel.CancelCurrentOperationCommand}"
+            Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
     </Grid>
 </Page>

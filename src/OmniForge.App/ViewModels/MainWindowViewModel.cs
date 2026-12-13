@@ -28,6 +28,7 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly ILogger<MainWindowViewModel> _logger;
     private bool _hasRestoredInitialSelection;
     private string? _activeModuleId;
+    private IDirtyStateAware? _activeDirtyStateAware;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasActiveJobs))]
@@ -229,7 +230,7 @@ public partial class MainWindowViewModel : ObservableObject
                 navItem.Description,
                 isVi ? "Công cụ" : "Tool",
                 module.IconGlyph,
-                () => TryNavigateToType(targetViewType, targetTitle)));
+                () => { _ = NavigateToModuleFromPaletteAsync(targetViewType, targetTitle); }));
         }
 
         items.Add(new CommandPaletteItem(
@@ -238,7 +239,7 @@ public partial class MainWindowViewModel : ObservableObject
             isVi ? "Mở cài đặt giao diện, ngôn ngữ và cập nhật" : "Open appearance, language & update settings",
             isVi ? "Hệ thống" : "System",
             "\uE713",
-            NavigateSettings));
+            () => { _ = NavigateSettingsAsync(); }));
 
         items.Add(new CommandPaletteItem(
             "action.theme.light",
@@ -318,9 +319,56 @@ public partial class MainWindowViewModel : ObservableObject
         ShellErrorMessage = null;
     }
 
-    [RelayCommand]
-    private void GoBack()
+    public bool HasUnsavedChangesOnActivePage => _activeDirtyStateAware?.HasUnsavedChanges == true;
+
+    public void SetActiveDirtyStateAware(IDirtyStateAware? active)
     {
+        _activeDirtyStateAware = active;
+    }
+
+    public async Task<bool> ConfirmLeaveCurrentPageAsync()
+    {
+        if (_activeDirtyStateAware is not { HasUnsavedChanges: true })
+        {
+            return true;
+        }
+
+        if (_dialogService is null)
+        {
+            return true;
+        }
+
+        bool discard = await _dialogService.ShowConfirmAsync(
+            _localizationService.GetString(LocalizationKeys.Common_UnsavedChanges_Title),
+            _localizationService.GetString(LocalizationKeys.Common_UnsavedChanges_Message),
+            _localizationService.GetString(LocalizationKeys.Common_DiscardChanges),
+            _localizationService.GetString(LocalizationKeys.Common_Stay),
+            DialogSeverity.Warning);
+
+        if (discard)
+        {
+            _activeDirtyStateAware.DiscardUnsavedChanges();
+            return true;
+        }
+
+        // Restore NavigationView selection to active module if user chose to stay
+        if (!string.IsNullOrEmpty(_activeModuleId))
+        {
+            var currentMatch = NavigationItems.FirstOrDefault(i =>
+                i.Id.Equals(_activeModuleId, StringComparison.OrdinalIgnoreCase));
+            if (currentMatch is not null)
+            {
+                SelectedItem = currentMatch;
+            }
+        }
+
+        return false;
+    }
+
+    [RelayCommand]
+    private async Task GoBackAsync()
+    {
+        if (!await ConfirmLeaveCurrentPageAsync()) return;
         try
         {
             _navigationService.GoBack();
@@ -332,17 +380,21 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void NavigateItem(object? item)
+    private async Task NavigateItemAsync(object? item)
     {
         if (item is NavigationItemViewModel navItem)
         {
+            if (navItem.ViewType == _navigationService.CurrentPageType) return;
+            if (!await ConfirmLeaveCurrentPageAsync()) return;
             TryNavigateToType(navItem.ViewType, navItem.Title);
         }
     }
 
     [RelayCommand]
-    private void NavigateSettings()
+    private async Task NavigateSettingsAsync()
     {
+        if (_navigationService.CurrentPageType?.Name.Contains("Settings", StringComparison.OrdinalIgnoreCase) == true) return;
+        if (!await ConfirmLeaveCurrentPageAsync()) return;
         try
         {
             ShellErrorMessage = null;
@@ -355,7 +407,7 @@ public partial class MainWindowViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void AutoSuggestQuerySubmitted(string? query)
+    private async Task AutoSuggestQuerySubmittedAsync(string? query)
     {
         if (string.IsNullOrWhiteSpace(query)) return;
 
@@ -366,6 +418,8 @@ public partial class MainWindowViewModel : ObservableObject
 
         if (match is not null)
         {
+            if (match.ViewType == _navigationService.CurrentPageType) return;
+            if (!await ConfirmLeaveCurrentPageAsync()) return;
             TryNavigateToType(match.ViewType, match.DisplayName);
         }
     }
@@ -493,6 +547,13 @@ public partial class MainWindowViewModel : ObservableObject
                 ShellErrorMessage = $"Failed to restore last module selection: {ex.Message}";
             });
         }
+    }
+
+    private async Task NavigateToModuleFromPaletteAsync(Type viewType, string moduleTitle)
+    {
+        if (viewType == _navigationService.CurrentPageType) return;
+        if (!await ConfirmLeaveCurrentPageAsync()) return;
+        TryNavigateToType(viewType, moduleTitle);
     }
 
     private void TryNavigateToType(Type viewType, string moduleTitle)

@@ -19,7 +19,7 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 # Step 2: Build Solution (x64 Debug)
 Write-Host "`n>>> Step 2: Building Solution (TreatWarningsAsErrors=true)..." -ForegroundColor Yellow
-dotnet build "$solutionRoot\OmniForge.sln" -c Debug -p:Platform=x64 --nologo
+dotnet build "$solutionRoot\OmniForge.sln" -c Debug -p:Platform=x64 -p:NuGetAudit=true --nologo
 if ($LASTEXITCODE -ne 0) {
     Write-Host "[FAILED] Solution build failed." -ForegroundColor Red
     exit $LASTEXITCODE

@@ -1,6 +1,7 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using OmniForge.App.Controls.Shared;
 using OmniForge.Core.Common;
 using OmniForge.Core.Contracts;
 using OmniForge.Core.Models;
@@ -14,6 +15,8 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
     private readonly IDispatcherService _dispatcherService;
     private readonly IUpdateService _updateService;
     private readonly INotificationService? _notificationService;
+    private readonly IBackgroundTaskRunner? _backgroundTaskRunner;
+    private readonly IDialogService? _dialogService;
 
     private bool _isInitialLoading = true;
     private bool _isUpdatingSelection;
@@ -84,6 +87,12 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     public partial bool IsReadyToInstall { get; set; }
+
+    [ObservableProperty]
+    public partial bool IsVerifyingUpdate { get; set; }
+
+    [ObservableProperty]
+    public partial string ManualDownloadUrl { get; set; } = "https://github.com/omniforge/omniforge/releases";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasUpdateError))]
@@ -180,20 +189,34 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
         ILocalizationService localizationService,
         IDispatcherService dispatcherService,
         IUpdateService updateService,
-        INotificationService? notificationService = null)
+        INotificationService? notificationService = null,
+        IBackgroundTaskRunner? backgroundTaskRunner = null,
+        IDialogService? dialogService = null)
     {
         _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
         _localizationService = localizationService ?? throw new ArgumentNullException(nameof(localizationService));
         _dispatcherService = dispatcherService ?? throw new ArgumentNullException(nameof(dispatcherService));
         _updateService = updateService ?? throw new ArgumentNullException(nameof(updateService));
         _notificationService = notificationService;
+        _backgroundTaskRunner = backgroundTaskRunner;
+        _dialogService = dialogService;
 
         AppVersion = _updateService.CurrentAppVersion;
         _localizationService.LanguageChanged += OnLanguageChanged;
+        _updateService.StateChanged += OnServiceUpdateStateChanged;
         RebuildThemeOptions();
         UpdateLocalizedStrings();
 
         _ = LoadSettingsAsync(CancellationToken.None);
+    }
+
+    private void OnServiceUpdateStateChanged(object? sender, UpdateState state)
+    {
+        _dispatcherService.TryEnqueue(() =>
+        {
+            CurrentUpdateState = state;
+            IsVerifyingUpdate = state == UpdateState.Verifying;
+        });
     }
 
     private void RebuildThemeOptions()
@@ -500,6 +523,10 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
             if (checkResult.IsUpdateAvailable && checkResult.LatestRelease is not null)
             {
                 _latestUpdateInfo = checkResult.LatestRelease;
+                if (!string.IsNullOrWhiteSpace(_latestUpdateInfo.DownloadUrl))
+                {
+                    ManualDownloadUrl = _latestUpdateInfo.DownloadUrl;
+                }
                 LatestVersionText = _latestUpdateInfo.Version;
                 LatestReleaseTitle = _latestUpdateInfo.DisplayName;
                 ReleaseNotesText = _latestUpdateInfo.ReleaseNotes;
@@ -653,11 +680,35 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
     {
         if (string.IsNullOrWhiteSpace(DownloadedInstallerPath)) return;
 
+        if (_backgroundTaskRunner is { HasActiveJobs: true } && _dialogService is not null)
+        {
+            var confirm = new ConfirmDialogService(_dialogService);
+            string title = _localizationService.GetString(LocalizationKeys.Settings_Updates_ActiveJobsConfirmTitle);
+            string msg = _localizationService.GetFormattedString(
+                LocalizationKeys.Settings_Updates_ActiveJobsConfirmMsg,
+                _backgroundTaskRunner.ActiveJobCount);
+            bool ok = await confirm.ConfirmDangerAsync(
+                title,
+                msg,
+                _localizationService.GetString(LocalizationKeys.Common_Confirm),
+                _localizationService.GetString(LocalizationKeys.Common_Cancel),
+                cancellationToken);
+            if (!ok) return;
+        }
+
         try
         {
-            var result = await _updateService.LaunchInstallerAsync(DownloadedInstallerPath, cancellationToken);
+            var result = await _updateService.LaunchInstallerAsync(DownloadedInstallerPath, forceCancelActiveJobs: true, cancellationToken);
             if (!result.IsSuccess)
             {
+                if (result.Error.Code == ErrorCodes.UPDATE_UAC_CANCELLED)
+                {
+                    CurrentUpdateState = UpdateState.ReadyToInstall;
+                    IsReadyToInstall = true;
+                    UpdateErrorMessage = _localizationService.GetString(ErrorCodes.GetResourceKey(ErrorCodes.UPDATE_UAC_CANCELLED));
+                    return;
+                }
+
                 UpdateErrorMessage = result.Error.Message;
                 CurrentUpdateState = UpdateState.Error;
             }
@@ -696,6 +747,7 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
             if (disposing)
             {
                 _localizationService.LanguageChanged -= OnLanguageChanged;
+                _updateService.StateChanged -= OnServiceUpdateStateChanged;
                 _downloadCts?.Cancel();
                 _downloadCts?.Dispose();
                 _downloadCts = null;

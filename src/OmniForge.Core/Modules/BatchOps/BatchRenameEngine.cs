@@ -40,9 +40,21 @@ public sealed class BatchRenameEngine : IBatchRenameEngine
             string ext = meta.Extension;
 
             string transformedStem = stem;
+            string? ruleErrorCode = null;
             foreach (var rule in activeRules)
             {
-                transformedStem = rule.Apply(transformedStem, i, meta);
+                if (rule is ReplaceRule replaceRule)
+                {
+                    transformedStem = replaceRule.TryApply(transformedStem, i, meta, out var err);
+                    if (err is not null)
+                    {
+                        ruleErrorCode ??= err;
+                    }
+                }
+                else
+                {
+                    transformedStem = rule.Apply(transformedStem, i, meta);
+                }
             }
 
             string proposedFileName = transformedStem + ext;
@@ -51,8 +63,13 @@ public sealed class BatchRenameEngine : IBatchRenameEngine
             bool isConflict = false;
             string? validationError = null;
 
+            if (ruleErrorCode is not null)
+            {
+                isConflict = true;
+                validationError = ruleErrorCode;
+            }
             // 1. Check empty filename
-            if (string.IsNullOrWhiteSpace(transformedStem))
+            else if (string.IsNullOrWhiteSpace(transformedStem))
             {
                 isConflict = true;
                 validationError = "File name cannot be empty.";
