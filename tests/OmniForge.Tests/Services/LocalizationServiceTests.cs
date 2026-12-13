@@ -81,15 +81,46 @@ public sealed class LocalizationServiceTests : IDisposable
         AppLanguage? eventReceivedLanguage = null;
         locService.LanguageChanged += (_, lang) => eventReceivedLanguage = lang;
 
-        await locService.SetLanguageAsync(AppLanguage.Vietnamese);
+        await locService.SetLanguageAsync(AppLanguage.English);
 
-        Assert.Equal(AppLanguage.Vietnamese, locService.CurrentLanguage);
-        Assert.Equal("vi-VN", locService.CurrentCultureTag);
-        Assert.Equal(AppLanguage.Vietnamese, eventReceivedLanguage);
+        Assert.Equal(AppLanguage.English, locService.CurrentLanguage);
+        Assert.Equal("en-US", locService.CurrentCultureTag);
+        Assert.Equal(AppLanguage.English, eventReceivedLanguage);
 
         // Verify persistence in settings storage
         var persistedCode = await settingsService.GetSettingAsync<string>(LocalizationService.LanguageSettingKey, string.Empty);
-        Assert.Equal(AppLanguage.Vietnamese.ToString(), persistedCode);
+        Assert.Equal(AppLanguage.English.ToString(), persistedCode);
+    }
+
+    [Fact]
+    public void DefaultLanguage_ShouldBeVietnamese()
+    {
+        var localSettings = new LocalSettingsService(_settingsFilePath);
+        var settingsService = new SettingsService(localSettings);
+        var locService = new LocalizationService(settingsService);
+
+        Assert.Equal(AppLanguage.Vietnamese, locService.CurrentLanguage);
+        Assert.Equal("vi-VN", locService.CurrentCultureTag);
+    }
+
+    [Fact]
+    public async Task AllErrorCodes_ShouldHaveLocalizedStringsInBothLanguages()
+    {
+        var localSettings = new LocalSettingsService(_settingsFilePath);
+        var settingsService = new SettingsService(localSettings);
+        var locService = new LocalizationService(settingsService);
+
+        foreach (var lang in new[] { AppLanguage.Vietnamese, AppLanguage.English })
+        {
+            await locService.SetLanguageAsync(lang);
+            foreach (var code in ErrorCodes.All)
+            {
+                var key = ErrorCodes.GetResourceKey(code);
+                var value = locService.GetString(key);
+                Assert.False(string.IsNullOrWhiteSpace(value), $"Missing {lang} translation for {key}");
+                Assert.False(value.StartsWith('['), $"Unresolved {lang} translation for {key}: {value}");
+            }
+        }
     }
 
     [Fact]

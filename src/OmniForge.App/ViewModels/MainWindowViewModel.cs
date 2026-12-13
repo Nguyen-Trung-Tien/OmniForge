@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using OmniForge.App.Controls.Dialogs;
+using OmniForge.App.Controls.Shared;
 using OmniForge.Core.Common;
 using OmniForge.Core.Contracts;
 using OmniForge.Core.Models;
@@ -22,9 +23,29 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly IDispatcherService _dispatcherService;
     private readonly IDialogService? _dialogService;
     private readonly INotificationService? _notificationService;
+    private readonly IBackgroundTaskRunner? _backgroundTaskRunner;
+    private readonly IUpdateService? _updateService;
     private readonly ILogger<MainWindowViewModel> _logger;
     private bool _hasRestoredInitialSelection;
     private string? _activeModuleId;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasActiveJobs))]
+    public partial int ActiveJobCount { get; set; }
+
+    public bool HasActiveJobs => ActiveJobCount > 0;
+
+    [ObservableProperty]
+    public partial string JobStatusText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string UpdateStatusText { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool HasUpdateAction { get; set; }
+
+    [ObservableProperty]
+    public partial string CurrentLanguageLabel { get; set; } = "vi-VN";
 
     [ObservableProperty]
     public partial string AppTitle { get; set; } = "OmniForge Utility Suite";
@@ -66,6 +87,8 @@ public partial class MainWindowViewModel : ObservableObject
         IDispatcherService dispatcherService,
         IDialogService? dialogService = null,
         INotificationService? notificationService = null,
+        IBackgroundTaskRunner? backgroundTaskRunner = null,
+        IUpdateService? updateService = null,
         ILogger<MainWindowViewModel>? logger = null)
     {
         _navigationService = navigationService ?? throw new ArgumentNullException(nameof(navigationService));
@@ -75,11 +98,24 @@ public partial class MainWindowViewModel : ObservableObject
         _dispatcherService = dispatcherService ?? throw new ArgumentNullException(nameof(dispatcherService));
         _dialogService = dialogService;
         _notificationService = notificationService;
+        _backgroundTaskRunner = backgroundTaskRunner;
+        _updateService = updateService;
         _logger = logger ?? NullLogger<MainWindowViewModel>.Instance;
 
         _toolRegistry.ModulesChanged += OnModulesChanged;
         _navigationService.Navigated += OnNavigated;
         _localizationService.LanguageChanged += OnLanguageChanged;
+
+        if (_backgroundTaskRunner is not null)
+        {
+            ActiveJobCount = _backgroundTaskRunner.ActiveJobCount;
+            _backgroundTaskRunner.ActiveJobCountChanged += OnActiveJobCountChanged;
+        }
+
+        if (_updateService is not null)
+        {
+            _updateService.StateChanged += OnUpdateStateChanged;
+        }
 
         if (_notificationService is not null)
         {
@@ -89,7 +125,57 @@ public partial class MainWindowViewModel : ObservableObject
 
         AppTitle = _localizationService.GetString(LocalizationKeys.Nav_AppTitle);
         SearchPlaceholder = _localizationService.GetString(LocalizationKeys.Common_SearchPlaceholder);
+        RefreshStatusBarText();
         RefreshNavigationItems();
+    }
+
+    private void OnActiveJobCountChanged(object? sender, int count)
+    {
+        _dispatcherService.TryEnqueue(() =>
+        {
+            ActiveJobCount = count;
+            RefreshStatusBarText();
+        });
+    }
+
+    private void OnUpdateStateChanged(object? sender, UpdateState state)
+    {
+        _dispatcherService.TryEnqueue(RefreshStatusBarText);
+    }
+
+    private void RefreshStatusBarText()
+    {
+        CurrentLanguageLabel = _localizationService.CurrentCultureTag;
+        JobStatusText = ActiveJobCount > 0
+            ? _localizationService.GetFormattedString(LocalizationKeys.Shell_StatusBar_JobsActive, ActiveJobCount)
+            : _localizationService.GetString(LocalizationKeys.Shell_StatusBar_JobsIdle);
+
+        var updateState = _updateService?.CurrentState ?? UpdateState.Idle;
+        HasUpdateAction = updateState is UpdateState.UpdateAvailable or UpdateState.ReadyToInstall;
+        UpdateStatusText = updateState switch
+        {
+            UpdateState.ReadyToInstall => _localizationService.GetString(LocalizationKeys.Shell_StatusBar_UpdateReady),
+            UpdateState.UpdateAvailable => _localizationService.GetString(LocalizationKeys.Shell_StatusBar_UpdateAvailable),
+            _ => _localizationService.GetString(LocalizationKeys.Shell_StatusBar_UpToDate)
+        };
+    }
+
+    [RelayCommand]
+    private async Task CancelAllJobsAsync()
+    {
+        if (_backgroundTaskRunner is not null)
+        {
+            await _backgroundTaskRunner.CancelAllAsync().ConfigureAwait(false);
+        }
+    }
+
+    [RelayCommand]
+    private async Task ToggleLanguageAsync()
+    {
+        var next = _localizationService.CurrentLanguage == AppLanguage.Vietnamese
+            ? AppLanguage.English
+            : AppLanguage.Vietnamese;
+        await _localizationService.SetLanguageAsync(next).ConfigureAwait(false);
     }
 
     private void OnToastRequested(object? sender, ToastNotificationItem item)
@@ -186,12 +272,12 @@ public partial class MainWindowViewModel : ObservableObject
             "\uE774",
             () => _ = _localizationService.SetLanguageAsync(isVi ? AppLanguage.English : AppLanguage.Vietnamese)));
 
-        var palette = new CommandPaletteDialogContent(
+        var palette = new CommandPaletteDialog(
             items,
-            isVi ? "Tìm công cụ hoặc lệnh nhanh (VD: Theme, Rename, Checksum)..." : "Type a tool or command (e.g., Theme, Rename, Checksum)...");
+            _localizationService.GetString(LocalizationKeys.Shell_CommandPalette_Placeholder));
 
         await _dialogService.ShowCustomModalAsync(
-            isVi ? "Bảng lệnh nhanh (Ctrl+K)" : "Command Palette (Ctrl+K)",
+            _localizationService.GetString(LocalizationKeys.Shell_CommandPalette_Tooltip),
             palette);
     }
 
@@ -201,6 +287,7 @@ public partial class MainWindowViewModel : ObservableObject
         {
             AppTitle = _localizationService.GetString(LocalizationKeys.Nav_AppTitle);
             SearchPlaceholder = _localizationService.GetString(LocalizationKeys.Common_SearchPlaceholder);
+            RefreshStatusBarText();
             RefreshNavigationItems();
 
             if (SelectedItem is NavigationItemViewModel currentNav)

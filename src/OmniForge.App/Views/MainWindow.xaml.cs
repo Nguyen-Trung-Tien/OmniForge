@@ -4,11 +4,14 @@ using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using OmniForge.App.Helpers;
 using OmniForge.App.Services;
 using OmniForge.App.ViewModels;
 using OmniForge.Core.Common;
 using OmniForge.Core.Contracts;
+using OmniForge.Core.Models;
 using OmniForge.Services;
+using Windows.Graphics;
 using WinRT.Interop;
 
 namespace OmniForge.App.Views;
@@ -27,6 +30,7 @@ public sealed partial class MainWindow : Window
     private readonly ISettingsService _settingsService;
     private readonly ILocalizationService _localizationService;
     private bool _isMicaEnabled = true;
+    private bool _isWindowActive = true;
     private string _currentThemeSetting = "Default";
 
     public MainWindowViewModel ViewModel { get; }
@@ -47,7 +51,8 @@ public sealed partial class MainWindow : Window
         dialogService?.Initialize(RootGrid);
 
         ExtendsContentIntoTitleBar = true;
-        SetTitleBar(AppTitleBar);
+        SetTitleBar(TitleBarDragRegion);
+        Activated += OnWindowActivated;
 
         // Configure Win32 AppWindow Icon from high-DPI multi-layer app.ico
         var iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico");
@@ -120,26 +125,21 @@ public sealed partial class MainWindow : Window
     {
         try
         {
-            // 1. Configure minimum window dimensions and center window on active desktop screen
+            // 1. Configure minimum window dimensions
             if (AppWindow.Presenter is OverlappedPresenter presenter)
             {
-                presenter.PreferredMinimumWidth = 680;
-                presenter.PreferredMinimumHeight = 500;
+                presenter.PreferredMinimumWidth = WindowPlacementHelper.MinWindowWidth;
+                presenter.PreferredMinimumHeight = WindowPlacementHelper.MinWindowHeight;
             }
-
-            CenterOnScreen();
 
             // 2. Load initial theme & MicaAlt state
             _isMicaEnabled = await _settingsService.GetSettingAsync("General.EnableMicaAlt", true).ConfigureAwait(true);
             var theme = await _settingsService.GetThemeAsync().ConfigureAwait(true);
             DispatcherQueue?.TryEnqueue(() => ApplyTheme(theme));
 
-            // 3. Restore window size
-            var (width, height) = await _settingsService.GetWindowSizeAsync().ConfigureAwait(true);
-            if (width >= 680 && height >= 500)
-            {
-                DispatcherQueue?.TryEnqueue(() => CenterOnScreen(width, height));
-            }
+            // 3. Restore and clamp window placement across connected monitors
+            var savedPlacement = await _settingsService.GetWindowPlacementAsync().ConfigureAwait(true);
+            DispatcherQueue?.TryEnqueue(() => RestoreClampedWindowPlacement(savedPlacement));
         }
         catch
         {
@@ -149,16 +149,70 @@ public sealed partial class MainWindow : Window
         // 4. React to dynamic live setting switches (Theme, MicaAlt)
         _settingsService.SettingChanged += OnSettingsChanged;
 
-        // 5. Persist window dimensions on window close
+        // 5. Persist window placement on window close
         Closed += (_, _) =>
         {
             _settingsService.SettingChanged -= OnSettingsChanged;
-            var size = AppWindow.Size;
-            if (size.Width >= 680 && size.Height >= 500)
-            {
-                _ = _settingsService.SetWindowSizeAsync(size.Width, size.Height);
-            }
+            Activated -= OnWindowActivated;
+            SaveCurrentWindowPlacement();
         };
+    }
+
+    private void OnWindowActivated(object sender, WindowActivatedEventArgs args)
+    {
+        _isWindowActive = args.WindowActivationState != WindowActivationState.Deactivated;
+        var actualTheme = (Content as FrameworkElement)?.ActualTheme ?? ElementTheme.Default;
+        SyncThemeChrome(actualTheme);
+        if (TitleBarTitleText is not null)
+        {
+            TitleBarTitleText.Opacity = _isWindowActive ? 1.0 : 0.65;
+        }
+    }
+
+    private void RestoreClampedWindowPlacement(WindowPlacement? saved)
+    {
+        try
+        {
+            var allAreas = DisplayArea.FindAll();
+            var workAreas = new List<RectInt32>(allAreas.Count);
+            for (int i = 0; i < allAreas.Count; i++)
+            {
+                workAreas.Add(allAreas[i].WorkArea);
+            }
+
+            var primary = DisplayArea.Primary?.WorkArea ?? new RectInt32(0, 0, 1280, 800);
+            var clamped = WindowPlacementHelper.ClampToWorkAreas(saved, workAreas, primary);
+
+            AppWindow.MoveAndResize(new RectInt32(clamped.X, clamped.Y, clamped.Width, clamped.Height));
+
+            if (clamped.IsMaximized && AppWindow.Presenter is OverlappedPresenter presenter)
+            {
+                presenter.Maximize();
+            }
+        }
+        catch
+        {
+            CenterOnScreen();
+        }
+    }
+
+    private void SaveCurrentWindowPlacement()
+    {
+        try
+        {
+            bool isMaximized = AppWindow.Presenter is OverlappedPresenter presenter && presenter.State == OverlappedPresenterState.Maximized;
+            var pos = AppWindow.Position;
+            var size = AppWindow.Size;
+            if (size.Width >= WindowPlacementHelper.MinWindowWidth && size.Height >= WindowPlacementHelper.MinWindowHeight)
+            {
+                var placement = new WindowPlacement(pos.X, pos.Y, size.Width, size.Height, isMaximized);
+                _ = _settingsService.SetWindowPlacementAsync(placement);
+            }
+        }
+        catch
+        {
+            // Fault isolation on shutdown
+        }
     }
 
     private void OnSettingsChanged(object? sender, string key)
@@ -252,9 +306,9 @@ public sealed partial class MainWindow : Window
                 NavView.RequestedTheme = elementTheme;
             }
 
-            if (AppTitleBar is not null)
+            if (TitleBarContainer is not null)
             {
-                AppTitleBar.RequestedTheme = elementTheme;
+                TitleBarContainer.RequestedTheme = elementTheme;
             }
 
             if (ContentFrame is not null)
@@ -282,7 +336,7 @@ public sealed partial class MainWindow : Window
 
         bool isMicaSupported = Microsoft.UI.Composition.SystemBackdrops.MicaController.IsSupported();
 
-        if (_isMicaEnabled && isMicaSupported)
+        if (_isMicaEnabled && isMicaSupported && _isWindowActive)
         {
             if (SystemBackdrop is not MicaBackdrop)
             {
@@ -297,10 +351,12 @@ public sealed partial class MainWindow : Window
                 SystemBackdrop = null;
             }
 
-            RootGrid.Background = new SolidColorBrush(
-                isDark
-                    ? Windows.UI.Color.FromArgb(255, 32, 32, 32)
-                    : Windows.UI.Color.FromArgb(255, 243, 243, 243));
+            // Inactive window canvas (#ECECEC Light / #1C1C1C Dark) or active fallback (#F3F3F3 Light / #202020 Dark)
+            var color = !_isWindowActive
+                ? (isDark ? Windows.UI.Color.FromArgb(255, 28, 28, 28) : Windows.UI.Color.FromArgb(255, 236, 236, 236))
+                : (isDark ? Windows.UI.Color.FromArgb(255, 32, 32, 32) : Windows.UI.Color.FromArgb(255, 243, 243, 243));
+
+            RootGrid.Background = new SolidColorBrush(color);
         }
     }
 

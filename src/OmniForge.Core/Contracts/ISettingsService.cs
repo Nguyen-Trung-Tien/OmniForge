@@ -1,3 +1,5 @@
+using OmniForge.Core.Models;
+
 namespace OmniForge.Core.Contracts;
 
 /// <summary>
@@ -35,6 +37,16 @@ public interface ISettingsService : IAppSettingsService
     /// Persists the main window dimensions.
     /// </summary>
     Task SetWindowSizeAsync(int width, int height, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets the persisted window placement (X, Y, Width, Height, IsMaximized), or null if not yet saved.
+    /// </summary>
+    Task<WindowPlacement?> GetWindowPlacementAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Persists the main window placement for multi-monitor restore.
+    /// </summary>
+    Task SetWindowPlacementAsync(WindowPlacement placement, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Retrieves all custom user templates stored under a given category.

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="OmniForge.App.Controls.Shared.ProgressBanner"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:helpers="using:OmniForge.App.Helpers">
+
+    <Border Background="{ThemeResource SurfaceL1Brush}"
+            BorderBrush="{ThemeResource BorderSubtleBrush}"
+            BorderThickness="1"
+            CornerRadius="8"
+            Padding="14,10">
+        <Grid ColumnSpacing="14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Spacing="6" VerticalAlignment="Center">
+                <TextBlock Text="{x:Bind StatusText, Mode=OneWay}"
+                           Style="{StaticResource TabularBodyTextBlockStyle}"
+                           TextTrimming="CharacterEllipsis" />
+                <ProgressBar Value="{x:Bind ProgressValue, Mode=OneWay}"
+                             Maximum="100"
+                             IsIndeterminate="{x:Bind IsIndeterminate, Mode=OneWay}" />
+            </StackPanel>
+
+            <TextBlock Grid.Column="1"
+                       Text="{x:Bind ProgressDisplay, Mode=OneTime}"
+                       Style="{StaticResource TabularCaptionTextBlockStyle}"
+                       FontWeight="SemiBold"
+                       VerticalAlignment="Center"
+                       Visibility="{x:Bind ShowPercentage, Mode=OneTime, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+            <Button Grid.Column="2"
+                    Command="{x:Bind CancelCommand, Mode=OneWay}"
+                    VerticalAlignment="Center"
+                    Visibility="{x:Bind CanCancel, Mode=OneTime, Converter={StaticResource BoolToVisibilityConverter}}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <FontIcon FontFamily="{StaticResource FluentIconsFontFamily}" Glyph="&#xE711;" FontSize="12" />
+                    <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[Common_Cancel]}" />
+                </StackPanel>
+            </Button>
+        </Grid>
+    </Border>
+</UserControl>

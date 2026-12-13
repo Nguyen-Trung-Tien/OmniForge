@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="OmniForge.App.Controls.Primitives.BentoCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Border Background="{x:Bind SurfaceBrush, Mode=OneTime}"
+            BorderBrush="{ThemeResource BorderSubtleBrush}"
+            BorderThickness="1"
+            CornerRadius="8"
+            Padding="18">
+        <StackPanel Spacing="12">
+            <Grid Visibility="{x:Bind HasHeader, Mode=OneTime, Converter={StaticResource BoolToVisibilityConverter}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <FontIcon Grid.Column="0"
+                          FontFamily="{StaticResource FluentIconsFontFamily}"
+                          Glyph="{x:Bind IconGlyph, Mode=OneWay}"
+                          FontSize="16"
+                          Foreground="{ThemeResource BrandAccentBrush}"
+                          Margin="0,2,10,0"
+                          VerticalAlignment="Top"
+                          Visibility="{x:Bind HasIcon, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                <StackPanel Grid.Column="1" Spacing="2">
+                    <TextBlock Text="{x:Bind Title, Mode=OneWay}"
+                               Style="{ThemeResource BodyStrongTextBlockStyle}"
+                               Foreground="{ThemeResource TextPrimaryBrush}" />
+                    <TextBlock Text="{x:Bind Subtitle, Mode=OneWay}"
+                               Style="{ThemeResource CaptionTextBlockStyle}"
+                               Foreground="{ThemeResource TextSecondaryBrush}"
+                               TextWrapping="Wrap"
+                               Visibility="{x:Bind HasSubtitle, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                </StackPanel>
+
+                <ContentPresenter Grid.Column="2"
+                                  Content="{x:Bind HeaderAction, Mode=OneWay}"
+                                  VerticalAlignment="Center" />
+            </Grid>
+
+            <ContentPresenter Content="{x:Bind CardContent, Mode=OneWay}" />
+        </StackPanel>
+    </Border>
+</UserControl>

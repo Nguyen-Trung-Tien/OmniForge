@@ -38,13 +38,69 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Custom Fluent App Title Bar with MicaAlt integration -->
-        <TitleBar x:Name="AppTitleBar"
-                  Grid.Row="0"
-                  Height="32"
-                  Title="{x:Bind ViewModel.AppTitle, Mode=OneWay}" />
+        <!-- Custom 48px Fluent TitleBar with dedicated DragRegion, Ctrl+K Pill, and Caption Button clearance -->
+        <Grid x:Name="TitleBarContainer"
+              Grid.Row="0"
+              Height="48">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="140" />
+            </Grid.ColumnDefinitions>
+
+            <Grid x:Name="TitleBarDragRegion"
+                  Grid.Column="0"
+                  Background="Transparent"
+                  Padding="16,0,12,0">
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <Image Width="18" Height="18" VerticalAlignment="Center">
+                        <Image.Source>
+                            <SvgImageSource UriSource="ms-appx:///Assets/logo.svg" RasterizePixelWidth="36" RasterizePixelHeight="36" />
+                        </Image.Source>
+                    </Image>
+                    <TextBlock x:Name="TitleBarTitleText"
+                               Text="{x:Bind ViewModel.AppTitle, Mode=OneWay}"
+                               Style="{ThemeResource CaptionTextBlockStyle}"
+                               FontWeight="SemiBold"
+                               Foreground="{ThemeResource TextPrimaryBrush}"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+            </Grid>
+
+            <Button Grid.Column="1"
+                    Command="{x:Bind ViewModel.OpenCommandPaletteCommand}"
+                    Height="30"
+                    Padding="10,0"
+                    VerticalAlignment="Center"
+                    Background="{ThemeResource SurfaceL1Brush}"
+                    BorderBrush="{ThemeResource BorderSubtleBrush}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    ToolTipService.ToolTip="{Binding Source={StaticResource Loc}, Path=[Shell_CommandPalette_Tooltip]}">
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <FontIcon FontFamily="{StaticResource FluentIconsFontFamily}"
+                              Glyph="&#xE721;"
+                              FontSize="12"
+                              Foreground="{ThemeResource TextSecondaryBrush}" />
+                    <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[Common_SearchPlaceholder]}"
+                               FontSize="12"
+                               Foreground="{ThemeResource TextSecondaryBrush}" />
+                    <Border Background="{ThemeResource SurfaceL2Brush}"
+                            BorderBrush="{ThemeResource BorderSubtleBrush}"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Padding="5,1">
+                        <TextBlock Text="Ctrl+K"
+                                   FontSize="10"
+                                   FontWeight="SemiBold"
+                                   Foreground="{ThemeResource TextSecondaryBrush}" />
+                    </Border>
+                </StackPanel>
+            </Button>
+        </Grid>
 
         <!-- Main Shell Navigation with Adaptive Responsive Thresholds, AutoSuggestBox, and Fluent Design -->
         <NavigationView x:Name="NavView"
@@ -128,6 +184,71 @@
                 <Frame x:Name="ContentFrame" Grid.Row="1" />
             </Grid>
         </NavigationView>
+
+        <!-- Bottom Status Bar (28px): Active Background Jobs, Update State & Locale -->
+        <Border Grid.Row="2"
+                Height="28"
+                Background="{ThemeResource SurfaceL1Brush}"
+                BorderBrush="{ThemeResource BorderSubtleBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="14,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <FontIcon FontFamily="{StaticResource FluentIconsFontFamily}"
+                              Glyph="&#xE9F5;"
+                              FontSize="12"
+                              Foreground="{ThemeResource TextSecondaryBrush}" />
+                    <TextBlock Text="{x:Bind ViewModel.JobStatusText, Mode=OneWay}"
+                               Style="{StaticResource TabularCaptionTextBlockStyle}"
+                               VerticalAlignment="Center" />
+                    <Button Command="{x:Bind ViewModel.CancelAllJobsCommand}"
+                            Padding="8,1"
+                            Height="20"
+                            FontSize="11"
+                            Visibility="{x:Bind ViewModel.HasActiveJobs, Mode=OneWay}">
+                        <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[Shell_StatusBar_CancelJobs]}"
+                                   FontSize="11" />
+                    </Button>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <Button Command="{x:Bind ViewModel.NavigateSettingsCommand}"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="6,1"
+                            Height="22">
+                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                            <FontIcon FontFamily="{StaticResource FluentIconsFontFamily}"
+                                      Glyph="&#xE895;"
+                                      FontSize="11"
+                                      Foreground="{ThemeResource BrandAccentBrush}" />
+                            <TextBlock Text="{x:Bind ViewModel.UpdateStatusText, Mode=OneWay}"
+                                       Style="{StaticResource TabularCaptionTextBlockStyle}" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Command="{x:Bind ViewModel.ToggleLanguageCommand}"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="6,1"
+                            Height="22">
+                        <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                            <FontIcon FontFamily="{StaticResource FluentIconsFontFamily}"
+                                      Glyph="&#xE774;"
+                                      FontSize="11"
+                                      Foreground="{ThemeResource TextSecondaryBrush}" />
+                            <TextBlock Text="{x:Bind ViewModel.CurrentLanguageLabel, Mode=OneWay}"
+                                       Style="{StaticResource TabularCaptionTextBlockStyle}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
 
         <!-- Global Non-Blocking Toast Notification Host -->
         <ItemsControl Grid.Row="1"

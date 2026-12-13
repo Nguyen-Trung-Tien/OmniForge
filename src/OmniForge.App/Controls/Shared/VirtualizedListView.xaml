@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="OmniForge.App.Controls.Shared.VirtualizedListView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:primitives="using:OmniForge.App.Controls.Primitives"
+    xmlns:shared="using:OmniForge.App.Controls.Shared">
+
+    <Grid Background="{ThemeResource SurfaceL2Brush}"
+          BorderBrush="{ThemeResource BorderSubtleBrush}"
+          BorderThickness="1"
+          CornerRadius="8">
+
+        <!-- 1. Virtualized ListView (ItemsStackPanel) -->
+        <ListView x:Name="InnerListView"
+                  ItemsSource="{x:Bind ItemsSource, Mode=OneWay}"
+                  ItemTemplate="{x:Bind ItemTemplate, Mode=OneWay}"
+                  SelectedItem="{x:Bind SelectedItem, Mode=TwoWay}"
+                  SelectionMode="{x:Bind SelectionMode, Mode=OneWay}"
+                  ScrollViewer.VerticalScrollBarVisibility="Auto"
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                  Padding="4"
+                  Visibility="{x:Bind ShowList, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+            <ListView.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <ItemsStackPanel Orientation="Vertical" />
+                </ItemsPanelTemplate>
+            </ListView.ItemsPanel>
+        </ListView>
+
+        <!-- 2. Skeleton Loading State -->
+        <StackPanel Spacing="10"
+                    Padding="16"
+                    Visibility="{x:Bind IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+            <primitives:SkeletonBlock BlockHeight="36" />
+            <primitives:SkeletonBlock BlockHeight="36" />
+            <primitives:SkeletonBlock BlockHeight="36" />
+            <primitives:SkeletonBlock BlockHeight="36" />
+        </StackPanel>
+
+        <!-- 3. Error State -->
+        <shared:ErrorState Margin="16"
+                           Title="{x:Bind ErrorTitle, Mode=OneWay}"
+                           ErrorCode="{x:Bind ErrorCode, Mode=OneWay}"
+                           Message="{x:Bind ErrorMessage, Mode=OneWay}"
+                           CorrelationId="{x:Bind CorrelationId, Mode=OneWay}"
+                           RetryCommand="{x:Bind RetryCommand, Mode=OneWay}"
+                           Visibility="{x:Bind ShowError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+        <!-- 4. Filtered Empty State -->
+        <shared:FilteredEmptyState Margin="16"
+                                   ClearFilterCommand="{x:Bind ClearFilterCommand, Mode=OneWay}"
+                                   Visibility="{x:Bind ShowFilteredEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+        <!-- 5. Empty State -->
+        <shared:EmptyState Margin="16"
+                           IconGlyph="{x:Bind EmptyIconGlyph, Mode=OneWay}"
+                           Title="{x:Bind EmptyTitle, Mode=OneWay}"
+                           Description="{x:Bind EmptyDescription, Mode=OneWay}"
+                           ActionText="{x:Bind EmptyActionText, Mode=OneWay}"
+                           ActionCommand="{x:Bind EmptyActionCommand, Mode=OneWay}"
+                           Visibility="{x:Bind ShowEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+    </Grid>
+</UserControl>

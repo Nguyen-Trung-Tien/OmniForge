@@ -13,6 +13,8 @@ public interface IBackgroundTaskRunner : IDisposable
 
     int ActiveJobCount { get; }
 
+    event EventHandler<int>? ActiveJobCountChanged;
+
     Task<Result<T>> RunAsync<T>(
         string moduleId,
         Func<IProgress<TaskProgressReport>, CancellationToken, Task<Result<T>>> work,

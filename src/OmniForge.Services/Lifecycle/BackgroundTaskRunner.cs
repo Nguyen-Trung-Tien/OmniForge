@@ -28,6 +28,8 @@ public sealed class BackgroundTaskRunner : IBackgroundTaskRunner
 
     public int ActiveJobCount => _activeJobs.Count;
 
+    public event EventHandler<int>? ActiveJobCountChanged;
+
     public async Task<Result<T>> RunAsync<T>(
         string moduleId,
         Func<IProgress<TaskProgressReport>, CancellationToken, Task<Result<T>>> work,
@@ -44,6 +46,7 @@ public sealed class BackgroundTaskRunner : IBackgroundTaskRunner
         var entry = new JobEntry(linkedCts, tcs.Task);
 
         _activeJobs[taskId] = entry;
+        ActiveJobCountChanged?.Invoke(this, _activeJobs.Count);
         var gateAcquired = false;
 
         try
@@ -70,6 +73,7 @@ public sealed class BackgroundTaskRunner : IBackgroundTaskRunner
         finally
         {
             _activeJobs.TryRemove(taskId, out _);
+            ActiveJobCountChanged?.Invoke(this, _activeJobs.Count);
             if (gateAcquired)
             {
                 _concurrencyGate.Release();

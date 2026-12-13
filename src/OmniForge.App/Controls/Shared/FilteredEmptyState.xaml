@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="OmniForge.App.Controls.Shared.FilteredEmptyState"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Border Background="{ThemeResource SurfaceL1Brush}"
+            BorderBrush="{ThemeResource BorderSubtleBrush}"
+            BorderThickness="1"
+            CornerRadius="8"
+            Padding="32,32"
+            HorizontalAlignment="Stretch">
+        <StackPanel Spacing="12" HorizontalAlignment="Center" MaxWidth="420">
+            <FontIcon FontFamily="{StaticResource FluentIconsFontFamily}"
+                      Glyph="&#xE71C;"
+                      FontSize="32"
+                      Foreground="{ThemeResource TextSecondaryBrush}"
+                      HorizontalAlignment="Center" />
+            <TextBlock Text="{x:Bind EffectiveTitle, Mode=OneTime}"
+                       Style="{ThemeResource SubtitleTextBlockStyle}"
+                       Foreground="{ThemeResource TextPrimaryBrush}"
+                       TextAlignment="Center"
+                       TextWrapping="Wrap" />
+            <TextBlock Text="{x:Bind EffectiveDescription, Mode=OneTime}"
+                       Style="{ThemeResource BodyTextBlockStyle}"
+                       Foreground="{ThemeResource TextSecondaryBrush}"
+                       TextAlignment="Center"
+                       TextWrapping="Wrap" />
+            <Button Command="{x:Bind ClearFilterCommand, Mode=OneWay}"
+                    HorizontalAlignment="Center"
+                    Margin="0,4,0,0">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon FontFamily="{StaticResource FluentIconsFontFamily}" Glyph="&#xE711;" FontSize="13" />
+                    <TextBlock Text="{Binding Source={StaticResource Loc}, Path=[Controls_ClearFilter]}" />
+                </StackPanel>
+            </Button>
+        </StackPanel>
+    </Border>
+</UserControl>

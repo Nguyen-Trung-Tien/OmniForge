@@ -42,8 +42,19 @@ if ($LASTEXITCODE -ne 0) {
     }
 }
 
-# Step 4: Run Automated Test Suite (Unit + Integration + NetArchTest)
-Write-Host "`n>>> Step 4: Running xUnit & NetArchTest Verification Suite..." -ForegroundColor Yellow
+# Step 4: i18n .resw Parity & ErrorCodes Coverage Check
+Write-Host "`n>>> Step 4: Running i18n:check Parity Gate..." -ForegroundColor Yellow
+& "$solutionRoot\.agents\skills\i18n-sync\scripts\check_i18n_parity.ps1" `
+    -ViResw "$solutionRoot\src\OmniForge.App\Strings\vi-VN\Resources.resw" `
+    -EnResw "$solutionRoot\src\OmniForge.App\Strings\en-US\Resources.resw" `
+    -ErrorCodesPath "$solutionRoot\src\OmniForge.Core\Common\ErrorCodes.cs"
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "[FAILED] i18n:check parity gate failed." -ForegroundColor Red
+    exit $LASTEXITCODE
+}
+
+# Step 5: Run Automated Test Suite (Unit + Integration + NetArchTest)
+Write-Host "`n>>> Step 5: Running xUnit & NetArchTest Verification Suite..." -ForegroundColor Yellow
 dotnet test "$solutionRoot\tests\OmniForge.Tests\OmniForge.Tests.csproj" -c Debug --no-build --nologo --verbosity normal
 if ($LASTEXITCODE -ne 0) {
     Write-Host "[FAILED] Test suite failed." -ForegroundColor Red

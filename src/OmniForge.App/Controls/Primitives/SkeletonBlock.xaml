@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<UserControl
+    x:Class="OmniForge.App.Controls.Primitives.SkeletonBlock"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Border x:Name="ShimmerTarget"
+            Height="{x:Bind BlockHeight, Mode=OneWay}"
+            Width="{x:Bind BlockWidth, Mode=OneWay}"
+            CornerRadius="{x:Bind BlockCornerRadius, Mode=OneWay}"
+            Background="{ThemeResource SkeletonBaseBrush}"
+            HorizontalAlignment="Stretch" />
+</UserControl>

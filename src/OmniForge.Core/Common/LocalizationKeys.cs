@@ -323,5 +323,28 @@ public static class LocalizationKeys
     public const string BatchRename_AddFolder = "BatchRename_AddFolder";
     public const string BatchRename_ClearList = "BatchRename_ClearList";
     public const string BatchRename_RunRename = "BatchRename_RunRename";
+
+    // Phase 3 Shell, Status Bar, Command Palette & Shared Controls
+    public const string Shell_StatusBar_JobsActive = "Shell_StatusBar_JobsActive";
+    public const string Shell_StatusBar_JobsIdle = "Shell_StatusBar_JobsIdle";
+    public const string Shell_StatusBar_CancelJobs = "Shell_StatusBar_CancelJobs";
+    public const string Shell_StatusBar_UpdateAvailable = "Shell_StatusBar_UpdateAvailable";
+    public const string Shell_StatusBar_UpdateReady = "Shell_StatusBar_UpdateReady";
+    public const string Shell_StatusBar_UpToDate = "Shell_StatusBar_UpToDate";
+    public const string Shell_CommandPalette_Tooltip = "Shell_CommandPalette_Tooltip";
+    public const string Shell_CommandPalette_Placeholder = "Shell_CommandPalette_Placeholder";
+    public const string Shell_CommandPalette_NoResults = "Shell_CommandPalette_NoResults";
+    public const string Shell_CommandPalette_Category_Tool = "Shell_CommandPalette_Category_Tool";
+    public const string Shell_CommandPalette_Category_System = "Shell_CommandPalette_Category_System";
+    public const string Shell_CommandPalette_Category_Appearance = "Shell_CommandPalette_Category_Appearance";
+    public const string Controls_ClearFilter = "Controls_ClearFilter";
+    public const string Controls_Retry = "Controls_Retry";
+    public const string Controls_CopyCorrelationId = "Controls_CopyCorrelationId";
+    public const string Controls_CorrelationIdLabel = "Controls_CorrelationIdLabel";
+    public const string Controls_FilteredEmptyTitle = "Controls_FilteredEmptyTitle";
+    public const string Controls_FilteredEmptyDesc = "Controls_FilteredEmptyDesc";
+    public const string Controls_ConfirmDangerTitle = "Controls_ConfirmDangerTitle";
+    public const string Nav_LogsDiagnostics = "Nav_LogsDiagnostics";
+    public const string Nav_LogsDiagnostics_Desc = "Nav_LogsDiagnostics_Desc";
 }
 

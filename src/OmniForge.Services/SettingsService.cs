@@ -1,4 +1,5 @@
 using OmniForge.Core.Contracts;
+using OmniForge.Core.Models;
 
 namespace OmniForge.Services;
 
@@ -12,6 +13,7 @@ public sealed class SettingsService : ISettingsService
     public const string LastOpenedModuleKey = "LastOpenedModule";
     public const string WindowWidthKey = "Window.Width";
     public const string WindowHeightKey = "Window.Height";
+    public const string WindowPlacementKey = "Window.Placement";
     public const string TemplatesKeyPrefix = "Templates.";
 
     private readonly ILocalSettingsService _localSettings;
@@ -69,6 +71,20 @@ public sealed class SettingsService : ISettingsService
         {
             await _localSettings.SaveSettingAsync(WindowWidthKey, width, cancellationToken).ConfigureAwait(false);
             await _localSettings.SaveSettingAsync(WindowHeightKey, height, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    public Task<WindowPlacement?> GetWindowPlacementAsync(CancellationToken cancellationToken = default)
+    {
+        return _localSettings.ReadSettingAsync<WindowPlacement?>(WindowPlacementKey, null, cancellationToken);
+    }
+
+    public async Task SetWindowPlacementAsync(WindowPlacement placement, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(placement);
+        if (placement.Width >= 300 && placement.Height >= 200)
+        {
+            await _localSettings.SaveSettingAsync(WindowPlacementKey, placement, cancellationToken).ConfigureAwait(false);
         }
     }
 
