@@ -92,7 +92,7 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
     public partial bool IsVerifyingUpdate { get; set; }
 
     [ObservableProperty]
-    public partial string ManualDownloadUrl { get; set; } = "https://github.com/omniforge/omniforge/releases";
+    public partial string ManualDownloadUrl { get; set; } = "https://github.com/Nguyen-Trung-Tien/OmniForge/releases";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasUpdateError))]

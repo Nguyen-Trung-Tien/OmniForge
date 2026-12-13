@@ -5,23 +5,56 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:helpers="using:OmniForge.App.Helpers">
 
-    <Border Background="{x:Bind BadgeBackground, Mode=OneTime}"
+    <Border x:Name="BadgeBorder"
+            Background="{ThemeResource SurfaceL2Brush}"
             BorderBrush="{ThemeResource BorderSubtleBrush}"
             BorderThickness="1"
             CornerRadius="4"
             Padding="8,3"
             VerticalAlignment="Center">
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="SeverityStates">
+                <VisualState x:Name="Neutral" />
+                <VisualState x:Name="Info">
+                    <VisualState.Setters>
+                        <Setter Target="BadgeIcon.Foreground" Value="{ThemeResource BrandAccentBrush}" />
+                        <Setter Target="BadgeText.Foreground" Value="{ThemeResource BrandAccentBrush}" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Success">
+                    <VisualState.Setters>
+                        <Setter Target="BadgeIcon.Foreground" Value="{ThemeResource SystemFillColorSuccessBrush}" />
+                        <Setter Target="BadgeText.Foreground" Value="{ThemeResource SystemFillColorSuccessBrush}" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Warning">
+                    <VisualState.Setters>
+                        <Setter Target="BadgeIcon.Foreground" Value="{ThemeResource SystemFillColorCautionBrush}" />
+                        <Setter Target="BadgeText.Foreground" Value="{ThemeResource SystemFillColorCautionBrush}" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Error">
+                    <VisualState.Setters>
+                        <Setter Target="BadgeBorder.Background" Value="{ThemeResource DangerSurfaceBrush}" />
+                        <Setter Target="BadgeIcon.Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+                        <Setter Target="BadgeText.Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
         <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-            <FontIcon FontFamily="{StaticResource FluentIconsFontFamily}"
+            <FontIcon x:Name="BadgeIcon"
+                      FontFamily="{StaticResource FluentIconsFontFamily}"
                       Glyph="{x:Bind IconGlyph, Mode=OneWay}"
                       FontSize="12"
-                      Foreground="{x:Bind BadgeForeground, Mode=OneTime}"
+                      Foreground="{ThemeResource TextSecondaryBrush}"
                       Visibility="{x:Bind HasIcon, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-            <TextBlock Text="{x:Bind Text, Mode=OneWay}"
+            <TextBlock x:Name="BadgeText"
+                       Text="{x:Bind Text, Mode=OneWay}"
                        FontSize="12"
                        FontWeight="SemiBold"
                        helpers:TypographyHelper.IsTabular="True"
-                       Foreground="{x:Bind BadgeForeground, Mode=OneTime}"
+                       Foreground="{ThemeResource TextSecondaryBrush}"
                        VerticalAlignment="Center" />
         </StackPanel>
     </Border>

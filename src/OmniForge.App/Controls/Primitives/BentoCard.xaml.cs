@@ -32,6 +32,7 @@ public sealed partial class BentoCard : UserControl
     public BentoCard()
     {
         InitializeComponent();
+        UpdateElevationState();
     }
 
     public string Title
@@ -74,19 +75,19 @@ public sealed partial class BentoCard : UserControl
     public bool HasSubtitle => !string.IsNullOrWhiteSpace(Subtitle);
     public bool HasHeader => !string.IsNullOrWhiteSpace(Title) || HasIcon || HasSubtitle || HeaderAction is not null;
 
-    public Brush? SurfaceBrush
+    private void UpdateElevationState()
     {
-        get
-        {
-            var key = IsElevated ? "SurfaceL2Brush" : "SurfaceL1Brush";
-            return Application.Current.Resources.TryGetValue(key, out var brush) ? brush as Brush : null;
-        }
+        VisualStateManager.GoToState(this, IsElevated ? "Elevated" : "Default", false);
     }
 
     private static void OnPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is BentoCard card)
         {
+            if (e.Property == IsElevatedProperty)
+            {
+                card.UpdateElevationState();
+            }
             card.Bindings.Update();
         }
     }

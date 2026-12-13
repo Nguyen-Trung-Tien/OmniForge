@@ -24,7 +24,7 @@ public sealed class UpdateService : IUpdateService
     public const string LastCheckedSettingKey = "Update.LastCheckedTimestamp";
     public const string FeedUrlSettingKey = "Update.FeedUrl";
 
-    public const string DefaultGitHubRepoFeed = "https://api.github.com/repos/OmniForge/OmniForge/releases";
+    public const string DefaultGitHubRepoFeed = "https://api.github.com/repos/Nguyen-Trung-Tien/OmniForge/releases";
     public const string DefaultCurrentVersion = "1.0.0";
 
     private readonly ISettingsService _settingsService;
@@ -228,7 +228,10 @@ public sealed class UpdateService : IUpdateService
             {
                 TransitionState(UpdateState.Error);
                 var statusCode = (int)response.StatusCode;
-                return Result.Failure<UpdateCheckResult>(ErrorCodes.UPDATE_NETWORK_ERROR, new Dictionary<string, string> { ["statusCode"] = statusCode.ToString(System.Globalization.CultureInfo.InvariantCulture) });
+                var errorCode = response.StatusCode == System.Net.HttpStatusCode.NotFound
+                    ? ErrorCodes.UPDATE_INVALID_MANIFEST
+                    : ErrorCodes.UPDATE_NETWORK_ERROR;
+                return Result.Failure<UpdateCheckResult>(errorCode, new Dictionary<string, string> { ["statusCode"] = statusCode.ToString(System.Globalization.CultureInfo.InvariantCulture) });
             }
 
             var jsonContent = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);

@@ -30,6 +30,7 @@ public sealed partial class StatusBadge : UserControl
     public StatusBadge()
     {
         InitializeComponent();
+        UpdateSeverityState();
     }
 
     public string Text
@@ -52,28 +53,19 @@ public sealed partial class StatusBadge : UserControl
 
     public bool HasIcon => !string.IsNullOrWhiteSpace(IconGlyph);
 
-    public Brush? BadgeBackground => Severity switch
+    private void UpdateSeverityState()
     {
-        BadgeSeverity.Error => GetBrush("DangerSurfaceBrush"),
-        _ => GetBrush("SurfaceL2Brush")
-    };
-
-    public Brush? BadgeForeground => Severity switch
-    {
-        BadgeSeverity.Info => GetBrush("BrandAccentBrush"),
-        BadgeSeverity.Success => GetBrush("SystemFillColorSuccessBrush"),
-        BadgeSeverity.Warning => GetBrush("SystemFillColorCautionBrush"),
-        BadgeSeverity.Error => GetBrush("SystemFillColorCriticalBrush"),
-        _ => GetBrush("TextSecondaryBrush")
-    };
-
-    private static Brush? GetBrush(string key) =>
-        Application.Current.Resources.TryGetValue(key, out var val) ? val as Brush : null;
+        VisualStateManager.GoToState(this, Severity.ToString(), false);
+    }
 
     private static void OnVisualChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is StatusBadge badge)
         {
+            if (e.Property == SeverityProperty)
+            {
+                badge.UpdateSeverityState();
+            }
             badge.Bindings.Update();
         }
     }
