@@ -245,6 +245,57 @@ public sealed class UpdateServiceTests : IDisposable
         Assert.Empty(filesInDir);
     }
 
+    [Fact]
+    public void ParseReleasesPayload_ShouldExtractHtmlUrl_AndFallbackToDefaultReleasesPage()
+    {
+        const string json = """
+        [
+          {
+            "tag_name": "v1.2.0",
+            "name": "OmniForge v1.2.0",
+            "html_url": "https://github.com/Nguyen-Trung-Tien/OmniForge/releases/tag/v1.2.0",
+            "prerelease": false,
+            "draft": false,
+            "body": "User-friendly improvements",
+            "assets": [
+              { "name": "OmniForge-Setup-v1.2.0.exe", "browser_download_url": "https://github.com/Nguyen-Trung-Tien/OmniForge/releases/download/v1.2.0/OmniForge-Setup-v1.2.0.exe", "size": 1024 }
+            ]
+          },
+          {
+            "tag_name": "v1.1.0",
+            "name": "OmniForge v1.1.0",
+            "prerelease": false,
+            "draft": false,
+            "body": "Earlier release",
+            "assets": [
+              { "name": "OmniForge-Setup-v1.1.0.exe", "browser_download_url": "https://github.com/Nguyen-Trung-Tien/OmniForge/releases/download/v1.1.0/OmniForge-Setup-v1.1.0.exe", "size": 512 }
+            ]
+          }
+        ]
+        """;
+
+        var result = UpdateService.ParseReleasesPayload(json, UpdateChannel.Stable);
+
+        Assert.True(result.IsSuccess);
+        Assert.NotNull(result.Value);
+        Assert.Equal("https://github.com/Nguyen-Trung-Tien/OmniForge/releases/tag/v1.2.0", result.Value!.ReleasePageUrl);
+
+        const string noHtmlUrlJson = """
+        {
+          "tag_name": "v1.1.0",
+          "name": "OmniForge v1.1.0",
+          "download_url": "https://updates.omniforge.dev/OmniForge-1.1.0.exe",
+          "size": 512
+        }
+        """;
+
+        var fallbackResult = UpdateService.ParseReleasesPayload(noHtmlUrlJson, UpdateChannel.Stable);
+
+        Assert.True(fallbackResult.IsSuccess);
+        Assert.NotNull(fallbackResult.Value);
+        Assert.Equal(UpdateService.DefaultGitHubReleasesPageUrl, fallbackResult.Value!.ReleasePageUrl);
+    }
+
     private sealed class MockHttpMessageHandler(byte[] content, HttpStatusCode statusCode) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)

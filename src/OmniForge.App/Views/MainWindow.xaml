@@ -266,7 +266,14 @@
                              Title="{x:Bind Title}"
                              Message="{x:Bind Message}"
                              Margin="0,8,0,0"
-                             CloseButtonCommand="{x:Bind DismissCommand}" />
+                             CloseButtonCommand="{x:Bind DismissCommand}">
+                        <InfoBar.ActionButton>
+                            <Button Content="{x:Bind ActionLabel}"
+                                    Command="{x:Bind ActionCommand}"
+                                    Visibility="{x:Bind ActionVisibility}"
+                                    Style="{ThemeResource SubtleButtonStyle}" />
+                        </InfoBar.ActionButton>
+                    </InfoBar>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>

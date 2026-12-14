@@ -42,7 +42,8 @@ public sealed record UpdateInfo(
     long FileSizeBytes,
     string? Sha256Hash = null,
     DateTimeOffset? PublishedDate = null,
-    bool IsPrerelease = false);
+    bool IsPrerelease = false,
+    string? ReleasePageUrl = null);
 
 /// <summary>
 /// Result of an update availability check.

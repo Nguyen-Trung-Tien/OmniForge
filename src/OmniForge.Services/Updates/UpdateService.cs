@@ -25,6 +25,7 @@ public sealed class UpdateService : IUpdateService
     public const string FeedUrlSettingKey = "Update.FeedUrl";
 
     public const string DefaultGitHubRepoFeed = "https://api.github.com/repos/Nguyen-Trung-Tien/OmniForge/releases";
+    public const string DefaultGitHubReleasesPageUrl = "https://github.com/Nguyen-Trung-Tien/OmniForge/releases";
     public const string DefaultCurrentVersion = "1.0.0";
 
     private readonly ISettingsService _settingsService;
@@ -373,6 +374,10 @@ public sealed class UpdateService : IUpdateService
 
                 var releaseNotes = el.TryGetProperty("body", out var bodyProp) ? bodyProp.GetString() ?? string.Empty : string.Empty;
 
+                var releasePageUrl = el.TryGetProperty("html_url", out var htmlUrlProp) && !string.IsNullOrWhiteSpace(htmlUrlProp.GetString())
+                    ? htmlUrlProp.GetString()!
+                    : DefaultGitHubReleasesPageUrl;
+
                 DateTimeOffset? publishedDate = null;
                 if (el.TryGetProperty("published_at", out var pubProp) && pubProp.TryGetDateTimeOffset(out var pubDate))
                 {
@@ -387,7 +392,8 @@ public sealed class UpdateService : IUpdateService
                     FileSizeBytes: fileSize,
                     Sha256Hash: sha256,
                     PublishedDate: publishedDate,
-                    IsPrerelease: isPrerelease || candidateSemVer.IsPreRelease);
+                    IsPrerelease: isPrerelease || candidateSemVer.IsPreRelease,
+                    ReleasePageUrl: releasePageUrl);
 
                 if (bestVersion is null || candidateSemVer > bestVersion)
                 {

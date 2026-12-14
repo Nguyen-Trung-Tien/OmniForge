@@ -202,22 +202,52 @@
     <value>Release Notes &amp; Changelog</value>
   </data>
   <data name="Settings_Updates_ErrorTitle" xml:space="preserve">
-    <value>Update Check Failed</value>
+    <value>Automatic update unavailable</value>
   </data>
   <data name="Settings_Updates_ErrorGeneric" xml:space="preserve">
-    <value>Unable to complete update check: {0}</value>
+    <value>Could not complete the update automatically ({0}). You can retry or open the release page to download directly.</value>
   </data>
   <data name="Settings_Updates_ErrorNotFound" xml:space="preserve">
-    <value>Update repository not found or no releases published yet (404).</value>
+    <value>No direct installer package was found right now. You can open the release page to view available downloads.</value>
   </data>
   <data name="Settings_Updates_ErrorHashMismatch" xml:space="preserve">
-    <value>Security alert: Package SHA-256 hash does not match expected checksum. The file was discarded.</value>
+    <value>The downloaded package did not match its SHA-256 checksum and was safely discarded. Please retry or download from the release page.</value>
   </data>
   <data name="Settings_Updates_ErrorNetwork" xml:space="preserve">
-    <value>Network connection failed. Please verify your internet connection and try again.</value>
+    <value>Connection was interrupted. You can retry or open the release page in your browser to download.</value>
   </data>
   <data name="Settings_Updates_Retry" xml:space="preserve">
     <value>Retry</value>
+  </data>
+  <data name="Settings_Updates_OpenReleasePage" xml:space="preserve">
+    <value>Open Release Page</value>
+  </data>
+  <data name="Settings_Updates_ViewReleaseNotes" xml:space="preserve">
+    <value>Release Notes</value>
+  </data>
+  <data name="Settings_Updates_ReleaseModal_Version" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="Settings_Updates_ReleaseModal_Published" xml:space="preserve">
+    <value>Published {0}</value>
+  </data>
+  <data name="Settings_Updates_ReleaseModal_Size" xml:space="preserve">
+    <value>Size: {0}</value>
+  </data>
+  <data name="Settings_Updates_ReleaseModal_Prerelease" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="Settings_Updates_ReleaseModal_EmptyNotes" xml:space="preserve">
+    <value>This release includes stability and performance improvements. Open the release page for full details.</value>
+  </data>
+  <data name="Settings_Updates_Toast_UpdateAvailableTitle" xml:space="preserve">
+    <value>Update available</value>
+  </data>
+  <data name="Settings_Updates_Toast_UpdateAvailableMsg" xml:space="preserve">
+    <value>OmniForge v{0} is ready with new improvements.</value>
+  </data>
+  <data name="Settings_Updates_Toast_ViewRelease" xml:space="preserve">
+    <value>View Release</value>
   </data>
   <data name="Dashboard_Title" xml:space="preserve">
     <value>OmniForge Dashboard</value>

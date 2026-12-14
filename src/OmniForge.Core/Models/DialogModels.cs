@@ -19,7 +19,11 @@ public sealed record ToastNotificationItem(
     string Title,
     string Message,
     DialogSeverity Severity,
-    int DurationMs);
+    int DurationMs,
+    string? ActionLabel = null,
+    Action? ActionCallback = null,
+    string? ActionUrl = null,
+    string? DeduplicationKey = null);
 
 /// <summary>
 /// Localized theme selection option for Settings and Command Palette.

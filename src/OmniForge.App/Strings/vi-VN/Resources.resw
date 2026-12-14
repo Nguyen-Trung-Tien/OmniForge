@@ -202,22 +202,52 @@
     <value>Thông tin bản phát hành &amp; Nhật ký thay đổi</value>
   </data>
   <data name="Settings_Updates_ErrorTitle" xml:space="preserve">
-    <value>Kiểm tra cập nhật thất bại</value>
+    <value>Chưa thể cập nhật tự động</value>
   </data>
   <data name="Settings_Updates_ErrorGeneric" xml:space="preserve">
-    <value>Không thể kiểm tra cập nhật: {0}</value>
+    <value>Không thể tải bản cập nhật lúc này ({0}). Bạn có thể thử lại hoặc mở trang phát hành để tải trực tiếp.</value>
   </data>
   <data name="Settings_Updates_ErrorNotFound" xml:space="preserve">
-    <value>Không tìm thấy kho phát hành cập nhật hoặc chưa có bản phát hành nào (404).</value>
+    <value>Hiện chưa tìm thấy gói cài đặt trực tiếp. Bạn có thể mở trang phát hành để kiểm tra và tải về.</value>
   </data>
   <data name="Settings_Updates_ErrorHashMismatch" xml:space="preserve">
-    <value>Cảnh báo bảo mật: Mã băm SHA-256 không khớp với bản phát hành gốc. Tệp đã bị hủy an toàn.</value>
+    <value>Tệp tải về chưa khớp mã xác thực SHA-256 nên đã được bỏ qua để đảm bảo an toàn. Bạn có thể thử tải lại hoặc tải từ trang phát hành.</value>
   </data>
   <data name="Settings_Updates_ErrorNetwork" xml:space="preserve">
-    <value>Lỗi kết nối mạng. Vui lòng kiểm tra lại kết nối internet của bạn và thử lại.</value>
+    <value>Kết nối tạm thời bị gián đoạn. Bạn có thể thử lại hoặc mở trang phát hành trên trình duyệt để tải về.</value>
   </data>
   <data name="Settings_Updates_Retry" xml:space="preserve">
     <value>Thử lại</value>
+  </data>
+  <data name="Settings_Updates_OpenReleasePage" xml:space="preserve">
+    <value>Mở trang cập nhật</value>
+  </data>
+  <data name="Settings_Updates_ViewReleaseNotes" xml:space="preserve">
+    <value>Xem chi tiết</value>
+  </data>
+  <data name="Settings_Updates_ReleaseModal_Version" xml:space="preserve">
+    <value>Phiên bản {0}</value>
+  </data>
+  <data name="Settings_Updates_ReleaseModal_Published" xml:space="preserve">
+    <value>Phát hành ngày {0}</value>
+  </data>
+  <data name="Settings_Updates_ReleaseModal_Size" xml:space="preserve">
+    <value>Dung lượng: {0}</value>
+  </data>
+  <data name="Settings_Updates_ReleaseModal_Prerelease" xml:space="preserve">
+    <value>Thử nghiệm</value>
+  </data>
+  <data name="Settings_Updates_ReleaseModal_EmptyNotes" xml:space="preserve">
+    <value>Phiên bản này bao gồm các cải tiến hiệu năng và độ ổn định. Mở trang phát hành để xem đầy đủ thông tin.</value>
+  </data>
+  <data name="Settings_Updates_Toast_UpdateAvailableTitle" xml:space="preserve">
+    <value>Đã có bản cập nhật mới</value>
+  </data>
+  <data name="Settings_Updates_Toast_UpdateAvailableMsg" xml:space="preserve">
+    <value>OmniForge v{0} đã sẵn sàng với nhiều cải tiến mới.</value>
+  </data>
+  <data name="Settings_Updates_Toast_ViewRelease" xml:space="preserve">
+    <value>Xem bản phát hành</value>
   </data>
   <data name="Dashboard_Title" xml:space="preserve">
     <value>Bảng điều khiển OmniForge</value>

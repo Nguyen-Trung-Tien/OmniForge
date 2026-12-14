@@ -269,6 +269,16 @@ public static class LocalizationKeys
     public const string Settings_Updates_ErrorHashMismatch = "Settings_Updates_ErrorHashMismatch";
     public const string Settings_Updates_ErrorNetwork = "Settings_Updates_ErrorNetwork";
     public const string Settings_Updates_Retry = "Settings_Updates_Retry";
+    public const string Settings_Updates_OpenReleasePage = "Settings_Updates_OpenReleasePage";
+    public const string Settings_Updates_ViewReleaseNotes = "Settings_Updates_ViewReleaseNotes";
+    public const string Settings_Updates_ReleaseModal_Version = "Settings_Updates_ReleaseModal_Version";
+    public const string Settings_Updates_ReleaseModal_Published = "Settings_Updates_ReleaseModal_Published";
+    public const string Settings_Updates_ReleaseModal_Size = "Settings_Updates_ReleaseModal_Size";
+    public const string Settings_Updates_ReleaseModal_Prerelease = "Settings_Updates_ReleaseModal_Prerelease";
+    public const string Settings_Updates_ReleaseModal_EmptyNotes = "Settings_Updates_ReleaseModal_EmptyNotes";
+    public const string Settings_Updates_Toast_UpdateAvailableTitle = "Settings_Updates_Toast_UpdateAvailableTitle";
+    public const string Settings_Updates_Toast_UpdateAvailableMsg = "Settings_Updates_Toast_UpdateAvailableMsg";
+    public const string Settings_Updates_Toast_ViewRelease = "Settings_Updates_Toast_ViewRelease";
 
     // FileTools & Disk Analyzer
     public const string FileTools_ScanFiles = "FileTools_ScanFiles";

@@ -91,6 +91,9 @@ OmniForge is structured into strictly decoupled layers with unidirectional depen
    - **Pruning Permitted & Required**: Agents are explicitly permitted and expected to prune, merge, and delete unnecessary, redundant, or noisy changelog entries (e.g., intermediate debugging steps, micro-commits, duplicate bullet points).
    - **Zero Duplicate Headers**: Each release version block (`[Unreleased]` or `[X.Y.Z]`) must contain at most one of each category header (`### Added`, `### Changed`, `### Deprecated`, `### Removed`, `### Fixed`, `### Security`).
    - **Signal Over Noise**: Maintain clean, contributor- and end-user-facing release notes. Consolidate fragmented entries across multiple subagent runs into cohesive, high-impact summaries adhering to the `changelog-curator` skill.
+4. **User-Facing Release Notes (`docs/releases/`)**:
+   - Maintain per-version end-user release notes at `docs/releases/v{Version}.md` and register each release in `docs/releases/README.md` using the `release-notes-author` skill.
+   - Assign a clear, user-value release title/codename (`v{Version} — {Title}`) and write strictly for end users—never expose internal variable renames, refactoring details, or symbol/file names.
 
 ---
 

@@ -18,13 +18,17 @@ public interface INotificationService
     event EventHandler? DismissAllRequested;
 
     /// <summary>
-    /// Enqueues a non-blocking toast notification.
+    /// Enqueues a non-blocking toast notification with optional action button and deduplication key.
     /// </summary>
     void ShowToast(
         string message,
         string? title = null,
         DialogSeverity severity = DialogSeverity.Info,
-        int durationMs = 4000);
+        int durationMs = 4000,
+        string? actionLabel = null,
+        Action? actionCallback = null,
+        string? actionUrl = null,
+        string? deduplicationKey = null);
 
     /// <summary>
     /// Dismisses all currently visible toast notifications.

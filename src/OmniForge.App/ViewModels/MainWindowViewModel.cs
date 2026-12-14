@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using OmniForge.App.Controls.Dialogs;
 using OmniForge.App.Controls.Shared;
 using OmniForge.Core.Common;
 using OmniForge.Core.Contracts;
@@ -127,6 +128,67 @@ public partial class MainWindowViewModel : ObservableObject
         SearchPlaceholder = _localizationService.GetString(LocalizationKeys.Common_SearchPlaceholder);
         RefreshStatusBarText();
         RefreshNavigationItems();
+
+        if (_updateService is not null)
+        {
+            _ = RunStartupUpdateCheckAsync();
+        }
+    }
+
+    private async Task RunStartupUpdateCheckAsync()
+    {
+        try
+        {
+            var autoCheckResult = await _updateService!.GetAutoCheckOnStartupAsync().ConfigureAwait(false);
+            if (!autoCheckResult.IsSuccess || !autoCheckResult.Value)
+            {
+                return;
+            }
+
+            var channelResult = await _updateService.GetChannelAsync().ConfigureAwait(false);
+            var channel = channelResult.IsSuccess ? channelResult.Value : UpdateChannel.Stable;
+
+            var checkResult = await _updateService.CheckForUpdatesAsync(channel).ConfigureAwait(false);
+            if (!checkResult.IsSuccess || !checkResult.Value.IsUpdateAvailable || checkResult.Value.LatestRelease is null)
+            {
+                return;
+            }
+
+            var release = checkResult.Value.LatestRelease;
+            _notificationService?.ShowToast(
+                _localizationService.GetFormattedString(LocalizationKeys.Settings_Updates_Toast_UpdateAvailableMsg, release.Version),
+                _localizationService.GetString(LocalizationKeys.Settings_Updates_Toast_UpdateAvailableTitle),
+                DialogSeverity.Info,
+                durationMs: 9000,
+                actionLabel: _localizationService.GetString(LocalizationKeys.Settings_Updates_Toast_ViewRelease),
+                actionCallback: () => _dispatcherService.TryEnqueue(() => _ = OpenReleaseModalAsync(release)),
+                deduplicationKey: "startup-update-available");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "Silent startup update check skipped.");
+        }
+    }
+
+    private async Task OpenReleaseModalAsync(UpdateInfo release)
+    {
+        if (_dialogService is null)
+        {
+            await NavigateSettingsAsync().ConfigureAwait(false);
+            return;
+        }
+
+        var content = new ReleaseNotesDialogContent(release, _localizationService);
+        var confirmed = await _dialogService.ShowCustomModalAsync(
+            release.DisplayName,
+            content,
+            primaryButtonText: _localizationService.GetString(LocalizationKeys.Settings_Updates_Download),
+            closeButtonText: _localizationService.GetString(LocalizationKeys.Common_Close)).ConfigureAwait(true);
+
+        if (confirmed)
+        {
+            await NavigateSettingsAsync().ConfigureAwait(true);
+        }
     }
 
     private void OnActiveJobCountChanged(object? sender, int count)
@@ -180,6 +242,15 @@ public partial class MainWindowViewModel : ObservableObject
 
     private void OnToastRequested(object? sender, ToastNotificationItem item)
     {
+        if (!string.IsNullOrWhiteSpace(item.DeduplicationKey))
+        {
+            var existing = ActiveToasts.FirstOrDefault(t => string.Equals(t.DeduplicationKey, item.DeduplicationKey, StringComparison.Ordinal));
+            if (existing is not null)
+            {
+                ActiveToasts.Remove(existing);
+            }
+        }
+
         var toastVm = new ToastItemViewModel(item, DismissToastById);
         ActiveToasts.Add(toastVm);
 

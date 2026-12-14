@@ -132,11 +132,11 @@ public sealed class LocalizationServiceTests : IDisposable
 
         await locService.SetLanguageAsync(AppLanguage.English);
         var formattedEn = locService.GetFormattedString(LocalizationKeys.Settings_Updates_ErrorGeneric, "timeout");
-        Assert.Equal("Unable to complete update check: timeout", formattedEn);
+        Assert.Equal("Could not complete the update automatically (timeout). You can retry or open the release page to download directly.", formattedEn);
 
         await locService.SetLanguageAsync(AppLanguage.Vietnamese);
         var formattedVi = locService.GetFormattedString(LocalizationKeys.Settings_Updates_ErrorGeneric, "timeout");
-        Assert.Equal("Không thể kiểm tra cập nhật: timeout", formattedVi);
+        Assert.Equal("Không thể tải bản cập nhật lúc này (timeout). Bạn có thể thử lại hoặc mở trang phát hành để tải trực tiếp.", formattedVi);
     }
 
     [Fact]

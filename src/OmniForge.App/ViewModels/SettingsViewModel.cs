@@ -1,10 +1,13 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.UI.Xaml.Controls;
+using OmniForge.App.Controls.Dialogs;
 using OmniForge.App.Controls.Shared;
 using OmniForge.Core.Common;
 using OmniForge.Core.Contracts;
 using OmniForge.Core.Models;
+using Windows.System;
 
 namespace OmniForge.App.ViewModels;
 
@@ -95,6 +98,9 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
     public partial string ManualDownloadUrl { get; set; } = "https://github.com/Nguyen-Trung-Tien/OmniForge/releases";
 
     [ObservableProperty]
+    public partial InfoBarSeverity UpdateNoticeSeverity { get; set; } = InfoBarSeverity.Informational;
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasUpdateError))]
     public partial string UpdateErrorMessage { get; set; } = string.Empty;
 
@@ -183,6 +189,8 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
     [ObservableProperty] public partial string UpdatesReleaseNotesLabel { get; set; } = string.Empty;
     [ObservableProperty] public partial string UpdatesRetryButtonText { get; set; } = string.Empty;
     [ObservableProperty] public partial string UpdatesErrorTitle { get; set; } = string.Empty;
+    [ObservableProperty] public partial string UpdatesOpenReleasePageText { get; set; } = string.Empty;
+    [ObservableProperty] public partial string UpdatesViewReleaseNotesText { get; set; } = string.Empty;
 
     public SettingsViewModel(
         ISettingsService settingsService,
@@ -267,6 +275,8 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
         UpdatesReleaseNotesLabel = _localizationService.GetString(LocalizationKeys.Settings_Updates_ReleaseNotes);
         UpdatesRetryButtonText = _localizationService.GetString(LocalizationKeys.Settings_Updates_Retry);
         UpdatesErrorTitle = _localizationService.GetString(LocalizationKeys.Settings_Updates_ErrorTitle);
+        UpdatesOpenReleasePageText = _localizationService.GetString(LocalizationKeys.Settings_Updates_OpenReleasePage);
+        UpdatesViewReleaseNotesText = _localizationService.GetString(LocalizationKeys.Settings_Updates_ViewReleaseNotes);
 
         if (!string.IsNullOrEmpty(LatestVersionText))
         {
@@ -509,6 +519,7 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
             if (!result.IsSuccess)
             {
                 CurrentUpdateState = UpdateState.Error;
+                UpdateNoticeSeverity = InfoBarSeverity.Informational;
                 string errorMsg = result.Error.Code switch
                 {
                     ErrorCodes.UPDATE_NETWORK_ERROR => _localizationService.GetString(LocalizationKeys.Settings_Updates_ErrorNetwork),
@@ -523,10 +534,9 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
             if (checkResult.IsUpdateAvailable && checkResult.LatestRelease is not null)
             {
                 _latestUpdateInfo = checkResult.LatestRelease;
-                if (!string.IsNullOrWhiteSpace(_latestUpdateInfo.DownloadUrl))
-                {
-                    ManualDownloadUrl = _latestUpdateInfo.DownloadUrl;
-                }
+                ManualDownloadUrl = !string.IsNullOrWhiteSpace(_latestUpdateInfo.ReleasePageUrl)
+                    ? _latestUpdateInfo.ReleasePageUrl
+                    : "https://github.com/Nguyen-Trung-Tien/OmniForge/releases";
                 LatestVersionText = _latestUpdateInfo.Version;
                 LatestReleaseTitle = _latestUpdateInfo.DisplayName;
                 ReleaseNotesText = _latestUpdateInfo.ReleaseNotes;
@@ -584,8 +594,11 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            CurrentUpdateState = UpdateState.Error;
-            SetUpdateErrorWithAutoDismiss(ex.Message);
+            CurrentUpdateState = _latestUpdateInfo is not null ? UpdateState.UpdateAvailable : UpdateState.Idle;
+            IsUpdateAvailable = _latestUpdateInfo is not null;
+            UpdateNoticeSeverity = InfoBarSeverity.Informational;
+            UpdateErrorMessage = _localizationService.GetString(LocalizationKeys.Settings_Updates_ErrorNetwork);
+            _ = ex;
         }
         finally
         {
@@ -631,17 +644,22 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
                 if (result.Error.Code == ErrorCodes.INTERNAL_CANCELLED)
                 {
                     CurrentUpdateState = UpdateState.UpdateAvailable;
+                    IsUpdateAvailable = true;
                     StatusNotice = _localizationService.GetString(LocalizationKeys.Settings_Updates_DownloadCancelled);
                 }
                 else if (result.Error.Code == ErrorCodes.UPDATE_HASH_MISMATCH)
                 {
-                    CurrentUpdateState = UpdateState.Error;
+                    CurrentUpdateState = UpdateState.UpdateAvailable;
+                    IsUpdateAvailable = true;
+                    UpdateNoticeSeverity = InfoBarSeverity.Warning;
                     UpdateErrorMessage = _localizationService.GetString(LocalizationKeys.Settings_Updates_ErrorHashMismatch);
                 }
                 else
                 {
-                    CurrentUpdateState = UpdateState.Error;
-                    UpdateErrorMessage = _localizationService.GetFormattedString(LocalizationKeys.Settings_Updates_ErrorGeneric, result.Error.Message);
+                    CurrentUpdateState = UpdateState.UpdateAvailable;
+                    IsUpdateAvailable = true;
+                    UpdateNoticeSeverity = InfoBarSeverity.Informational;
+                    UpdateErrorMessage = _localizationService.GetString(LocalizationKeys.Settings_Updates_ErrorNetwork);
                 }
                 return;
             }
@@ -658,8 +676,11 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            CurrentUpdateState = UpdateState.Error;
-            SetUpdateErrorWithAutoDismiss(ex.Message);
+            CurrentUpdateState = _latestUpdateInfo is not null ? UpdateState.UpdateAvailable : UpdateState.Idle;
+            IsUpdateAvailable = _latestUpdateInfo is not null;
+            UpdateNoticeSeverity = InfoBarSeverity.Informational;
+            UpdateErrorMessage = _localizationService.GetString(LocalizationKeys.Settings_Updates_ErrorNetwork);
+            _ = ex;
         }
         finally
         {
@@ -673,6 +694,48 @@ public partial class SettingsViewModel : ObservableObject, IDisposable
     public void CancelDownload()
     {
         _downloadCts?.Cancel();
+    }
+
+    [RelayCommand]
+    public async Task RetryUpdateActionAsync(CancellationToken cancellationToken)
+    {
+        UpdateErrorMessage = string.Empty;
+        if (_latestUpdateInfo is not null)
+        {
+            await DownloadUpdateAsync().ConfigureAwait(true);
+            return;
+        }
+
+        await CheckForUpdatesAsync(cancellationToken).ConfigureAwait(true);
+    }
+
+    [RelayCommand]
+    public void OpenReleasePage()
+    {
+        if (Uri.TryCreate(ManualDownloadUrl, UriKind.Absolute, out var uri)
+            && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp))
+        {
+            _ = Launcher.LaunchUriAsync(uri);
+        }
+    }
+
+    [RelayCommand]
+    public async Task OpenReleaseModalAsync(CancellationToken cancellationToken)
+    {
+        if (_latestUpdateInfo is null || _dialogService is null) return;
+
+        var content = new ReleaseNotesDialogContent(_latestUpdateInfo, _localizationService);
+        var confirmed = await _dialogService.ShowCustomModalAsync(
+            _latestUpdateInfo.DisplayName,
+            content,
+            primaryButtonText: IsReadyToInstall ? null : UpdatesDownloadButtonText,
+            closeButtonText: _localizationService.GetString(LocalizationKeys.Common_Close),
+            cancellationToken: cancellationToken).ConfigureAwait(true);
+
+        if (confirmed && !IsDownloadingUpdate && !IsReadyToInstall)
+        {
+            await DownloadUpdateAsync().ConfigureAwait(true);
+        }
     }
 
     [RelayCommand]

@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Non-Negative Update & Notification UX + Release Modal**:
+  - Added `ReleaseNotesDialogContent` modal and `ReleasePageUrl` fallback across `UpdateService`, `SettingsViewModel`, and `MainWindowViewModel`, with silent startup update checks and deduplicated actionable toasts.
+- **User-Facing Release Notes Skill (`release-notes-author`) & Archive (`docs/releases/`)**:
+  - Added `.agents/skills/release-notes-author/` with version naming conventions, bilingual EN/VI user-facing release note template, and examples, plus `docs/releases/README.md` and `docs/releases/v1.0.0.md`.
+
 ### Changed
 - **Phase 6 Consolidation & Single Source of Truth**:
   - Unified `Controls/EmptyStateControl` and `Controls/ToolHeaderControl` into `Controls/Shared/EmptyState` and `Controls/Shared/PageHeader`, and consolidated `Controls/SectionCardControl` into `Controls/Primitives/BentoCard` across `BatchRenamePage`, `FileToolsPage`, `LuckyWheelPage`, and `SettingsPage`.
